@@ -11,6 +11,7 @@ export interface Settings {
   confirmResign: boolean
   reduceMotion: boolean
   safeColours: boolean
+  botChat: boolean
 }
 
 const DEFAULTS: Settings = {
@@ -23,6 +24,7 @@ const DEFAULTS: Settings = {
   confirmResign: true,
   reduceMotion: false,
   safeColours: false,
+  botChat: true,
 }
 
 function read(): Settings {

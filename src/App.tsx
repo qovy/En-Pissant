@@ -1,23 +1,25 @@
 import { useSession } from './game/session'
 import { GameScreen } from './game/GameScreen'
+import { BotEditor } from './pages/BotEditor'
+import { Bots } from './pages/Bots'
 import { Credits } from './pages/Credits'
 import { Import } from './pages/Import'
 import { NewGame } from './pages/NewGame'
 import { Replay } from './pages/Replay'
 import { Settings } from './pages/Settings'
 import { applyUpdate, usePwa } from './pwa'
-import { useRoute, type Route } from './router'
+import { useRoute, type Page } from './router'
 import { Button, Logo } from './ui/ui'
 
-const NAV: { to: Route; label: string }[] = [
+const NAV: { to: Page; label: string }[] = [
   { to: 'play', label: 'Play' },
+  { to: 'bots', label: 'Bots' },
   { to: 'import', label: 'Import' },
   { to: 'settings', label: 'Settings' },
-  { to: 'credits', label: 'Credits' },
 ]
 
 export function App() {
-  const route = useRoute()
+  const { page: route, detail } = useRoute()
   const { game } = useSession()
   const { updateReady } = usePwa()
   return (
@@ -35,7 +37,7 @@ export function App() {
             <a
               key={to}
               href={`#/${to}`}
-              aria-current={route === to ? 'page' : undefined}
+              aria-current={route === to || (to === 'bots' && route === 'bot-editor') ? 'page' : undefined}
               className="flex min-h-11 items-center rounded-lg px-2.5 font-medium max-[359px]:px-2 text-muted hover:text-ink aria-[current]:text-gold"
             >
               {label}
@@ -51,8 +53,10 @@ export function App() {
           </Button>
         </div>
       )}
-      <div className="min-h-0 flex-1 overflow-y-auto pb-[env(safe-area-inset-bottom)]">
+      <div key={route} className="min-h-0 flex-1 overflow-y-auto pb-[env(safe-area-inset-bottom)]">
         {route === 'play' && (game ? <GameScreen key={game.state.config.id} game={game} /> : <NewGame />)}
+        {route === 'bots' && <Bots />}
+        {route === 'bot-editor' && <BotEditor id={detail} />}
         {route === 'import' && <Import />}
         {route === 'replay' && <Replay />}
         {route === 'settings' && <Settings />}

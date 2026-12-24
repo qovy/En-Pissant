@@ -1,12 +1,15 @@
 import { Chess } from 'chess.js'
 import { flagged, newClock, pressClock, remaining, startClock, stopClock, type ClockState } from './clock'
 import { cannotMate, resultOnBoard, type GameResult } from './rules'
+import type { Bot } from '../bots/types'
 import type { TimeControl } from './timeControl'
 import { other, type Color, type MoveInput, type PieceSymbol, type PromotionPiece, type Square } from './types'
 
 export interface Player {
   kind: 'human' | 'computer'
   name: string
+  /** Who the computer is playing as. A full copy, so editing or deleting a bot never touches old games. */
+  bot?: Bot
 }
 
 export interface GameConfig {

@@ -55,11 +55,13 @@ interface Options {
   settings?: object
   fen?: string
   time?: string
+  /** Plays a bot of the given rating with these pieces. */
   vs?: 'White' | 'Black'
+  elo?: number
 }
 
 /** Opens the app and starts a game through the real screens. The board stays put unless asked otherwise. */
-export async function start(page: Page, { settings = {}, fen, time = 'No clock', vs }: Options = {}) {
+export async function start(page: Page, { settings = {}, fen, time = 'No clock', vs, elo = 1300 }: Options = {}) {
   await page.addInitScript((s) => {
     if (!localStorage.getItem('enpissant:settings')) localStorage.setItem('enpissant:settings', s)
   }, JSON.stringify({ autoFlip: false, ...settings }))
@@ -70,9 +72,10 @@ export async function start(page: Page, { settings = {}, fen, time = 'No clock',
     await expect(page.getByText('Starting from your imported position')).toBeVisible()
   } else await page.goto('/')
   if (vs) {
-    await page.getByText('Stockfish (1320)').click()
+    await page.getByText('Any rating').click()
+    await page.getByRole('slider', { name: 'Rating' }).fill(String(elo))
     await page.getByText(vs, { exact: true }).click()
-  } else await page.getByText('Friend, same device').click()
+  } else await page.getByText('Friend here').click()
   await page.getByRole('button', { name: time, exact: true }).click()
   await page.getByRole('button', { name: 'Start game' }).click()
   await expect(page.getByTestId('moves')).toBeVisible()

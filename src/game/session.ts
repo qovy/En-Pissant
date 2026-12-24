@@ -1,15 +1,18 @@
 import { useSyncExternalStore } from 'react'
+import { readBot, sparringPartner } from '../bots/custom'
+import { LIMITER_MIN } from '../bots/brain'
+import type { Bot } from '../bots/types'
 import { Game, type GameConfig, type GameState, type Player } from '../core/game'
 import { DEFAULT_POSITION } from '../core/rules'
 import type { TimeControl } from '../core/timeControl'
 import { other, type Color, type MoveInput } from '../core/types'
-import { COMPUTER_ELO, ComputerPlayer } from '../engine/computer'
+import { ComputerPlayer } from '../engine/computer'
 import { playSound } from '../sound/sound'
 import { load, save } from '../storage/local'
 
 export interface NewGame {
-  opponent: 'local' | 'computer'
-  /** Your colour against the computer. */
+  opponent: 'local' | Bot
+  /** Your colour against a bot. */
   color: Color
   names: Record<Color, string>
   timeControl: TimeControl
@@ -34,6 +37,8 @@ class Session {
   computer: ComputerPlayer | null = null
   premoves: MoveInput[] = []
   notice: Notice | null = null
+  /** The last thing the bot said. */
+  speech: Notice | null = null
   /** Bumped on every change, so React knows when to look again. */
   version = 0
   private listeners = new Set<() => void>()
@@ -65,13 +70,20 @@ class Session {
     return p.w.kind === 'computer' ? 'b' : p.b.kind === 'computer' ? 'w' : null
   }
 
+  get bot(): Bot | null {
+    const p = this.game?.state.config.players
+    const computer = p && [p.w, p.b].find((x) => x.kind === 'computer')
+    // Games saved before bots existed were all played at Stockfish's lowest setting.
+    return computer ? (readBot(computer.bot) ?? sparringPartner(LIMITER_MIN)) : null
+  }
+
   start(opts: NewGame) {
-    const bot: Player = { kind: 'computer', name: `Stockfish (${COMPUTER_ELO})` }
     const human = (c: Color): Player => ({ kind: 'human', name: opts.names[c].trim() || (c === 'w' ? 'White' : 'Black') })
-    const vs = opts.opponent === 'computer'
+    const { opponent } = opts
+    const bot: Player | null = opponent === 'local' ? null : { kind: 'computer', name: opponent.name, bot: opponent }
     const config: GameConfig = {
       id: crypto.randomUUID?.() ?? String(Date.now()),
-      players: vs
+      players: bot
         ? opts.color === 'w'
           ? { w: { kind: 'human', name: 'You' }, b: bot }
           : { w: bot, b: { kind: 'human', name: 'You' } }
@@ -122,6 +134,7 @@ class Session {
     this.computer = null
     this.premoves = []
     this.notice = null
+    this.speech = null
     this.warned.clear()
     this.drawRefusedAt = -Infinity
   }
@@ -133,10 +146,17 @@ class Session {
     this.unsubscribe = game.subscribe(this.onGame)
     const you = this.you
     if (you && !game.over)
-      this.computer = new ComputerPlayer(game, other(you), this.changed, (accepted) => {
-        if (accepted) return
-        this.drawRefusedAt = game.state.plies.length
-        this.say('Draw declined. Stockfish wants to play on.')
+      this.computer = new ComputerPlayer(game, other(you), this.bot!, {
+        onStatus: this.changed,
+        onSpeech: (text) => {
+          this.speech = { id: Date.now(), text }
+          this.changed()
+        },
+        onDrawAnswer: (accepted) => {
+          if (accepted) return
+          this.drawRefusedAt = game.state.plies.length
+          this.say(`Draw declined. ${this.bot!.name} wants to play on.`)
+        },
       })
     this.onGame()
   }
@@ -239,7 +259,7 @@ class Session {
     if (game.state.paused) return 'The game is paused.'
     if (!game.state.plies.length) return 'Play a move first.'
     if (!you) return null
-    if (game.state.offer) return 'Stockfish is thinking about your offer.'
+    if (game.state.offer) return `${this.bot!.name} is thinking about your offer.`
     if (game.turn !== you) return 'Wait for your turn.'
     if (game.state.plies.length - this.drawRefusedAt < DRAW_COOLDOWN) return 'Play a few more moves before asking again.'
     return null

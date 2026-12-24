@@ -1,64 +1,63 @@
-import embedded from 'virtual:stockfish'
-import type { MoveInput, PromotionPiece, Square } from '../core/types'
+import type { Candidate } from '../bots/brain'
+
+/** Anything that speaks UCI: a web worker in the app, a separate program in the tests. */
+export interface UciPort {
+  send(command: string): void
+  listen(onLine: (line: string) => void, onError: () => void): void
+  close(): void
+}
 
 export interface SearchRequest {
   startFen: string
   /** Moves since startFen, in e2e4 form. The engine needs them to see repetitions. */
   moves: string[]
-  moveTimeMs: number
+  limit: { depth: number } | { moveTimeMs: number }
+  /** How many different moves to score. */
+  lines?: number
   /** Strength cap (1320 to 3190). Leave out for full strength. */
   elo?: number
 }
 
 export interface SearchResult {
-  move: MoveInput | null
-  /** Centipawns from the point of view of the side to move. A forced mate counts as ±10,000. */
+  /** The engine's own choice, or null when there is no legal move. */
+  move: string | null
+  /** Best score, in centipawns from the side to move. A forced mate counts as about ±10,000. */
   score: number
+  candidates: Candidate[]
 }
 
 const LOAD_TIMEOUT = 30_000
 
-function spawn(): Worker {
-  if (embedded) {
-    // A page opened straight from disk may not download anything, not even from itself. So the engine
-    // gets a stand-in for fetch that hands it the bytes it already came with.
-    const prelude = `self.fetch = async () => new Response(
-      Uint8Array.from(atob("${embedded.wasm}"), (c) => c.charCodeAt(0)),
-      { headers: { "Content-Type": "application/wasm" } });\n`
-    const url = URL.createObjectURL(new Blob([prelude, embedded.js], { type: 'text/javascript' }))
-    return new Worker(`${url}#stockfish.wasm`)
-  }
-  const dir = new URL('engine/', document.baseURI)
-  const wasm = new URL('stockfish.wasm', dir).href
-  return new Worker(`${new URL('stockfish.js', dir).href}#${encodeURIComponent(wasm)}`)
-}
-
-/** Talks to Stockfish over UCI. It runs in a worker, so thinking never blocks the screen. */
 export class Engine {
-  private worker: Worker
   private waiters: { until: (line: string) => boolean; done: (line: string) => void }[] = []
   private fail: (e: Error) => void = () => {}
   private broken: Promise<never>
   private ready: Promise<unknown>
   private queue: Promise<unknown> = Promise.resolve()
-  private score = 0
+  private found = new Map<string, number[]>()
 
-  constructor() {
+  constructor(private port: UciPort) {
     this.broken = new Promise<never>((_, reject) => (this.fail = reject))
     this.broken.catch(() => {})
-    this.worker = spawn()
-    this.worker.onerror = () => this.fail(new Error('The chess engine could not start.'))
-    this.worker.onmessage = (e) => this.read(String(e.data))
+    port.listen(
+      (line) => this.read(line),
+      () => this.fail(new Error('The chess engine could not start.')),
+    )
     const timer = setTimeout(() => this.fail(new Error('The chess engine took too long to load.')), LOAD_TIMEOUT)
     this.ready = this.ask('uci', (l) => l === 'uciok').finally(() => clearTimeout(timer))
     this.ready.catch(() => {})
   }
 
   private read(line: string) {
-    const m = / score (cp|mate) (-?\d+)/.exec(line)
-    if (m && !/ (upper|lower)bound/.test(line)) {
-      const n = Number(m[2])
-      this.score = m[1] === 'cp' ? n : n > 0 ? 10_000 : -10_000
+    const m = /^info depth (\d+) .*? score (cp|mate) (-?\d+) (?!upper|lower).*? pv (\S+)/.exec(line)
+    if (m) {
+      const n = Number(m[3])
+      const score = m[2] === 'cp' ? n : n > 0 ? 10_000 - n : -10_000 - n
+      const scores = this.found.get(m[4]) ?? []
+      // A move can be missing at some depth. Its last known score fills the gap.
+      for (let d = scores.length; d < Number(m[1]) - 1; d++) scores[d] = scores[d - 1] ?? score
+      scores[Number(m[1]) - 1] = score
+      this.found.set(m[4], scores)
     }
     const i = this.waiters.findIndex((w) => w.until(line))
     if (i >= 0) this.waiters.splice(i, 1)[0].done(line)
@@ -66,7 +65,7 @@ export class Engine {
 
   private ask(command: string, until: (line: string) => boolean): Promise<string> {
     const reply = new Promise<string>((done) => this.waiters.push({ until, done }))
-    this.worker.postMessage(command)
+    this.port.send(command)
     return Promise.race([reply, this.broken])
   }
 
@@ -74,21 +73,23 @@ export class Engine {
   search(req: SearchRequest): Promise<SearchResult> {
     const run = async () => {
       await this.ready
-      this.worker.postMessage(`setoption name UCI_LimitStrength value ${req.elo !== undefined}`)
-      if (req.elo !== undefined) this.worker.postMessage(`setoption name UCI_Elo value ${req.elo}`)
+      this.port.send(`setoption name MultiPV value ${req.lines ?? 1}`)
+      this.port.send(`setoption name UCI_LimitStrength value ${req.elo !== undefined}`)
+      if (req.elo !== undefined) this.port.send(`setoption name UCI_Elo value ${req.elo}`)
       await this.ask('isready', (l) => l === 'readyok')
-      this.worker.postMessage(`position fen ${req.startFen}${req.moves.length ? ` moves ${req.moves.join(' ')}` : ''}`)
-      this.score = 0
-      const line = await this.ask(`go movetime ${req.moveTimeMs}`, (l) => l.startsWith('bestmove'))
-      const uci = line.split(' ')[1]
-      const move: MoveInput | null = /^[a-h][1-8][a-h][1-8]/.test(uci)
-        ? {
-            from: uci.slice(0, 2) as Square,
-            to: uci.slice(2, 4) as Square,
-            promotion: (uci[4] || undefined) as PromotionPiece | undefined,
-          }
-        : null
-      return { move, score: this.score }
+      this.port.send(`position fen ${req.startFen}${req.moves.length ? ` moves ${req.moves.join(' ')}` : ''}`)
+      this.found = new Map()
+      const go = 'depth' in req.limit ? `depth ${req.limit.depth}` : `movetime ${req.limit.moveTimeMs}`
+      const reply = await this.ask(`go ${go}`, (l) => l.startsWith('bestmove'))
+      const uci = reply.split(' ')[1]
+      const candidates = [...this.found].map(([move, scores]) => ({ move, scores }))
+      const deepest = Math.max(0, ...candidates.map((c) => c.scores.length))
+      const finals = candidates.filter((c) => c.scores.length === deepest).map((c) => c.scores[deepest - 1])
+      return {
+        move: /^[a-h][1-8][a-h][1-8]/.test(uci) ? uci : null,
+        score: finals.length ? Math.max(...finals) : 0,
+        candidates,
+      }
     }
     const next = this.queue.then(run, run)
     this.queue = next.catch(() => {})
@@ -97,11 +98,11 @@ export class Engine {
 
   /** Ends the current search early. Its promise still resolves, with the best move so far. */
   stop() {
-    this.worker.postMessage('stop')
+    this.port.send('stop')
   }
 
   dispose() {
     this.fail(new Error('Engine closed'))
-    this.worker.terminate()
+    this.port.close()
   }
 }

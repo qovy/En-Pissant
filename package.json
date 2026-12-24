@@ -9,6 +9,7 @@
     "build:single": "vite build --mode single",
     "preview": "vite preview --port 4173",
     "test": "vitest run",
+    "test:strength": "vitest run -c vitest.strength.config.ts",
     "test:e2e": "playwright test --trace off"
   },
   "dependencies": {

@@ -2,9 +2,9 @@ import { FolderOpen } from 'lucide-react'
 import { useState } from 'react'
 import { importPgn, looksLikeFen, splitPgn, type ImportedGame } from '../core/pgn'
 import { checkFen } from '../core/rules'
-import { session } from '../game/session'
+import { useLeaveGame } from '../game/LeaveGame'
 import { go } from '../router'
-import { Button, Dialog, field } from '../ui/ui'
+import { Button, field } from '../ui/ui'
 import { openReplay } from './replayState'
 import { startPosition } from './startPosition'
 
@@ -15,7 +15,7 @@ export function Import() {
   const [text, setText] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [games, setGames] = useState<string[]>([])
-  const [position, setPosition] = useState<string | null>(null)
+  const [leave, leaveDialog] = useLeaveGame('Playing from this position will replace it.')
 
   const openGame = (pgn: string) => {
     try {
@@ -27,11 +27,11 @@ export function Import() {
     }
   }
 
-  const play = (fen: string) => {
-    startPosition.set(fen)
-    session.close()
-    go('play')
-  }
+  const play = (fen: string) =>
+    leave(() => {
+      startPosition.set(fen)
+      go('play')
+    })
 
   const read = (raw: string) => {
     setError(null)
@@ -40,7 +40,6 @@ export function Import() {
     if (looksLikeFen(raw)) {
       const check = checkFen(raw)
       if (!check.ok) return setError(check.error)
-      if (session.game && !session.game.over && session.game.state.plies.length) return setPosition(check.fen)
       return play(check.fen)
     }
     const found = splitPgn(raw)
@@ -117,15 +116,7 @@ export function Import() {
         </section>
       )}
 
-      <Dialog open={!!position} title="Leave your current game?" onClose={() => setPosition(null)}>
-        <p className="mb-4 text-muted">You have a game in progress. Playing from this position will replace it.</p>
-        <div className="grid grid-cols-2 gap-2">
-          <Button onClick={() => setPosition(null)}>Keep my game</Button>
-          <Button look="danger" onClick={() => play(position!)}>
-            Replace it
-          </Button>
-        </div>
-      </Dialog>
+      {leaveDialog}
     </main>
   )
 }

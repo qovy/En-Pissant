@@ -1,23 +1,18 @@
 import { X } from 'lucide-react'
 import { useState } from 'react'
 import { Board } from '../board/Board'
+import { Avatar } from '../bots/Avatar'
+import { findBot, sparringPartner } from '../bots/custom'
+import { EloSlider } from '../bots/EloSlider'
+import { ROSTER } from '../bots/roster'
+import { STYLE_INFO } from '../bots/types'
 import { Layout } from '../game/Layout'
-import { session, type NewGame as Setup } from '../game/session'
+import { session } from '../game/session'
 import { DEFAULT_POSITION } from '../core/rules'
 import { describe, LIMITS, PRESETS, speedOf, type TimeControl } from '../core/timeControl'
-import type { Color } from '../core/types'
-import { load, save } from '../storage/local'
 import { Button, Choices, field } from '../ui/ui'
+import { readPrefs, writePrefs, type Prefs } from './newGamePrefs'
 import { startPosition } from './startPosition'
-
-interface Prefs {
-  opponent: Setup['opponent']
-  color: Color | 'random'
-  time: string
-  minutes: string
-  increment: string
-}
-const DEFAULTS: Prefs = { opponent: 'local', color: 'w', time: '600+0', minutes: '15', increment: '10' }
 
 /** Accepts 0.5 or 0,5. Returns null when the numbers are outside the allowed range. */
 function customTime(minutes: string, increment: string): TimeControl {
@@ -35,17 +30,19 @@ function customTime(minutes: string, increment: string): TimeControl {
 }
 
 export function NewGame() {
-  const [prefs, setPrefs] = useState<Prefs>(() => ({ ...DEFAULTS, ...load<Partial<Prefs>>('new-game') }))
+  const [prefs, setPrefs] = useState<Prefs>(readPrefs)
   const [names, setNames] = useState({ w: '', b: '' })
   const [custom, setCustom] = useState(() => startPosition.get())
   const set = (patch: Partial<Prefs>) =>
     setPrefs((p) => {
       const next = { ...p, ...patch }
-      save('new-game', next)
+      writePrefs(next)
       return next
     })
 
-  const { opponent, color, time, minutes, increment } = prefs
+  const { opponent, botId, elo, color, time, minutes, increment } = prefs
+  // The chosen bot may have been deleted since.
+  const bot = findBot(botId) ?? ROSTER[0]
   const typed = customTime(minutes, increment)
   const invalid = time === 'custom' && !typed
   const timeControl: TimeControl =
@@ -59,7 +56,7 @@ export function NewGame() {
     if (invalid) return
     startPosition.clear()
     session.start({
-      opponent,
+      opponent: opponent === 'local' ? 'local' : opponent === 'bot' ? bot : sparringPartner(elo),
       color: color === 'random' ? (Math.random() < 0.5 ? 'w' : 'b') : color,
       names,
       timeControl,
@@ -85,7 +82,7 @@ export function NewGame() {
         // On phones, show just the near half of the board so the choices fit on screen.
         <div className={custom ? '' : 'relative aspect-[8/3] overflow-hidden rounded-md wide:aspect-auto wide:overflow-visible wide:pt-6'}>
           <div className={custom ? '' : 'absolute inset-x-0 bottom-0 wide:static'}>
-          <Board fen={custom ?? DEFAULT_POSITION} orientation={color === 'b' && opponent === 'computer' ? 'b' : 'w'} />
+          <Board fen={custom ?? DEFAULT_POSITION} orientation={color === 'b' && opponent !== 'local' ? 'b' : 'w'} />
           </div>
         </div>
       }
@@ -117,11 +114,29 @@ export function NewGame() {
               value={opponent}
               onChange={(v) => set({ opponent: v })}
               options={[
-                { value: 'local', label: 'Friend, same device' },
-                { value: 'computer', label: 'Stockfish (1320)' },
+                { value: 'local', label: 'Friend here' },
+                { value: 'bot', label: 'Bot' },
+                { value: 'rating', label: 'Any rating' },
               ]}
             />
-            {opponent === 'computer' ? (
+            {opponent === 'bot' && (
+              <a
+                href="#/bots"
+                className="flex items-center gap-3 rounded-2xl bg-raised p-2 pr-4 hover:bg-line"
+                aria-label={`${bot.name}, ${bot.elo}. Choose another bot`}
+              >
+                <Avatar spec={bot.avatar} className="w-18 shrink-0" />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-semibold">{bot.name}</span>
+                  <span className="block text-sm text-muted">
+                    <b className="text-gold tabular-nums">{bot.elo}</b> {STYLE_INFO[bot.style].name}
+                  </span>
+                </span>
+                <span className="shrink-0 text-sm font-semibold text-gold">Change</span>
+              </a>
+            )}
+            {opponent === 'rating' && <EloSlider value={elo} onChange={(v) => set({ elo: v })} />}
+            {opponent !== 'local' ? (
               <Choices
                 label="You play"
                 value={color}

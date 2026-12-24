@@ -42,6 +42,15 @@ export function GameScreen({ game }: { game: Game }) {
   const [dialog, setDialog] = useState<'resign' | 'export' | 'new' | null>(null)
   const [notice, setNotice] = useState(s.notice)
 
+  const [speech, setSpeech] = useState(s.speech)
+  useEffect(() => {
+    setSpeech(s.speech)
+    if (!s.speech) return
+    // Long enough to read twice.
+    const t = setTimeout(() => setSpeech(null), 2500 + s.speech.text.length * 60)
+    return () => clearTimeout(t)
+  }, [s.speech])
+
   // Follow the game again as soon as something happens.
   const [seen, setSeen] = useState(plies.length)
   if (seen !== plies.length) {
@@ -89,6 +98,8 @@ export function GameScreen({ game }: { game: Game }) {
       captured={capturedBy(played, side)}
       lead={side === 'w' ? balance : -balance}
       active={!result && turn === side}
+      bot={you && side !== you ? (s.bot ?? undefined) : undefined}
+      speech={side !== you && settings.botChat ? speech?.text : undefined}
       status={config.players[side].kind === 'computer' && status === 'thinking' ? 'thinking…' : undefined}
       game={game}
     />
@@ -174,7 +185,7 @@ export function GameScreen({ game }: { game: Game }) {
             </p>
             {status === 'error' && (
               <div role="alert" className="flex items-center justify-between gap-2 rounded-xl bg-raised px-3 py-2 text-sm">
-                Stockfish could not load. Check your connection.
+                The bot could not load its chess engine. Check your connection.
                 <Button look="gold" onClick={() => s.computer?.retry()}>
                   Try again
                 </Button>
@@ -221,6 +232,10 @@ export function GameScreen({ game }: { game: Game }) {
             )}
           </div>
 
+          <p className="sr-only" aria-live="polite">
+            {settings.botChat && speech && s.bot && `${s.bot.name} says: ${speech.text}`}
+          </p>
+
           <Dialog
             open={!!offerer}
             title={offerer?.kind === 'draw' ? `${colorName(offerer.by)} offers a draw` : `${offerer ? colorName(offerer.by) : ''} wants to undo`}
@@ -241,7 +256,7 @@ export function GameScreen({ game }: { game: Game }) {
           </Dialog>
 
           <Dialog open={dialog === 'resign' && !result} title={you ? 'Resign this game?' : `${colorName(turn)} resigns?`} onClose={() => setDialog(null)}>
-            <p className="mb-4 text-muted">{you ? 'Stockfish' : colorName(other(turn))} will win the game.</p>
+            <p className="mb-4 text-muted">{you ? s.bot!.name : colorName(other(turn))} will win the game.</p>
             <div className="grid grid-cols-2 gap-2">
               <Button onClick={() => setDialog(null)}>Keep playing</Button>
               <Button look="danger" onClick={() => (setDialog(null), game.resign(you ?? turn))}>

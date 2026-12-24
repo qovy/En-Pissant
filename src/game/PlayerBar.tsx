@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { Avatar } from '../bots/Avatar'
+import type { Bot } from '../bots/types'
 import { PIECE_NAME, pieceUrl } from '../board/pieces'
 import { formatClock } from '../core/clock'
 import type { Game } from '../core/game'
@@ -37,19 +39,35 @@ export function PlayerBar(props: {
   lead: number
   active: boolean
   status?: string
+  bot?: Bot
+  /** What the bot is saying right now. */
+  speech?: string
   game?: Game
 }) {
-  const { side, name, captured, lead, active, status, game } = props
+  const { side, name, captured, lead, active, status, bot, speech, game } = props
   const kinds = [...new Set(captured)]
   return (
     <div className="flex h-13 items-center gap-3 px-2 wide:px-0" data-testid={`player-${side}`}>
+      {bot && <Avatar spec={bot.avatar} className={`w-11 shrink-0 ${active ? 'ring-3 ring-gold' : ''}`} />}
       <span
         aria-hidden="true"
-        className={`size-4 shrink-0 rounded-full border-2 ${side === 'w' ? 'border-[#fffaf0] bg-[#fffaf0]' : 'border-muted bg-[#1d150c]'} ${active ? 'ring-3 ring-gold' : ''}`}
+        className={`size-4 shrink-0 rounded-full border-2 ${side === 'w' ? 'border-[#fffaf0] bg-[#fffaf0]' : 'border-muted bg-[#1d150c]'} ${active && !bot ? 'ring-3 ring-gold' : ''} ${bot ? 'hidden' : ''}`}
       />
+      {speech ? (
+        // Takes the place of the name for a moment, so nothing on screen has to move.
+        <div
+          data-testid="speech"
+          className="relative min-w-0 flex-1 before:absolute before:top-1/2 before:-left-1.5 before:size-3 before:-translate-y-1/2 before:rotate-45 before:bg-ink"
+        >
+          <p className="relative line-clamp-3 w-fit rounded-xl bg-ink px-3 py-1 text-sm leading-tight font-medium text-ground max-[359px]:px-2 max-[359px]:text-xs">
+            {speech}
+          </p>
+        </div>
+      ) : (
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline gap-2">
           <span className="truncate font-semibold">{name}</span>
+          {bot && <span className="shrink-0 text-sm font-semibold text-muted tabular-nums">{bot.elo}</span>}
           {status && <span className="shrink-0 text-sm text-muted">{status}</span>}
         </div>
         <div
@@ -74,6 +92,7 @@ export function PlayerBar(props: {
           {lead > 0 && <span className="text-sm font-semibold text-muted">+{lead}</span>}
         </div>
       </div>
+      )}
       {game?.state.clock && <Clock game={game} side={side} />}
     </div>
   )

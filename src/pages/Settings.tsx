@@ -21,6 +21,7 @@ export function Settings() {
         {toggle('autoQueen', 'Always promote to a queen', 'Skips the piece picker')}
         {toggle('autoFlip', 'Turn the board each move', 'For two players on one device')}
         {toggle('confirmResign', 'Ask before resigning')}
+        {toggle('botChat', 'Bots can talk')}
       </Group>
 
       <Group title="Look">
@@ -68,6 +69,11 @@ export function Settings() {
           )}
         </div>
       </Group>
+      <p className="text-center">
+        <a href="#/credits" className="inline-flex min-h-11 items-center font-semibold text-gold underline underline-offset-2">
+          Credits and licences
+        </a>
+      </p>
     </main>
   )
 }

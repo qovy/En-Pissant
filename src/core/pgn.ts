@@ -40,6 +40,10 @@ export function exportPgn({ config, plies, result }: GameState): string {
     ['White', config.players.w.name],
     ['Black', config.players.b.name],
     ['Result', resultCode(result)],
+    ...(['w', 'b'] as const).flatMap((c): [string, string][] => {
+      const bot = config.players[c].bot
+      return bot ? [[c === 'w' ? 'WhiteElo' : 'BlackElo', String(bot.elo)]] : []
+    }),
     ['TimeControl', tc ? `${tc.baseSec}${tc.incSec ? `+${tc.incSec}` : ''}` : '-'],
   ]
   if (result) tags.push(['Termination', TERMINATION[result.reason]])
