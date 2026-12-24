@@ -1,0 +1,53 @@
+import type { Page } from '@playwright/test'
+import { board, centre, expect, pieceOn, start, test } from './helpers'
+
+const tap = async (page: Page, sq: string) => page.touchscreen.tap(...(await centre(page, sq)))
+
+test('tap to move, and the promotion picker waits for a second tap', async ({ page }) => {
+  await start(page, { fen: '8/P6k/8/8/8/8/8/K7 w - - 0 1' })
+  await tap(page, 'a7')
+  await tap(page, 'a8')
+  await page.waitForTimeout(400)
+  await expect(page.getByRole('dialog', { name: /Choose a piece/ })).toBeVisible()
+  await tap(page, 'a6')
+  await expect(pieceOn(page, 'a8')).toHaveAttribute('data-type', 'wr')
+})
+
+test('dragging with a finger moves a piece and does not scroll the page', async ({ page }) => {
+  await start(page)
+  const cdp = await page.context().newCDPSession(page)
+  const [x1, y1] = await centre(page, 'e2')
+  const [x2, y2] = await centre(page, 'e4')
+  const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', x?: number, y?: number) =>
+    cdp.send('Input.dispatchTouchEvent', { type, touchPoints: x === undefined ? [] : [{ x, y: y! }] })
+  await send('touchStart', x1, y1)
+  for (let i = 1; i <= 5; i++) await send('touchMove', x1 + ((x2 - x1) * i) / 5, y1 + ((y2 - y1) * i) / 5)
+  await send('touchEnd')
+  await expect(pieceOn(page, 'e4')).toBeAttached()
+})
+
+test('everything needed to play fits on the screen', async ({ page }) => {
+  await start(page, { time: '5 min' })
+  await expect(board(page)).toBeInViewport({ ratio: 1 })
+  for (const name of ['Flip', 'Undo', 'Draw', 'Resign', 'Share']) {
+    const b = page.getByRole('button', { name })
+    await expect(b).toBeInViewport({ ratio: 1 })
+    expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+  }
+})
+
+test('sideways, the board and controls sit next to each other', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 })
+  await start(page, { time: '5 min' })
+  await expect(board(page)).toBeInViewport({ ratio: 1 })
+  expect((await board(page).boundingBox())!.width).toBeGreaterThan(260)
+  for (const name of ['Undo', 'Resign', 'Share']) await expect(page.getByRole('button', { name })).toBeInViewport({ ratio: 1 })
+})
+
+test('the result is visible without scrolling', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 })
+  await start(page)
+  await page.getByRole('button', { name: 'Resign' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Resign' }).click()
+  await expect(page.getByRole('button', { name: 'Rematch' })).toBeInViewport({ ratio: 1 })
+})

@@ -1,0 +1,268 @@
+import { ArrowUpDown, Flag, Handshake, Pause, Play, Share2, Undo2 } from 'lucide-react'
+import { useEffect, useState, type ComponentType } from 'react'
+import { Board } from '../board/Board'
+import type { Game } from '../core/game'
+import { capturedBy, materialBalance } from '../core/material'
+import { exportPgn, resultText } from '../core/pgn'
+import { boardMap } from '../core/rules'
+import { describe } from '../core/timeControl'
+import { colorName, other, type Color } from '../core/types'
+import { useSettings } from '../storage/settings'
+import { Button, Dialog } from '../ui/ui'
+import { ExportDialog } from './ExportDialog'
+import { Layout } from './Layout'
+import { MoveList, MoveNav, useMoveKeys } from './MoveList'
+import { PlayerBar } from './PlayerBar'
+import { useSession } from './session'
+
+const BOTH: Color[] = ['w', 'b']
+
+function Action(props: { label: string; Icon: ComponentType<{ size?: number }>; onClick: () => void; disabled?: boolean }) {
+  const { label, Icon, onClick, disabled } = props
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      className="flex min-h-13 flex-col items-center justify-center gap-0.5 rounded-xl bg-raised px-1 text-xs font-medium hover:bg-line disabled:opacity-40"
+    >
+      <Icon size={20} />
+      {label}
+    </button>
+  )
+}
+
+export function GameScreen({ game }: { game: Game }) {
+  const s = useSession()
+  const settings = useSettings()
+  const { config, plies, result, offer, paused } = game.state
+  const you = s.you
+  const [view, setView] = useState<number | null>(null)
+  const [flipped, setFlipped] = useState(false)
+  const [dialog, setDialog] = useState<'resign' | 'export' | 'new' | null>(null)
+  const [notice, setNotice] = useState(s.notice)
+
+  // Follow the game again as soon as something happens.
+  const [seen, setSeen] = useState(plies.length)
+  if (seen !== plies.length) {
+    setSeen(plies.length)
+    setView(null)
+  }
+
+  useEffect(() => {
+    setNotice(s.notice)
+    if (!s.notice) return
+    const t = setTimeout(() => setNotice(null), 4000)
+    return () => clearTimeout(t)
+  }, [s.notice])
+
+  // Turn the board for the next player, but let the move land first.
+  const autoFlip = settings.autoFlip && !you && !result
+  const [facing, setFacing] = useState<Color>(you ?? (autoFlip ? game.turn : 'w'))
+  const turn = game.turn
+  useEffect(() => {
+    if (!autoFlip) return
+    const t = setTimeout(() => setFacing(turn), 450)
+    return () => clearTimeout(t)
+  }, [turn, autoFlip])
+  const base = you ?? (autoFlip ? facing : settings.autoFlip ? facing : 'w')
+  const orientation = flipped ? other(base) : base
+
+  const at = view ?? plies.length
+  const live = at === plies.length
+  const ply = plies[at - 1]
+  const fen = ply?.fen ?? config.startFen
+  const goTo = (n: number) => setView(n === plies.length ? null : n)
+  useMoveKeys(at, plies.length, goTo)
+
+  const board = boardMap(fen)
+  const balance = materialBalance(board)
+  const played = plies.slice(0, at)
+  const playable = live && !result && !paused && !offer
+  const status = s.computer?.status
+
+  const bar = (side: Color) => (
+    <PlayerBar
+      key={side}
+      side={side}
+      name={config.players[side].name}
+      captured={capturedBy(played, side)}
+      lead={side === 'w' ? balance : -balance}
+      active={!result && turn === side}
+      status={config.players[side].kind === 'computer' && status === 'thinking' ? 'thinking…' : undefined}
+      game={game}
+    />
+  )
+
+  const offerer = offer && !(you && offer.kind === 'draw') ? offer : null
+  const outcome = result && resultText(result)
+  const pgn = dialog === 'export' ? exportPgn(game.state) : ''
+
+  return (
+    <Layout
+      board={
+        <div className="relative">
+          <Board
+            // A new game must not inherit half-finished drags or drawings.
+            key={config.id}
+            fen={fen}
+            orientation={orientation}
+            lastMove={ply}
+            controls={playable ? (you ? [you] : BOTH) : undefined}
+            onMove={(m) => s.move(m)}
+            premoves={live ? s.premoves : undefined}
+            onPremove={you && playable ? (m) => s.addPremove(m) : undefined}
+            onClearPremoves={() => s.clearPremoves()}
+          />
+          {paused && live && (
+            <div className="absolute inset-0 z-20 grid place-items-center rounded-md bg-ground/75">
+              <div className="text-center">
+                <p className="mb-3 font-display text-2xl font-semibold">Game paused</p>
+                <Button look="gold" className="px-8 text-lg" onClick={() => game.resume()}>
+                  <Play size={20} /> Resume
+                </Button>
+              </div>
+            </div>
+          )}
+        </div>
+      }
+      top={bar(other(orientation))}
+      bottom={bar(orientation)}
+      panel={
+        <>
+          <div className="hidden items-baseline justify-between px-4 pt-3 wide:flex">
+            <span className="font-display text-lg font-semibold">{describe(config.timeControl)}</span>
+            <span className="text-sm text-muted">{result ? 'Finished' : `${colorName(turn)} to move`}</span>
+          </div>
+          <MoveList startFen={config.startFen} sans={plies.map((p) => p.san)} at={at} onGo={goTo} />
+          {outcome && (
+            // On phones this goes right under the board, where it is visible without scrolling.
+            <div
+              className="order-first m-2 rounded-2xl bg-gold px-4 py-3 text-ground wide:order-none wide:m-3 wide:mb-0 wide:py-4"
+              data-testid="result"
+            >
+              <p className="flex flex-wrap items-baseline gap-x-2 wide:block">
+                <span className="font-display text-2xl leading-none font-semibold wide:block wide:text-3xl">{outcome.title}</span>
+                <span className="font-medium">{outcome.detail}</span>
+              </p>
+              <div className="mt-2 grid grid-cols-2 gap-2 wide:mt-3">
+                <Button className="bg-ground! text-gold! hover:bg-panel!" onClick={() => s.rematch()}>
+                  Rematch
+                </Button>
+                <Button className="bg-ground! text-gold! hover:bg-panel!" onClick={() => s.close()}>
+                  New game
+                </Button>
+              </div>
+            </div>
+          )}
+          <div className="space-y-2 p-2 wide:p-3">
+            <p role="status" className={notice || s.premoves.length ? 'flex items-center justify-between gap-2 rounded-xl bg-raised px-3 py-1.5 text-sm' : 'sr-only'}>
+              {notice ? (
+                notice.text
+              ) : s.premoves.length ? (
+                <>
+                  {s.premoves.length === 1 ? '1 premove queued' : `${s.premoves.length} premoves queued`}
+                  <button type="button" className="min-h-9 px-2 font-semibold text-gold" onClick={() => s.clearPremoves()}>
+                    Clear
+                  </button>
+                </>
+              ) : outcome ? (
+                `${outcome.title}, ${outcome.detail}.`
+              ) : (
+                plies.at(-1) && `${colorName(plies.at(-1)!.color)} played ${plies.at(-1)!.san}`
+              )}
+            </p>
+            {status === 'error' && (
+              <div role="alert" className="flex items-center justify-between gap-2 rounded-xl bg-raised px-3 py-2 text-sm">
+                Stockfish could not load. Check your connection.
+                <Button look="gold" onClick={() => s.computer?.retry()}>
+                  Try again
+                </Button>
+              </div>
+            )}
+            <div className="hidden wide:block">
+              <MoveNav sans={plies.map((p) => p.san)} at={at} onGo={goTo} />
+            </div>
+            <div className={`grid gap-1.5 ${result ? 'grid-cols-2' : 'grid-cols-6'}`}>
+              <Action label="Flip" Icon={ArrowUpDown} onClick={() => setFlipped((f) => !f)} />
+              {!result && (
+                <>
+                  <Action
+                    label="Undo"
+                    Icon={Undo2}
+                    disabled={paused || !!offer || (you ? !s.takebackCount : !plies.length)}
+                    onClick={() => s.takeback()}
+                  />
+                  <Action label={offer && you ? 'Asking…' : 'Draw'} Icon={Handshake} disabled={paused || !!offer} onClick={() => s.offerDraw()} />
+                  <Action
+                    label="Resign"
+                    Icon={Flag}
+                    disabled={paused}
+                    onClick={() => (settings.confirmResign ? setDialog('resign') : game.resign(you ?? turn))}
+                  />
+                  <Action
+                    label={paused ? 'Resume' : 'Pause'}
+                    Icon={paused ? Play : Pause}
+                    disabled={!plies.length}
+                    onClick={() => (paused ? game.resume() : game.pause())}
+                  />
+                </>
+              )}
+              <Action label="Share" Icon={Share2} onClick={() => setDialog('export')} />
+            </div>
+            {!result && (
+              <button
+                type="button"
+                className="min-h-11 w-full rounded-xl text-sm font-medium text-muted hover:text-ink"
+                onClick={() => (plies.length ? setDialog('new') : s.close())}
+              >
+                Leave and set up a new game
+              </button>
+            )}
+          </div>
+
+          <Dialog
+            open={!!offerer}
+            title={offerer?.kind === 'draw' ? `${colorName(offerer.by)} offers a draw` : `${offerer ? colorName(offerer.by) : ''} wants to undo`}
+            onClose={() => game.answerOffer(false)}
+          >
+            <p className="mb-4 text-muted">
+              {offerer &&
+                (offerer.kind === 'draw'
+                  ? `Pass the device to ${colorName(other(offerer.by))}. Accepting ends the game with no winner.`
+                  : `${colorName(other(offerer.by))}, is it OK to take back ${plies.at(-1)?.san}?`)}
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              <Button onClick={() => game.answerOffer(false)}>Decline</Button>
+              <Button look="gold" onClick={() => game.answerOffer(true)}>
+                Accept
+              </Button>
+            </div>
+          </Dialog>
+
+          <Dialog open={dialog === 'resign' && !result} title={you ? 'Resign this game?' : `${colorName(turn)} resigns?`} onClose={() => setDialog(null)}>
+            <p className="mb-4 text-muted">{you ? 'Stockfish' : colorName(other(turn))} will win the game.</p>
+            <div className="grid grid-cols-2 gap-2">
+              <Button onClick={() => setDialog(null)}>Keep playing</Button>
+              <Button look="danger" onClick={() => (setDialog(null), game.resign(you ?? turn))}>
+                Resign
+              </Button>
+            </div>
+          </Dialog>
+
+          <Dialog open={dialog === 'new'} title="Leave this game?" onClose={() => setDialog(null)}>
+            <p className="mb-4 text-muted">It will not be saved. Use Share first if you want to keep it.</p>
+            <div className="grid grid-cols-2 gap-2">
+              <Button onClick={() => setDialog(null)}>Keep playing</Button>
+              <Button look="danger" onClick={() => s.close()}>
+                Leave game
+              </Button>
+            </div>
+          </Dialog>
+
+          <ExportDialog open={dialog === 'export'} onClose={() => setDialog(null)} pgn={pgn} fen={fen} fileName="en-pissant.pgn" />
+        </>
+      }
+    />
+  )
+}

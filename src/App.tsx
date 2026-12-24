@@ -1,0 +1,63 @@
+import { useSession } from './game/session'
+import { GameScreen } from './game/GameScreen'
+import { Credits } from './pages/Credits'
+import { Import } from './pages/Import'
+import { NewGame } from './pages/NewGame'
+import { Replay } from './pages/Replay'
+import { Settings } from './pages/Settings'
+import { applyUpdate, usePwa } from './pwa'
+import { useRoute, type Route } from './router'
+import { Button, Logo } from './ui/ui'
+
+const NAV: { to: Route; label: string }[] = [
+  { to: 'play', label: 'Play' },
+  { to: 'import', label: 'Import' },
+  { to: 'settings', label: 'Settings' },
+  { to: 'credits', label: 'Credits' },
+]
+
+export function App() {
+  const route = useRoute()
+  const { game } = useSession()
+  const { updateReady } = usePwa()
+  return (
+    <div className="flex h-full flex-col pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
+      <header
+        // Sideways phones have no height to spare during a game.
+        className={`flex h-13 shrink-0 items-center gap-2 px-3 max-[359px]:px-2 wide:h-14 wide:px-6 ${route === 'play' && game ? 'short:hidden' : ''}`}
+      >
+        <a href="#/play" className="flex items-center gap-2 rounded-lg" aria-label="En Pissant, home">
+          <Logo />
+          <span className="hidden font-display text-2xl font-semibold text-gold min-[430px]:inline">En Pissant</span>
+        </a>
+        <nav aria-label="Main" className="ml-auto flex">
+          {NAV.map(({ to, label }) => (
+            <a
+              key={to}
+              href={`#/${to}`}
+              aria-current={route === to ? 'page' : undefined}
+              className="flex min-h-11 items-center rounded-lg px-2.5 font-medium max-[359px]:px-2 text-muted hover:text-ink aria-[current]:text-gold"
+            >
+              {label}
+            </a>
+          ))}
+        </nav>
+      </header>
+      {updateReady && (
+        <div role="status" className="mx-3 mb-2 flex items-center justify-between gap-3 rounded-xl bg-raised px-3 py-1.5 text-sm">
+          A new version is ready. Your game will be kept.
+          <Button look="gold" onClick={() => void applyUpdate(true)}>
+            Update
+          </Button>
+        </div>
+      )}
+      <div className="min-h-0 flex-1 overflow-y-auto pb-[env(safe-area-inset-bottom)]">
+        {route === 'play' && (game ? <GameScreen key={game.state.config.id} game={game} /> : <NewGame />)}
+        {route === 'import' && <Import />}
+        {route === 'replay' && <Replay />}
+        {route === 'settings' && <Settings />}
+        {route === 'credits' && <Credits />}
+      </div>
+    </div>
+  )
+}

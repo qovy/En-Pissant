@@ -1,0 +1,82 @@
+import { playSound } from '../sound/sound'
+import { setSetting, useSettings, type Settings as S } from '../storage/settings'
+import { install, isInstalled, usePwa } from '../pwa'
+import { Button, Toggle } from '../ui/ui'
+
+type Flag = { [K in keyof S]: S[K] extends boolean ? K : never }[keyof S]
+
+export function Settings() {
+  const s = useSettings()
+  const pwa = usePwa()
+  const toggle = (key: Flag, label: string, hint?: string) => (
+    <Toggle label={label} hint={hint} checked={s[key]} onChange={(v) => setSetting(key, v)} />
+  )
+  const onDisk = location.protocol === 'file:'
+  return (
+    <main className="mx-auto w-full max-w-xl p-4 pb-10">
+      <h1 className="mb-4 font-display text-3xl font-semibold">Settings</h1>
+
+      <Group title="Playing">
+        {toggle('showLegal', 'Show legal moves', 'Dots on the squares a piece can go to')}
+        {toggle('autoQueen', 'Always promote to a queen', 'Skips the piece picker')}
+        {toggle('autoFlip', 'Turn the board each move', 'For two players on one device')}
+        {toggle('confirmResign', 'Ask before resigning')}
+      </Group>
+
+      <Group title="Look">
+        {toggle('coordinates', 'Show coordinates', 'Letters and numbers on the edge squares')}
+        {toggle('safeColours', 'Colourblind-safe board', 'Blue and orange highlights on a neutral board')}
+        {toggle('reduceMotion', 'Reduce motion', 'Pieces jump instead of slide')}
+      </Group>
+
+      <Group title="Sound">
+        {toggle('sound', 'Sound effects')}
+        <label className="flex min-h-14 items-center gap-4 py-2">
+          <span className="font-medium">Volume</span>
+          <input
+            type="range"
+            min={0}
+            max={100}
+            disabled={!s.sound}
+            value={Math.round(s.volume * 100)}
+            onChange={(e) => setSetting('volume', Number(e.target.value) / 100)}
+            onPointerUp={() => playSound('move')}
+            onKeyUp={() => playSound('move')}
+            className="h-11 flex-1 accent-gold"
+          />
+        </label>
+      </Group>
+
+      <Group title="Install">
+        <div className="flex flex-wrap items-center justify-between gap-3 py-3">
+          {isInstalled() ? (
+            <p>En Pissant is installed on this device.</p>
+          ) : pwa.install ? (
+            <>
+              <p>Add En Pissant to your device and play offline.</p>
+              <Button look="gold" onClick={() => void install()}>
+                Install
+              </Button>
+            </>
+          ) : onDisk ? (
+            <p className="text-muted">Installing works once the app is on a website. This is the single-file version.</p>
+          ) : (
+            <p className="text-muted">
+              On iPhone or iPad, open the Share menu in Safari and choose Add to Home Screen. In other browsers, look for Install
+              app in the browser menu.
+            </p>
+          )}
+        </div>
+      </Group>
+    </main>
+  )
+}
+
+function Group({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="mb-5">
+      <h2 className="mb-1 font-display text-lg font-semibold text-gold">{title}</h2>
+      <div className="divide-y divide-line rounded-2xl bg-panel px-4">{children}</div>
+    </section>
+  )
+}
