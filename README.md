@@ -2,8 +2,9 @@
 
 A chess web app: free, no account needed, works offline once loaded, and installable on phones and computers.
 
-Phases 1 to 4 of 8 are done: a full game of chess for two players on one device, 28 bots with their own characters, a
-rating slider from 200 to 3200, a bot creator, four coaches that teach while you play, and free, unlimited game reviews.
+Phases 1 to 5 of 8 are done: a full game of chess for two players on one device, 28 bots with their own characters, a
+rating slider from 200 to 3200, a bot creator, four coaches that teach while you play,
+free and unlimited game reviews, and 60,000 puzzles with ratings, themes, rushes, survival and battles against bots.
 
 ## Run it on your computer
 
@@ -38,10 +39,12 @@ npm run dev
 | `src/bots` | The bots: how they choose moves, styles, openings, timing, chat, portraits and the bot creator |
 | `src/coach` | The coach: what it notices, how it judges moves, warnings, hints and the four personalities |
 | `src/review` | Game reviews: labels, accuracy, comments, opening names, the graph and "Retry your mistakes" |
+| `src/puzzles` | Puzzles: choosing, solving, ratings, second chances, rushes, survival and battles |
 | `src/board` | The board, pieces, arrows and promotion picker |
 | `src/game` | The game screen, and the session that keeps a game running |
 | `src/pages` | New game, games and import, replay, settings, credits |
-| `data`, `scripts` | The list of opening names, and the script that turns it into the file the app ships |
+| `public/puzzles` | The puzzles, in files of about 500 that the app fetches when it needs them |
+| `data`, `scripts` | The list of opening names, and the scripts that make the opening and puzzle files |
 | `tests`, `e2e` | Automated tests |
 
 ## How bots play
@@ -74,7 +77,23 @@ that is not extremely slow. `src/review/review.ts`
 
 `tests/strength/review.test.ts` reviews real bot games and checks the labels against a much deeper search.
 
+## How puzzles work
+
+- **Where they live.** `scripts/puzzles.mjs` picks well-tested puzzles from the open Lichess database and writes them to
+  `public/puzzles`. They are not part of the app's code: it fetches the files it needs, then quietly saves the rest for
+  offline use. `src/puzzles/source.ts` is the only place that knows this, so a real database can take over later.
+- **Rating.** Glicko-2, the same method Lichess uses: big steps at first, smaller ones as it becomes sure. Only the first
+  try at a rated puzzle counts, and a hint or the solution counts as a miss. `src/core/glicko.ts`
+- **Second chances.** A missed puzzle comes back after 1 day, then 3, 7, 16 and 35. Another miss starts it over.
+- **Battles.** The bot gets the same puzzles and has to find the moves with the same thinking it uses in games.
+- Any move that gives checkmate is accepted, even when the listed answer is a different one.
+
+To choose puzzles again, download `lichess_db_puzzle.csv.zst` from https://database.lichess.org/#puzzles and run
+`node scripts/puzzles.mjs path/to/lichess_db_puzzle.csv.zst`.
+
 ## Licences
+
+Puzzles come from the public domain (CC0) database at https://database.lichess.org.
 
 Opening names come from the public domain (CC0) collection at https://github.com/lichess-org/chess-openings.
 

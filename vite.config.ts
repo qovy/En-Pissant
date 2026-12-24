@@ -1,4 +1,5 @@
-import { copyFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs'
+import { gzipSync } from 'node:zlib'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import type { Plugin } from 'vite'
@@ -31,6 +32,26 @@ function stockfish(single: boolean): Plugin {
         ? { js: readFileSync(SF_JS, 'utf8'), wasm: readFileSync(SF_WASM).toString('base64') }
         : null
       return `export default ${JSON.stringify(embedded)}`
+    },
+  }
+}
+
+/** Puzzles are files next to the app, fetched when needed. The single-file build has to carry them. */
+function puzzleFiles(single: boolean): Plugin {
+  const id = 'virtual:puzzles'
+  const dir = 'public/puzzles'
+  return {
+    name: 'puzzles',
+    resolveId: (source) => (source === id ? `\0${id}` : undefined),
+    load(loaded) {
+      if (loaded !== `\0${id}`) return
+      if (!single) return 'export default null'
+      const names = readdirSync(dir).filter((f) => f.endsWith('.txt'))
+      const all = {
+        index: JSON.parse(readFileSync(`${dir}/index.json`, 'utf8')),
+        files: Object.fromEntries(names.map((f) => [f, readFileSync(`${dir}/${f}`, 'utf8')])),
+      }
+      return `export default ${JSON.stringify(gzipSync(JSON.stringify(all), { level: 9 }).toString('base64'))}`
     },
   }
 }
@@ -77,6 +98,7 @@ export default defineConfig(({ mode }) => {
       : { target: 'es2022' },
     plugins: [
       stockfish(single),
+      puzzleFiles(single),
       licences(),
       react(),
       tailwindcss(),
@@ -88,6 +110,8 @@ export default defineConfig(({ mode }) => {
             workbox: {
               // Includes the engine, so playing the computer works offline after the first visit.
               globPatterns: ['**/*.{js,css,html,svg,png,woff2,wasm,txt}'],
+              // The app keeps these itself, once it is up and running.
+              globIgnores: ['puzzles/**'],
               maximumFileSizeToCacheInBytes: 5_000_000,
             },
             manifest: {

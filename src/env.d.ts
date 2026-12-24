@@ -8,3 +8,7 @@ declare module 'virtual:licences' {
   const texts: { name: string; text: string }[]
   export default texts
 }
+declare module 'virtual:puzzles' {
+  const embedded: string | null
+  export default embedded
+}

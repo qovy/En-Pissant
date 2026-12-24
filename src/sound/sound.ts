@@ -1,6 +1,6 @@
 import { getSettings } from '../storage/settings'
 
-export type SoundName = 'move' | 'capture' | 'castle' | 'check' | 'promote' | 'end' | 'low-time' | 'refuse'
+export type SoundName = 'move' | 'capture' | 'castle' | 'check' | 'promote' | 'end' | 'low-time' | 'refuse' | 'solved'
 
 /** Every sound is generated here from scratch, so there are no audio files to download or license. */
 let ctx: AudioContext | null = null
@@ -86,6 +86,8 @@ export function playSound(name: SoundName) {
       return [523, 392, 330].forEach((f, i) => tone(i * 0.15, f, f * 0.99, 0.45, 0.28, 'triangle'))
     case 'low-time':
       return [0, 0.14].forEach((at) => tone(at, 1040, 1030, 0.09, 0.25, 'triangle'))
+    case 'solved':
+      return [1, 1.5].forEach((p, i) => drip(0.05 + i * 0.1, p, 0.3))
     case 'refuse':
       return tone(0, 170, 110, 0.12, 0.35, 'triangle')
   }

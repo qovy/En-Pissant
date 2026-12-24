@@ -1,7 +1,7 @@
 import { X } from 'lucide-react'
-import { useEffect, useId, useRef, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { useEffect, useId, useRef, type ButtonHTMLAttributes, type ReactNode, type Ref } from 'react'
 
-type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { look?: 'gold' | 'plain' | 'danger' }
+type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { look?: 'gold' | 'plain' | 'danger'; ref?: Ref<HTMLButtonElement> }
 
 const LOOKS = {
   gold: 'bg-gold text-ground hover:bg-gold-lit',

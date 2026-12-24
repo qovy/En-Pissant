@@ -27,6 +27,8 @@ export interface BoardProps {
   arrowsBelow?: Arrow[]
   /** A small sign in the corner of a square. */
   badge?: { square: Square; sign: string; colour: string } | null
+  /** Puzzles may need a knight, so there the "always a queen" setting does not apply. */
+  askPromotion?: boolean
 }
 
 interface Drag {
@@ -38,6 +40,16 @@ interface Drag {
   /** The piece was already selected, so a plain tap should put it down again. */
   wasSelected: boolean
   touch: boolean
+}
+
+/** Holds the board's place while there is no position to show. */
+export function EmptyBoard() {
+  const { safeColours } = useSettings()
+  return (
+    <div className="ep-board" data-safe={safeColours || undefined}>
+      <div className="ep-squares" />
+    </div>
+  )
 }
 
 export function Board(props: BoardProps) {
@@ -97,7 +109,7 @@ export function Board(props: BoardProps) {
     const input: MoveInput = { from, to }
     const promoting = isPromotion(board, input)
     if (board[from]!.color !== turn) onPremove!(promoting ? { ...input, promotion: 'q' } : input)
-    else if (promoting && !settings.autoQueen) setPromo(input)
+    else if (promoting && (!settings.autoQueen || props.askPromotion)) setPromo(input)
     else onMove?.(promoting ? { ...input, promotion: 'q' } : input)
     return true
   }

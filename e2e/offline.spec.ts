@@ -15,6 +15,8 @@ test('after one visit the app, bots and coach work with no connection', async ({
       return false
     }))
     .toBe(true)
+  await page.goto('/#/puzzles')
+  await expect(page.getByTestId('puzzle-count')).toContainText('All of them are saved on this device.', { timeout: 30_000 })
   await context.setOffline(true)
   await page.reload()
   await start(page, { vs: 'White' })
@@ -32,4 +34,12 @@ test('after one visit the app, bots and coach work with no connection', async ({
   await page.getByRole('button', { name: 'Review this game' }).click()
   await expect(page.getByTestId('opening')).toContainText('Barnes Opening')
   await expect(page.getByTestId('accuracy-w')).not.toHaveText('–', { timeout: 30_000 })
+
+  // Puzzles never opened before are there too, daily one included.
+  for (const path of ['daily', 'rated', 'theme-fork', 'theme-smotheredMate']) {
+    await page.goto(`/#/puzzles/${path}`)
+    await expect(page.getByTestId('trainer')).toContainText('Find the best move')
+    await page.getByRole('button', { name: 'Solution' }).click()
+    await expect(page.getByTestId('trainer')).toContainText('That was the solution.', { timeout: 20_000 })
+  }
 })

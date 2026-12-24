@@ -9,6 +9,7 @@ const OURS = [
 const LIBRARIES: { name: string; what: string; licence: string; by: string; url: string }[] = [
   { name: 'chess.js 1.4', what: 'Rules and legal moves', licence: 'BSD-2-Clause', by: 'Jeff Hlywa', url: 'https://github.com/jhlywa/chess.js' },
   { name: 'chess-openings', what: 'Names of openings', licence: 'CC0 (public domain)', by: 'Lichess contributors', url: 'https://github.com/lichess-org/chess-openings' },
+  { name: 'Lichess puzzle database', what: 'The puzzles', licence: 'CC0 (public domain)', by: 'Lichess and its players', url: 'https://database.lichess.org/#puzzles' },
   { name: 'React 19', what: 'User interface', licence: 'MIT', by: 'Meta and contributors', url: 'https://github.com/facebook/react' },
   { name: 'Lucide', what: 'Button icons', licence: 'ISC', by: 'Lucide contributors', url: 'https://github.com/lucide-icons/lucide' },
   { name: 'Tailwind CSS 4', what: 'Styling', licence: 'MIT', by: 'Tailwind Labs', url: 'https://github.com/tailwindlabs/tailwindcss' },

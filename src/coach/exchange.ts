@@ -96,6 +96,8 @@ export interface Haul {
 
 /** Longer lines are too uncertain to promise anything about. */
 const HORIZON = 7
+/** The moves after that promise nothing, but they can show that the other side wins it all back. */
+const VETO = 13
 
 /**
  * What `side` has won by the end of a line. It is counted each time the other side is to move, less
@@ -117,7 +119,7 @@ export function haul(fen: string, line: string[], side: Color, debt?: Taken | nu
   }
   const counts: (Haul & { owed: number })[] = []
   let start: { startsAt: number; square: Square } | null = null
-  for (let i = 0; i < Math.min(line.length, HORIZON); i++) {
+  for (let i = 0; i < Math.min(line.length, VETO); i++) {
     let m
     try {
       m = playUci(chess, line[i])
@@ -138,7 +140,8 @@ export function haul(fen: string, line: string[], side: Color, debt?: Taken | nu
   }
   const from = counts.findIndex((c, i) => c.net >= 1 && counts.slice(i).every((l) => l.net >= 1))
   if (from < 0) return null
-  const rest = counts.slice(from)
+  const rest = counts.slice(from).filter((c) => c.sans.length <= HORIZON)
+  if (!rest.length) return null
   // Promise only the least that is there, at a moment when nothing is left hanging.
   const least = Math.min(...rest.map((c) => c.net))
   const found = rest.find((c) => c.net === least && !c.owed)
