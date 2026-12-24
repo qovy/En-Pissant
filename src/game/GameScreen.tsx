@@ -3,10 +3,12 @@ import { useEffect, useState, type ComponentType } from 'react'
 import { Board } from '../board/Board'
 import type { Game } from '../core/game'
 import { capturedBy, materialBalance } from '../core/material'
-import { exportPgn, resultText } from '../core/pgn'
+import { exportPgn, importPgn, resultText } from '../core/pgn'
 import { boardMap } from '../core/rules'
 import { describe } from '../core/timeControl'
 import { colorName, other, type Color } from '../core/types'
+import { openReplay } from '../pages/replayState'
+import { go } from '../router'
 import { useSettings } from '../storage/settings'
 import { Button, Dialog } from '../ui/ui'
 import { CoachPanel } from './CoachPanel'
@@ -111,6 +113,11 @@ export function GameScreen({ game }: { game: Game }) {
 
   const offerer = offer && !(you && offer.kind === 'draw') ? offer : null
   const outcome = result && resultText(result)
+  const review = () => {
+    const text = exportPgn(game.state)
+    openReplay(importPgn(text), text, you)
+    go('review')
+  }
   const pgn = dialog === 'export' ? exportPgn(game.state) : ''
 
   return (
@@ -164,11 +171,16 @@ export function GameScreen({ game }: { game: Game }) {
                 <span className="font-display text-2xl leading-none font-semibold wide:block wide:text-3xl">{outcome.title}</span>
                 <span className="font-medium">{outcome.detail}</span>
               </p>
-              <div className="mt-2 grid grid-cols-2 gap-2 wide:mt-3">
-                <Button className="bg-ground! text-gold! hover:bg-panel!" onClick={() => s.rematch()}>
+              <div className={`mt-2 grid gap-2 wide:mt-3 ${plies.length ? 'grid-cols-3' : 'grid-cols-2'}`}>
+                {!!plies.length && (
+                  <Button className="bg-ground! px-1! text-gold! hover:bg-panel!" onClick={review}>
+                    Review
+                  </Button>
+                )}
+                <Button className="bg-ground! px-1! text-gold! hover:bg-panel!" onClick={() => s.rematch()}>
                   Rematch
                 </Button>
-                <Button className="bg-ground! text-gold! hover:bg-panel!" onClick={() => s.close()}>
+                <Button className="bg-ground! px-1! text-gold! hover:bg-panel!" onClick={() => s.close()}>
                   New game
                 </Button>
               </div>

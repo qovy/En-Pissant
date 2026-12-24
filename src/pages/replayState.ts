@@ -1,22 +1,29 @@
 import { importPgn, type ImportedGame } from '../core/pgn'
+import type { Color } from '../core/types'
 
 const KEY = 'enpissant:replay'
-let current: { game: ImportedGame; pgn: string } | null = null
+interface Replay {
+  game: ImportedGame
+  pgn: string
+  /** The side you played, when that is known. */
+  you: Color | null
+}
+let current: Replay | null = null
 
-export function openReplay(game: ImportedGame, pgn: string) {
-  current = { game, pgn }
+export function openReplay(game: ImportedGame, pgn: string, you: Color | null = null) {
+  current = { game, pgn, you }
   try {
-    sessionStorage.setItem(KEY, pgn)
+    sessionStorage.setItem(KEY, JSON.stringify({ pgn, you }))
   } catch {
     // Only means a page refresh forgets the game.
   }
 }
 
-export function getReplay() {
+export function getReplay(): Replay | null {
   if (current) return current
   try {
-    const pgn = sessionStorage.getItem(KEY)
-    if (pgn) current = { game: importPgn(pgn), pgn }
+    const saved = JSON.parse(sessionStorage.getItem(KEY) ?? 'null')
+    if (saved) current = { game: importPgn(saved.pgn), pgn: saved.pgn, you: saved.you === 'w' || saved.you === 'b' ? saved.you : null }
   } catch {
     current = null
   }

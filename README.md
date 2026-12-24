@@ -2,8 +2,8 @@
 
 A chess web app: free, no account needed, works offline once loaded, and installable on phones and computers.
 
-Phases 1 to 3 of 8 are done: a full game of chess for two players on one device, 28 bots with their own characters, a
-rating slider from 200 to 3200, a bot creator, and four coaches that teach while you play.
+Phases 1 to 4 of 8 are done: a full game of chess for two players on one device, 28 bots with their own characters, a
+rating slider from 200 to 3200, a bot creator, four coaches that teach while you play, and free, unlimited game reviews.
 
 ## Run it on your computer
 
@@ -37,9 +37,11 @@ npm run dev
 | `src/engine` | Stockfish in a background worker, and the computer player |
 | `src/bots` | The bots: how they choose moves, styles, openings, timing, chat, portraits and the bot creator |
 | `src/coach` | The coach: what it notices, how it judges moves, warnings, hints and the four personalities |
+| `src/review` | Game reviews: labels, accuracy, comments, opening names, the graph and "Retry your mistakes" |
 | `src/board` | The board, pieces, arrows and promotion picker |
 | `src/game` | The game screen, and the session that keeps a game running |
-| `src/pages` | New game, import, replay, settings, credits |
+| `src/pages` | New game, games and import, replay, settings, credits |
+| `data`, `scripts` | The list of opening names, and the script that turns it into the file the app ships |
 | `tests`, `e2e` | Automated tests |
 
 ## How bots play
@@ -58,7 +60,23 @@ only states what it can show on the board: what is captured once everything that
 attacked, protected, pinned or in check. When nothing simple can be shown, the coach says so. `tests/strength/coach.test.ts`
 plays lessons and checks each sentence with separate code and a deeper search.
 
+## How a review works
+
+Stockfish looks at every position at full strength, then takes a second look, four times as long, wherever a move seems
+bad or brilliant. Searches are limited by work done and not by time, so the same game gets the same verdict on any device
+that is not extremely slow. `src/review/review.ts`
+
+- **Labels** depend on the winning chances a move gives away: 5 points is an inaccuracy, 10 a mistake, 15 a blunder. A
+  brilliant move gives up real material and still works, when nothing simpler was winning just as easily. `src/review/grade.ts`
+- **Accuracy** uses the method Lichess publishes. Numbers from other sites can differ.
+- **Openings** are found by position, so another move order gives the same name.
+- The last 100 finished games and the last 15 reviews are kept in the browser. Nothing is uploaded.
+
+`tests/strength/review.test.ts` reviews real bot games and checks the labels against a much deeper search.
+
 ## Licences
+
+Opening names come from the public domain (CC0) collection at https://github.com/lichess-org/chess-openings.
 
 The computer opponent is Stockfish 19 through Stockfish.js 19.0.2, under the GPL version 3. It runs unchanged as a separate
 program in its own worker. Its licence is in `public/engine/COPYING.txt` and its source is at

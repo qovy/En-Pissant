@@ -38,7 +38,7 @@ function pieces(set: PieceSymbol[]): string {
 }
 
 /** "a knight", "a rook for a knight", "a new queen". With `owner`, a single piece becomes "your knight". */
-export function haulText(h: Haul, owner?: 'your' | 'my'): string {
+export function haulText(h: Haul, owner?: string): string {
   if (h.promoted) return `a new ${PIECE_NAME[h.promoted]}`
   const won = owner && h.won.length === 1 ? `${owner} ${PIECE_NAME[h.won[0]]}` : pieces(h.won)
   return won + (h.lost.length ? ` for ${pieces(h.lost)}` : '')
@@ -130,6 +130,8 @@ function reach(chess: Chess, from: Square): number {
 export interface Context {
   /** The side the person plays. The coach has the other one. */
   you: Color
+  /** Whose pieces are whose, for an onlooker. Without it, the coach is talking to you: "my" and "your". */
+  names?: Record<Color, string>
   /** What the previous move captured, if anything. */
   taken?: Taken | null
   /** What the other side was threatening before this move. */
@@ -146,8 +148,8 @@ export function reasons(fen: string, line: string[], ctx: Context): Reason[] {
   const chess = new Chess(fen)
   const me = chess.turn()
   const foe = other(me)
-  const my = me === ctx.you ? 'your' : 'my'
-  const their = me === ctx.you ? 'my' : 'your'
+  const my = ctx.names?.[me] ?? (me === ctx.you ? 'your' : 'my')
+  const their = ctx.names?.[foe] ?? (me === ctx.you ? 'my' : 'your')
   const wasCheck = chess.isCheck()
   const before = new Chess(fen)
   const m = playUci(chess, line[0])

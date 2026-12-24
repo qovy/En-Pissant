@@ -6,6 +6,7 @@ import { Credits } from './pages/Credits'
 import { Import } from './pages/Import'
 import { NewGame } from './pages/NewGame'
 import { Replay } from './pages/Replay'
+import { ReviewPage } from './review/ReviewPage'
 import { Settings } from './pages/Settings'
 import { applyUpdate, usePwa } from './pwa'
 import { useRoute, type Page } from './router'
@@ -14,7 +15,7 @@ import { Button, Logo } from './ui/ui'
 const NAV: { to: Page; label: string }[] = [
   { to: 'play', label: 'Play' },
   { to: 'bots', label: 'Bots' },
-  { to: 'import', label: 'Import' },
+  { to: 'import', label: 'Games' },
   { to: 'settings', label: 'Settings' },
 ]
 
@@ -37,7 +38,7 @@ export function App() {
             <a
               key={to}
               href={`#/${to}`}
-              aria-current={route === to || (to === 'bots' && route === 'bot-editor') ? 'page' : undefined}
+              aria-current={route === to || (to === 'bots' && route === 'bot-editor') || (to === 'import' && (route === 'replay' || route === 'review')) ? 'page' : undefined}
               className="flex min-h-11 items-center rounded-lg px-2.5 font-medium max-[359px]:px-2 text-muted hover:text-ink aria-[current]:text-gold"
             >
               {label}
@@ -59,6 +60,7 @@ export function App() {
         {route === 'bot-editor' && <BotEditor id={detail} />}
         {route === 'import' && <Import />}
         {route === 'replay' && <Replay />}
+        {route === 'review' && <ReviewPage />}
         {route === 'settings' && <Settings />}
         {route === 'credits' && <Credits />}
       </div>

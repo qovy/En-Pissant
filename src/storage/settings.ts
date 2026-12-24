@@ -12,6 +12,9 @@ export interface Settings {
   reduceMotion: boolean
   safeColours: boolean
   botChat: boolean
+  /** How many engine lines a review shows. */
+  reviewLines: number
+  reviewArrows: boolean
 }
 
 const DEFAULTS: Settings = {
@@ -25,6 +28,8 @@ const DEFAULTS: Settings = {
   reduceMotion: false,
   safeColours: false,
   botChat: true,
+  reviewLines: 2,
+  reviewArrows: true,
 }
 
 function read(): Settings {

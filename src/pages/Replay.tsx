@@ -1,5 +1,5 @@
 import { Chess } from 'chess.js'
-import { ArrowUpDown, Play, Share2 } from 'lucide-react'
+import { ArrowUpDown, Play, Share2, Sparkles } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Board } from '../board/Board'
 import type { ImportedGame } from '../core/pgn'
@@ -83,8 +83,12 @@ function Viewer({ game, pgn }: { game: ImportedGame; pgn: string }) {
           <MoveList startFen={game.startFen} sans={sans} at={at} onGo={setAt} />
           <div className="space-y-2 p-2 wide:p-3">
             <MoveNav sans={sans} at={at} onGo={setAt} />
+            {!!moves.length && (
+              <Button look="gold" className="w-full" onClick={() => go('review')}>
+                <Sparkles size={18} /> Review this game
+              </Button>
+            )}
             <Button
-              look="gold"
               className="w-full"
               disabled={over}
               onClick={playFromHere}

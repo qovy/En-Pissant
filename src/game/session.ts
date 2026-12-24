@@ -5,6 +5,7 @@ import type { Bot } from '../bots/types'
 import { Coach } from '../coach/coach'
 import { readCoach, type CoachConfig } from '../coach/coaches'
 import { Game, type GameConfig, type GameState, type Player } from '../core/game'
+import { exportPgn, resultCode } from '../core/pgn'
 import { DEFAULT_POSITION } from '../core/rules'
 import type { TimeControl } from '../core/timeControl'
 import { other, type Color, type MoveInput } from '../core/types'
@@ -12,6 +13,7 @@ import { ComputerPlayer } from '../engine/computer'
 import { Engine } from '../engine/engine'
 import { workerPort } from '../engine/port'
 import { playSound } from '../sound/sound'
+import { keepGame } from '../storage/games'
 import { load, save } from '../storage/local'
 
 export interface NewGame {
@@ -183,12 +185,29 @@ class Session {
     this.seen = state
     this.sounds(before, state)
     this.armTimers()
+    if (state.result && !before.result) this.keep(state)
     if (state.result) this.premoves = []
     else if (this.premoves.length && game.turn === this.you && !state.paused)
       // A beat, so you see the reply before your premove answers it.
       setTimeout(() => this.playPremove(state), 90)
     save('game', game.snapshot())
     this.changed()
+  }
+
+  /** Finished games go on the list on the Games page, ready to be reviewed. */
+  private keep(state: GameState) {
+    const { config, plies, result } = state
+    if (!plies.length) return
+    keepGame({
+      id: config.id,
+      pgn: exportPgn(state),
+      white: config.players.w.name,
+      black: config.players.b.name,
+      result: resultCode(result),
+      you: this.you,
+      moves: Math.ceil(plies.length / 2),
+      endedAt: Date.now(),
+    })
   }
 
   private sounds(before: GameState, now: GameState) {

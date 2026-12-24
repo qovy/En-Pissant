@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 
-const PAGES = ['play', 'bots', 'bot-editor', 'import', 'replay', 'settings', 'credits'] as const
+const PAGES = ['play', 'bots', 'bot-editor', 'import', 'replay', 'review', 'settings', 'credits'] as const
 export type Page = (typeof PAGES)[number]
 
 /** Addresses look like /#/settings, so the app works on any host with no server setup. */

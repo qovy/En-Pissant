@@ -23,6 +23,10 @@ export interface BoardProps {
   onClearPremoves?: () => void
   /** Pointers from the coach, kept apart from what the person draws. */
   guide?: { piece?: Square; arrow?: { from: Square; to: Square }; tone: ArrowColour } | null
+  /** Fainter arrows for the engine's other ideas. */
+  arrowsBelow?: Arrow[]
+  /** A small sign in the corner of a square. */
+  badge?: { square: Square; sign: string; colour: string } | null
 }
 
 interface Drag {
@@ -37,7 +41,7 @@ interface Drag {
 }
 
 export function Board(props: BoardProps) {
-  const { fen, orientation, lastMove, controls = [], onMove, premoves = NONE, onPremove, onClearPremoves, guide } = props
+  const { fen, orientation, lastMove, controls = [], onMove, premoves = NONE, onPremove, onClearPremoves, guide, arrowsBelow, badge } = props
   const settings = useSettings()
   const root = useRef<HTMLDivElement>(null)
   const drag = useRef<Drag | null>(null)
@@ -361,6 +365,12 @@ export function Board(props: BoardProps) {
         />
       ))}
       {cursor && <div className="ep-sq ep-cursor" data-cursor={cursor} style={place(cursor)} />}
+      {badge && (
+        <div className="ep-sq ep-badge" data-badge={badge.square} style={place(badge.square)}>
+          <span style={{ background: badge.colour }}>{badge.sign}</span>
+        </div>
+      )}
+      {!!arrowsBelow?.length && <Arrows arrows={arrowsBelow} orientation={orientation} />}
       {guide?.arrow && <Arrows arrows={[{ ...guide.arrow, colour: guide.tone }]} orientation={orientation} />}
       {arrows.length > 0 && <Arrows arrows={arrows} orientation={orientation} />}
 

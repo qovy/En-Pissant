@@ -149,7 +149,7 @@ test('export, then import the same game and play on from the middle', async ({ p
   expect((await file).suggestedFilename()).toBe('en-pissant.pgn')
   await page.keyboard.press('Escape')
 
-  await page.getByRole('link', { name: 'Import' }).click()
+  await page.getByRole('link', { name: 'Games' }).click()
   await page.getByLabel('PGN or FEN').fill(pgn)
   await page.getByRole('button', { name: 'Open' }).click()
   await expect(page.getByRole('heading', { name: 'White vs Black' })).toBeVisible()

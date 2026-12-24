@@ -1,5 +1,6 @@
 import { ChevronFirst, ChevronLast, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useEffect, useRef } from 'react'
+import { GRADE_INFO, type Grade } from '../review/grade'
 
 interface Props {
   startFen: string
@@ -7,9 +8,11 @@ interface Props {
   /** Number of moves played in the position on screen. 0 is the start. */
   at: number
   onGo: (at: number) => void
+  /** What a review made of each move. */
+  grades?: (Grade | null)[]
 }
 
-export function MoveList({ startFen, sans, at, onGo }: Props) {
+export function MoveList({ startFen, sans, at, onGo, grades }: Props) {
   const box = useRef<HTMLOListElement>(null)
   const parts = startFen.split(' ')
   const offset = parts[1] === 'b' ? 1 : 0
@@ -55,9 +58,19 @@ export function MoveList({ startFen, sans, at, onGo }: Props) {
                 type="button"
                 onClick={() => onGo(i + 1)}
                 aria-current={at === i + 1 ? 'step' : undefined}
+                data-grade={grades?.[i] ?? undefined}
                 className="min-h-9 rounded-lg px-2 text-left font-medium hover:bg-raised aria-[current]:bg-gold aria-[current]:text-ground"
               >
                 {sans[i]}
+                {grades?.[i] && !['good', 'book', 'forced'].includes(grades[i]) && (
+                  <span
+                    className="ml-1.5 font-extrabold in-aria-[current]:text-inherit!"
+                    style={{ color: GRADE_INFO[grades[i]].colour }}
+                    title={GRADE_INFO[grades[i]].many}
+                  >
+                    {GRADE_INFO[grades[i]].sign}
+                  </span>
+                )}
               </button>
             ),
           )}

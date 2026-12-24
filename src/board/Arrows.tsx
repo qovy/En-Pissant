@@ -1,6 +1,6 @@
 import { fileOf, rankOf, type Color, type Square } from '../core/types'
 
-export type ArrowColour = 'main' | 'alt' | 'third'
+export type ArrowColour = 'main' | 'alt' | 'third' | 'faint'
 export interface Arrow {
   from: Square
   to: Square

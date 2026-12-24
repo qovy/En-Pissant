@@ -8,6 +8,7 @@ const OURS = [
 
 const LIBRARIES: { name: string; what: string; licence: string; by: string; url: string }[] = [
   { name: 'chess.js 1.4', what: 'Rules and legal moves', licence: 'BSD-2-Clause', by: 'Jeff Hlywa', url: 'https://github.com/jhlywa/chess.js' },
+  { name: 'chess-openings', what: 'Names of openings', licence: 'CC0 (public domain)', by: 'Lichess contributors', url: 'https://github.com/lichess-org/chess-openings' },
   { name: 'React 19', what: 'User interface', licence: 'MIT', by: 'Meta and contributors', url: 'https://github.com/facebook/react' },
   { name: 'Lucide', what: 'Button icons', licence: 'ISC', by: 'Lucide contributors', url: 'https://github.com/lucide-icons/lucide' },
   { name: 'Tailwind CSS 4', what: 'Styling', licence: 'MIT', by: 'Tailwind Labs', url: 'https://github.com/tailwindlabs/tailwindcss' },
@@ -30,7 +31,8 @@ export function Credits() {
           Every bot thinks with Stockfish, made by the Stockfish developers, in the browser version Stockfish.js 19.0.2 by
           Nathan Rugg and Chess.com. It is free software under the GNU General Public License, version 3. En Pissant uses it
           unchanged and it comes with no warranty. Below a rating of 1320, our own code decides which of Stockfish's moves a
-          weaker player would choose.
+          weaker player would choose. Game reviews use Stockfish at full strength. The accuracy formula is the one Lichess
+          publishes.
         </p>
         <p className="mt-3">
           <a className={link} href="https://github.com/nmrugg/stockfish.js/tree/v19.0.2" target="_blank" rel="noreferrer">
