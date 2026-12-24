@@ -6,6 +6,7 @@ import { findBot, sparringPartner } from '../bots/custom'
 import { EloSlider } from '../bots/EloSlider'
 import { ROSTER } from '../bots/roster'
 import { STYLE_INFO } from '../bots/types'
+import { COACHES, coachBot, coachInfo, HELP, HELP_INFO } from '../coach/coaches'
 import { Layout } from '../game/Layout'
 import { session } from '../game/session'
 import { DEFAULT_POSITION } from '../core/rules'
@@ -40,7 +41,7 @@ export function NewGame() {
       return next
     })
 
-  const { opponent, botId, elo, color, time, minutes, increment } = prefs
+  const { opponent, botId, elo, coachId, coachElo, help, color, time, minutes, increment } = prefs
   // The chosen bot may have been deleted since.
   const bot = findBot(botId) ?? ROSTER[0]
   const typed = customTime(minutes, increment)
@@ -56,7 +57,9 @@ export function NewGame() {
     if (invalid) return
     startPosition.clear()
     session.start({
-      opponent: opponent === 'local' ? 'local' : opponent === 'bot' ? bot : sparringPartner(elo),
+      opponent:
+        opponent === 'local' ? 'local' : opponent === 'bot' ? bot : opponent === 'coach' ? coachBot(coachId, coachElo) : sparringPartner(elo),
+      coach: opponent === 'coach' ? { id: coachInfo(coachId).id, help } : undefined,
       color: color === 'random' ? (Math.random() < 0.5 ? 'w' : 'b') : color,
       names,
       timeControl,
@@ -117,6 +120,7 @@ export function NewGame() {
                 { value: 'local', label: 'Friend here' },
                 { value: 'bot', label: 'Bot' },
                 { value: 'rating', label: 'Any rating' },
+                { value: 'coach', label: 'Coach' },
               ]}
             />
             {opponent === 'bot' && (
@@ -134,6 +138,42 @@ export function NewGame() {
                 </span>
                 <span className="shrink-0 text-sm font-semibold text-gold">Change</span>
               </a>
+            )}
+            {opponent === 'coach' && (
+              <>
+                <fieldset>
+                  <legend className="mb-2 font-semibold">Your coach</legend>
+                  <div className="grid grid-cols-4 gap-1.5">
+                    {COACHES.map((c) => (
+                      <label
+                        key={c.id}
+                        className="flex flex-col items-center rounded-2xl bg-raised p-1.5 text-center text-xs leading-tight font-semibold hover:bg-line has-checked:bg-gold has-checked:text-ground has-focus-visible:outline-3 has-focus-visible:outline-gold-lit"
+                      >
+                        <input
+                          type="radio"
+                          name="coach"
+                          className="sr-only"
+                          checked={coachInfo(coachId).id === c.id}
+                          onChange={() => set({ coachId: c.id })}
+                        />
+                        <Avatar spec={c.avatar} className="mb-1 w-full" />
+                        {c.name}
+                      </label>
+                    ))}
+                  </div>
+                  <p className="mt-2 text-sm text-muted">{coachInfo(coachId).about}</p>
+                </fieldset>
+                <div>
+                  <Choices
+                    label="How much help"
+                    value={help}
+                    onChange={(v) => set({ help: v })}
+                    options={HELP.map((h) => ({ value: h, label: HELP_INFO[h].name }))}
+                  />
+                  <p className="mt-2 text-sm text-muted">{HELP_INFO[help].about}</p>
+                </div>
+                <EloSlider value={coachElo} onChange={(v) => set({ coachElo: v })} />
+              </>
             )}
             {opponent === 'rating' && <EloSlider value={elo} onChange={(v) => set({ elo: v })} />}
             {opponent !== 'local' ? (

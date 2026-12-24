@@ -93,7 +93,12 @@ export function Choices<T extends string>(props: {
   return (
     <fieldset>
       <legend className="mb-2 font-semibold">{props.label}</legend>
-      <div className="grid auto-cols-fr grid-flow-col gap-1 rounded-xl bg-raised p-1">
+      <div
+        className={`grid gap-1 rounded-xl bg-raised p-1 ${
+          // Four words do not fit side by side on a small phone.
+          props.options.length === 4 ? 'grid-cols-2 min-[400px]:grid-cols-4' : 'auto-cols-fr grid-flow-col'
+        }`}
+      >
         {props.options.map((o) => (
           <label
             key={o.value}

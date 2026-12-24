@@ -2,8 +2,8 @@
 
 A chess web app: free, no account needed, works offline once loaded, and installable on phones and computers.
 
-Phases 1 and 2 of 8 are done: a full game of chess for two players on one device, 28 bots with their own characters, a
-rating slider from 200 to 3200, and a bot creator.
+Phases 1 to 3 of 8 are done: a full game of chess for two players on one device, 28 bots with their own characters, a
+rating slider from 200 to 3200, a bot creator, and four coaches that teach while you play.
 
 ## Run it on your computer
 
@@ -36,6 +36,7 @@ npm run dev
 | `src/core` | Rules, clocks, premoves, PGN and FEN. No screen code |
 | `src/engine` | Stockfish in a background worker, and the computer player |
 | `src/bots` | The bots: how they choose moves, styles, openings, timing, chat, portraits and the bot creator |
+| `src/coach` | The coach: what it notices, how it judges moves, warnings, hints and the four personalities |
 | `src/board` | The board, pieces, arrows and promotion picker |
 | `src/game` | The game screen, and the session that keeps a game running |
 | `src/pages` | New game, import, replay, settings, credits |
@@ -49,6 +50,13 @@ npm run dev
 - **3200:** Stockfish with no limit.
 
 Ratings are consistent between bots. They have not been measured against people.
+
+## How the coach stays honest
+
+Every explanation starts from Stockfish's own line at full strength. `src/coach/reasons.ts` then plays that line out and
+only states what it can show on the board: what is captured once everything that can be taken back is counted, what is
+attacked, protected, pinned or in check. When nothing simple can be shown, the coach says so. `tests/strength/coach.test.ts`
+plays lessons and checks each sentence with separate code and a deeper search.
 
 ## Licences
 

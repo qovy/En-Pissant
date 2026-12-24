@@ -2,16 +2,22 @@ import { useSyncExternalStore } from 'react'
 import { readBot, sparringPartner } from '../bots/custom'
 import { LIMITER_MIN } from '../bots/brain'
 import type { Bot } from '../bots/types'
+import { Coach } from '../coach/coach'
+import { readCoach, type CoachConfig } from '../coach/coaches'
 import { Game, type GameConfig, type GameState, type Player } from '../core/game'
 import { DEFAULT_POSITION } from '../core/rules'
 import type { TimeControl } from '../core/timeControl'
 import { other, type Color, type MoveInput } from '../core/types'
 import { ComputerPlayer } from '../engine/computer'
+import { Engine } from '../engine/engine'
+import { workerPort } from '../engine/port'
 import { playSound } from '../sound/sound'
 import { load, save } from '../storage/local'
 
 export interface NewGame {
   opponent: 'local' | Bot
+  /** Makes the opponent teach as it plays. */
+  coach?: CoachConfig
   /** Your colour against a bot. */
   color: Color
   names: Record<Color, string>
@@ -35,6 +41,7 @@ const DRAW_COOLDOWN = 6
 class Session {
   game: Game | null = null
   computer: ComputerPlayer | null = null
+  coach: Coach | null = null
   premoves: MoveInput[] = []
   notice: Notice | null = null
   /** The last thing the bot said. */
@@ -91,6 +98,7 @@ class Session {
       timeControl: opts.timeControl,
       startFen: opts.startFen ?? DEFAULT_POSITION,
       startedAt: Date.now(),
+      ...(bot && opts.coach && { coach: opts.coach }),
     }
     this.open(new Game(config))
   }
@@ -132,6 +140,8 @@ class Session {
     this.unsubscribe?.()
     this.computer?.dispose()
     this.computer = null
+    this.coach?.dispose()
+    this.coach = null
     this.premoves = []
     this.notice = null
     this.speech = null
@@ -158,6 +168,11 @@ class Session {
           this.say(`Draw declined. ${this.bot!.name} wants to play on.`)
         },
       })
+    const coach = readCoach(game.state.config.coach)
+    if (you && coach && !game.over) {
+      game.state = { ...game.state, config: { ...game.state.config, coach } }
+      this.coach = new Coach(game, you, () => new Engine(workerPort()), this.changed)
+    }
     this.onGame()
   }
 
@@ -210,6 +225,10 @@ class Session {
   }
 
   move(input: MoveInput): boolean {
+    if (this.coach) {
+      void this.coach.play(input)
+      return true
+    }
     const ok = !!this.game?.move(input)
     if (!ok) playSound('refuse')
     return ok
@@ -247,6 +266,8 @@ class Session {
     const { game, you } = this
     if (!game) return
     this.premoves = []
+    // A move the coach is still holding was never played, so letting go of it is the whole undo.
+    if (this.coach?.pending) return this.coach.takeBack()
     if (you) {
       if (this.takebackCount) game.takeback(this.takebackCount)
     } else if (game.state.plies.length) game.offer('takeback', other(game.turn))

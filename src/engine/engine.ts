@@ -11,11 +11,19 @@ export interface SearchRequest {
   startFen: string
   /** Moves since startFen, in e2e4 form. The engine needs them to see repetitions. */
   moves: string[]
-  limit: { depth: number } | { moveTimeMs: number }
+  limit: { depth?: number; moveTimeMs?: number }
   /** How many different moves to score. */
   lines?: number
   /** Strength cap (1320 to 3190). Leave out for full strength. */
   elo?: number
+}
+
+export interface Line {
+  move: string
+  /** Same scale as SearchResult.score. */
+  score: number
+  /** The moves the engine expects, starting with `move`. */
+  pv: string[]
 }
 
 export interface SearchResult {
@@ -24,6 +32,8 @@ export interface SearchResult {
   /** Best score, in centipawns from the side to move. A forced mate counts as about ±10,000. */
   score: number
   candidates: Candidate[]
+  /** The best lines found, best first. */
+  lines: Line[]
 }
 
 const LOAD_TIMEOUT = 30_000
@@ -35,6 +45,7 @@ export class Engine {
   private ready: Promise<unknown>
   private queue: Promise<unknown> = Promise.resolve()
   private found = new Map<string, number[]>()
+  private pvs = new Map<string, string[]>()
 
   constructor(private port: UciPort) {
     this.broken = new Promise<never>((_, reject) => (this.fail = reject))
@@ -49,7 +60,7 @@ export class Engine {
   }
 
   private read(line: string) {
-    const m = /^info depth (\d+) .*? score (cp|mate) (-?\d+) (?!upper|lower).*? pv (\S+)/.exec(line)
+    const m = /^info depth (\d+) .*? score (cp|mate) (-?\d+) (?!upper|lower).*? pv (\S+)(.*)/.exec(line)
     if (m) {
       const n = Number(m[3])
       const score = m[2] === 'cp' ? n : n > 0 ? 10_000 - n : -10_000 - n
@@ -58,6 +69,7 @@ export class Engine {
       for (let d = scores.length; d < Number(m[1]) - 1; d++) scores[d] = scores[d - 1] ?? score
       scores[Number(m[1]) - 1] = score
       this.found.set(m[4], scores)
+      this.pvs.set(m[4], [m[4], ...m[5].split(' ').filter(Boolean)])
     }
     const i = this.waiters.findIndex((w) => w.until(line))
     if (i >= 0) this.waiters.splice(i, 1)[0].done(line)
@@ -79,16 +91,25 @@ export class Engine {
       await this.ask('isready', (l) => l === 'readyok')
       this.port.send(`position fen ${req.startFen}${req.moves.length ? ` moves ${req.moves.join(' ')}` : ''}`)
       this.found = new Map()
-      const go = 'depth' in req.limit ? `depth ${req.limit.depth}` : `movetime ${req.limit.moveTimeMs}`
+      this.pvs = new Map()
+      const { depth, moveTimeMs } = req.limit
+      const go = [depth && `depth ${depth}`, moveTimeMs && `movetime ${moveTimeMs}`].filter(Boolean).join(' ')
       const reply = await this.ask(`go ${go}`, (l) => l.startsWith('bestmove'))
       const uci = reply.split(' ')[1]
       const candidates = [...this.found].map(([move, scores]) => ({ move, scores }))
       const deepest = Math.max(0, ...candidates.map((c) => c.scores.length))
       const finals = candidates.filter((c) => c.scores.length === deepest).map((c) => c.scores[deepest - 1])
+      const lines = candidates
+        .map((c) => ({ move: c.move, score: c.scores.at(-1)!, pv: this.pvs.get(c.move)!, depth: c.scores.length }))
+        // A move searched less deeply dropped out of the running, whatever its old score says.
+        .sort((a, b) => Number(b.move === uci) - Number(a.move === uci) || b.depth - a.depth || b.score - a.score)
+        .slice(0, req.lines ?? 1)
+        .map(({ move, score, pv }) => ({ move, score, pv }))
       return {
         move: /^[a-h][1-8][a-h][1-8]/.test(uci) ? uci : null,
         score: finals.length ? Math.max(...finals) : 0,
         candidates,
+        lines,
       }
     }
     const next = this.queue.then(run, run)

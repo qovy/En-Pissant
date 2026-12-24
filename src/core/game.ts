@@ -2,6 +2,7 @@ import { Chess } from 'chess.js'
 import { flagged, newClock, pressClock, remaining, startClock, stopClock, type ClockState } from './clock'
 import { cannotMate, resultOnBoard, type GameResult } from './rules'
 import type { Bot } from '../bots/types'
+import type { CoachConfig } from '../coach/coaches'
 import type { TimeControl } from './timeControl'
 import { other, type Color, type MoveInput, type PieceSymbol, type PromotionPiece, type Square } from './types'
 
@@ -18,6 +19,8 @@ export interface GameConfig {
   timeControl: TimeControl
   startFen: string
   startedAt: number
+  /** Present when the computer is also coaching. */
+  coach?: CoachConfig
 }
 
 export interface Ply {
@@ -191,6 +194,10 @@ export class Game {
       if (last && !this.state.paused) clock = startClock(clock, this.turn, now)
     }
     this.set({ plies, clock, offer: null })
+  }
+
+  setCoach(coach: CoachConfig) {
+    this.set({ config: { ...this.state.config, coach } })
   }
 
   pause(now = Date.now()) {

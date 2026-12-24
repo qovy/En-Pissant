@@ -9,6 +9,7 @@ import { describe } from '../core/timeControl'
 import { colorName, other, type Color } from '../core/types'
 import { useSettings } from '../storage/settings'
 import { Button, Dialog } from '../ui/ui'
+import { CoachPanel } from './CoachPanel'
 import { ExportDialog } from './ExportDialog'
 import { Layout } from './Layout'
 import { MoveList, MoveNav, useMoveKeys } from './MoveList'
@@ -89,6 +90,9 @@ export function GameScreen({ game }: { game: Game }) {
   const played = plies.slice(0, at)
   const playable = live && !result && !paused && !offer
   const status = s.computer?.status
+  const { coach } = s
+  const held = live ? coach?.pending : null
+  const guide = !live || !coach ? null : held?.reply ? { arrow: held.reply, tone: 'alt' as const } : coach.hint ? { ...coach.hint, tone: 'third' as const } : null
 
   const bar = (side: Color) => (
     <PlayerBar
@@ -111,6 +115,7 @@ export function GameScreen({ game }: { game: Game }) {
 
   return (
     <Layout
+      roomy={!!coach}
       board={
         <div className="relative">
           <Board
@@ -119,10 +124,12 @@ export function GameScreen({ game }: { game: Game }) {
             fen={fen}
             orientation={orientation}
             lastMove={ply}
-            controls={playable ? (you ? [you] : BOTH) : undefined}
+            controls={playable && !held ? (you ? [you] : BOTH) : undefined}
             onMove={(m) => s.move(m)}
-            premoves={live ? s.premoves : undefined}
-            onPremove={you && playable ? (m) => s.addPremove(m) : undefined}
+            premoves={held ? [held.move] : live ? s.premoves : undefined}
+            guide={guide}
+            // With a coach every move is looked at first, so there is nothing to queue.
+            onPremove={you && playable && !coach ? (m) => s.addPremove(m) : undefined}
             onClearPremoves={() => s.clearPremoves()}
           />
           {paused && live && (
@@ -145,6 +152,7 @@ export function GameScreen({ game }: { game: Game }) {
             <span className="font-display text-lg font-semibold">{describe(config.timeControl)}</span>
             <span className="text-sm text-muted">{result ? 'Finished' : `${colorName(turn)} to move`}</span>
           </div>
+          {coach && <CoachPanel coach={coach} yourTurn={playable && turn === you} />}
           <MoveList startFen={config.startFen} sans={plies.map((p) => p.san)} at={at} onGo={goTo} />
           {outcome && (
             // On phones this goes right under the board, where it is visible without scrolling.

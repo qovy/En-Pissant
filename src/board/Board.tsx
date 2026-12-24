@@ -21,6 +21,8 @@ export interface BoardProps {
   /** Leave out to turn premoves off. */
   onPremove?: (m: MoveInput) => void
   onClearPremoves?: () => void
+  /** Pointers from the coach, kept apart from what the person draws. */
+  guide?: { piece?: Square; arrow?: { from: Square; to: Square }; tone: ArrowColour } | null
 }
 
 interface Drag {
@@ -35,7 +37,7 @@ interface Drag {
 }
 
 export function Board(props: BoardProps) {
-  const { fen, orientation, lastMove, controls = [], onMove, premoves = NONE, onPremove, onClearPremoves } = props
+  const { fen, orientation, lastMove, controls = [], onMove, premoves = NONE, onPremove, onClearPremoves, guide } = props
   const settings = useSettings()
   const root = useRef<HTMLDivElement>(null)
   const drag = useRef<Drag | null>(null)
@@ -311,6 +313,7 @@ export function Board(props: BoardProps) {
       {(Object.entries(marks) as [Square, ArrowColour][]).map(([sq, c]) => (
         <div key={sq} className={`ep-sq ep-mark-${c}`} data-mark={sq} style={place(sq)} />
       ))}
+      {guide?.piece && <div className={`ep-sq ep-mark-${guide.tone}`} data-guide={guide.piece} style={place(guide.piece)} />}
       {picked && <div className="ep-sq ep-picked" style={place(picked)} />}
       {check && !premoves.length && <div className="ep-sq ep-check" data-check={check} style={place(check)} />}
       {hover && dragging && <div className="ep-sq ep-hover" style={place(hover)} />}
@@ -358,6 +361,7 @@ export function Board(props: BoardProps) {
         />
       ))}
       {cursor && <div className="ep-sq ep-cursor" data-cursor={cursor} style={place(cursor)} />}
+      {guide?.arrow && <Arrows arrows={[{ ...guide.arrow, colour: guide.tone }]} orientation={orientation} />}
       {arrows.length > 0 && <Arrows arrows={arrows} orientation={orientation} />}
 
       {promo && (

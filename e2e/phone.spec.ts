@@ -51,3 +51,14 @@ test('the result is visible without scrolling', async ({ page }) => {
   await page.getByRole('dialog').getByRole('button', { name: 'Resign' }).click()
   await expect(page.getByRole('button', { name: 'Rematch' })).toBeInViewport({ ratio: 1 })
 })
+
+for (const [width, height] of [[390, 664], [320, 568]])
+  test(`the coach can be asked for a hint without scrolling, ${width} wide`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await page.goto('/')
+    await page.getByText('Coach', { exact: true }).click()
+    await page.getByRole('button', { name: 'Start game' }).click()
+    await expect(page.getByRole('button', { name: 'Hint' })).toBeInViewport({ ratio: 1 })
+    await expect(board(page)).toBeInViewport({ ratio: 1 })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  })
