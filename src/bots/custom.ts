@@ -50,7 +50,7 @@ const OLD: Record<string, Partial<AvatarSpec>> = {
   glasses: { extra: 'round' }, monocle: { extra: 'monocle' }, moustache: { beard: 'moustache' }, beard: { beard: 'full' }, patch: { extra: 'patch' }, scarf: { extra: 'scarf' }, freckles: { extra: 'freckles' }, bowtie: { extra: 'bow' }, pearls: { extra: 'pearls' },
 }
 
-function readAvatar(raw: unknown, id: string): AvatarSpec {
+export function readAvatar(raw: unknown, id: string): AvatarSpec {
   const a = (typeof raw === 'object' && raw !== null ? raw : {}) as Record<string, unknown>
   if (typeof a.body === 'string') {
     const person = { ...randomAvatar(seeded(id)), hat: 'none', beard: 'none', extra: 'none' } as AvatarSpec

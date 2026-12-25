@@ -2,7 +2,7 @@ import { allImages, isPicture, loadImages, putImages } from '../look/images'
 
 const PREFIX = 'enpissant:'
 /** Everything a player would miss. */
-export const KEYS = ['settings', 'style', 'games', 'digests', 'reviews', 'puzzles', 'learn', 'my-bots', 'new-game', 'game'] as const
+export const KEYS = ['settings', 'career', 'style', 'games', 'digests', 'reviews', 'puzzles', 'learn', 'my-bots', 'new-game', 'game'] as const
 
 export interface Backup {
   savedAt: number

@@ -255,6 +255,9 @@ export function NewGame() {
             <Button type="submit" look="gold" disabled={invalid} className="min-h-14 w-full font-display text-xl">
               Start game
             </Button>
+            {(opponent === 'bot' || opponent === 'rating') && (
+              <p className="mt-2 text-center text-sm text-muted">{custom ? 'Not rated, because it starts from your position' : 'Rated, unless you take a move back'}</p>
+            )}
           </div>
         </form>
       }

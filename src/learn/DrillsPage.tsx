@@ -1,3 +1,4 @@
+import { book as bookDeed } from '../career/career'
 import { ArrowRight, Lightbulb, RotateCcw, Undo2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Board } from '../board/Board'
@@ -109,6 +110,7 @@ export function DrillPage({ drill }: { drill: Drill }) {
   useEffect(() => {
     if (!p.over?.ok) return
     updateLearnt((l) => ({ ...l, endgames: mark(l.endgames, drill.id, p.helped ? 'done' : 'perfect') }))
+    bookDeed('learn')
     nextButton.current?.focus({ preventScroll: true })
   }, [p.over, p.helped, drill.id])
 

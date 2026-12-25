@@ -1,10 +1,12 @@
-import { Pencil, Plus, Trash2 } from 'lucide-react'
+import { Pencil, Plus, Star, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Avatar } from '../bots/Avatar'
 import { dropBot, useMyBots } from '../bots/custom'
 import { openingById } from '../bots/openings'
 import { ROSTER } from '../bots/roster'
 import { STYLE_INFO, type Bot } from '../bots/types'
+import { beaten, rosterStars, starsOf, useCareer } from '../career/career'
+import { Stars, STAR_TEXT } from '../career/Stars'
 import { useLeaveGame } from '../game/LeaveGame'
 import { go } from '../router'
 import { Button, Dialog } from '../ui/ui'
@@ -22,6 +24,7 @@ const grid = 'grid grid-cols-3 gap-2 min-[480px]:grid-cols-4 sm:gap-3 md:grid-co
 
 export function Bots() {
   const mine = useMyBots()
+  const career = useCareer()
   const [open, setOpen] = useState<Bot | null>(null)
   const [deleting, setDeleting] = useState(false)
   const [leave, leaveDialog] = useLeaveGame('A game against a new bot will replace it.')
@@ -47,9 +50,13 @@ export function Bots() {
         <Avatar spec={bot.avatar} className="w-full" />
         <span className="mt-1.5 line-clamp-2 text-sm leading-tight font-semibold [overflow-wrap:anywhere]">{bot.name}</span>
         <span className="mt-auto pt-0.5 text-sm font-semibold text-gold tabular-nums">{bot.elo}</span>
+        <span className="pt-1 text-gold">
+          <Stars n={starsOf(career.versus[bot.id])} size={15} />
+        </span>
       </button>
     </li>
   )
+  const versus = open ? career.versus[open.id] : undefined
   const isMine = !!open && mine.some((b) => b.id === open.id)
   const names = (side: 'w' | 'b') =>
     open?.openings
@@ -79,7 +86,20 @@ export function Bots() {
 
   return (
     <main className="mx-auto w-full max-w-6xl p-4 pb-10 wide:p-6">
-      <h1 className="font-display text-3xl font-semibold">Bots</h1>
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+        <h1 className="font-display text-3xl font-semibold">Bots</h1>
+        <p className="flex items-center gap-4 font-semibold" data-testid="bots-progress">
+          <span>
+            <b className="text-gold tabular-nums">{beaten(career)}</b> of {ROSTER.length} beaten
+          </span>
+          <span className="flex items-center gap-1.5">
+            <Star size={17} fill="currentColor" className="text-gold" />
+            <span className="tabular-nums">
+              {rosterStars(career)} of {ROSTER.length * 3}
+            </span>
+          </span>
+        </p>
+      </div>
 
       {!!mine.length && yours}
       {GROUPS.map((g) => (
@@ -110,6 +130,22 @@ export function Bots() {
                 </div>
               ))}
             </dl>
+            <ul className="mt-4 space-y-1.5 rounded-xl bg-raised p-3 text-sm" aria-label="Stars">
+              {STAR_TEXT.map((text, i) => {
+                const has = [!!versus?.won, !!versus && (versus.w || versus.b), !!versus && versus.w && versus.b][i]
+                return (
+                  <li key={text} className={`flex items-center gap-2.5 ${has ? '' : 'text-muted'}`}>
+                    <Star size={18} fill={has ? 'currentColor' : 'none'} className={has ? 'text-gold' : ''} aria-label={has ? 'Earned' : 'Not yet'} />
+                    {text}
+                  </li>
+                )
+              })}
+              {versus && (
+                <li className="border-t border-line pt-2 text-muted">
+                  Your record: {versus.won} won, {versus.drawn} drawn, {versus.lost} lost
+                </li>
+              )}
+            </ul>
             <Button look="gold" className="mt-5 min-h-13 w-full text-lg" onClick={() => play(open)}>
               Play {open.name}
             </Button>

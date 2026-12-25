@@ -1,3 +1,4 @@
+import { book as bookDeed } from '../career/career'
 import { ArrowRight, Eye, Lightbulb, RotateCcw } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Board } from '../board/Board'
@@ -25,6 +26,7 @@ export function LessonPage({ lesson }: { lesson: Lesson }) {
   const next = () => {
     if (at + 1 === lesson.steps.length) {
       updateLearnt((p) => ({ ...p, lessons: mark(p.lessons, lesson.id, clean ? 'perfect' : 'done') }))
+      bookDeed('learn')
       playSound('end')
     }
     setAt(at + 1)

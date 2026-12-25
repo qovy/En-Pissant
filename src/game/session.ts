@@ -12,6 +12,7 @@ import { other, type Color, type MoveInput } from '../core/types'
 import { ComputerPlayer } from '../engine/computer'
 import { Engine } from '../engine/engine'
 import { workerPort } from '../engine/port'
+import { bookGame, updateCareer, whyNot } from '../career/career'
 import { playSound } from '../sound/sound'
 import { keepGame } from '../storage/games'
 import { load, save } from '../storage/local'
@@ -111,6 +112,7 @@ class Session {
     this.open(
       new Game({
         ...config,
+        helped: undefined,
         id: crypto.randomUUID?.() ?? String(Date.now()),
         // Swap colours, as players do over the board.
         players: { w: config.players.b, b: config.players.w },
@@ -198,6 +200,11 @@ class Session {
   private keep(state: GameState) {
     const { config, plies, result } = state
     if (!plies.length) return
+    const { you } = this
+    if (you) {
+      updateCareer((c) => bookGame(c, state, you, Date.now()))
+      if (result!.winner === you) setTimeout(() => playSound('solved'), 650)
+    }
     keepGame({
       id: config.id,
       pgn: exportPgn(state),
@@ -288,7 +295,11 @@ class Session {
     // A move the coach is still holding was never played, so letting go of it is the whole undo.
     if (this.coach?.pending) return this.coach.takeBack()
     if (you) {
-      if (this.takebackCount) game.takeback(this.takebackCount)
+      if (!this.takebackCount) return
+      const first = !whyNot(game.state)
+      game.setHelped()
+      game.takeback(this.takebackCount)
+      if (first) this.say('This game no longer counts for your rating.')
     } else if (game.state.plies.length) game.offer('takeback', other(game.turn))
   }
 

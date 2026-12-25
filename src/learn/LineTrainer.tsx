@@ -1,3 +1,4 @@
+import { book as bookDeed } from '../career/career'
 import { ArrowRight, Eye, RotateCcw } from 'lucide-react'
 import { Chess } from 'chess.js'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -132,6 +133,7 @@ function Drilling(props: { line: Line; counter: string | null; onBack: () => voi
     playSound('solved')
     setDone(true)
     updateLearnt((p) => bookLine(p, line.id, !misses, Date.now()))
+    if (!misses) bookDeed('learn')
   }
   const alone = () => {
     setLed(false)

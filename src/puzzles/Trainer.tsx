@@ -1,3 +1,4 @@
+import { book as bookDeed } from '../career/career'
 import { ArrowRight, Eye, Lightbulb, Microscope, RotateCw } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Board, EmptyBoard } from '../board/Board'
@@ -74,6 +75,7 @@ export function Trainer({ mode, theme }: { mode: Mode; theme?: string }) {
         if (mode === 'again' || mode === 'practise') return reviewed(next, puzzle.id, ok, now)
         return ok ? next : remember(next, puzzle, now)
       })
+      if (ok) bookDeed('puzzles')
       setResult({ ok, gain: Math.round(getProgress().rating.rating) - Math.round(before) })
     },
     [puzzle, mode, today],

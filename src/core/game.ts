@@ -21,6 +21,8 @@ export interface GameConfig {
   startedAt: number
   /** Present when the computer is also coaching. */
   coach?: CoachConfig
+  /** You took a move back against the computer, so the game no longer counts for your rating. */
+  helped?: boolean
 }
 
 export interface Ply {
@@ -194,6 +196,10 @@ export class Game {
       if (last && !this.state.paused) clock = startClock(clock, this.turn, now)
     }
     this.set({ plies, clock, offer: null })
+  }
+
+  setHelped() {
+    this.set({ config: { ...this.state.config, helped: true } })
   }
 
   setCoach(coach: CoachConfig) {

@@ -1,9 +1,13 @@
-import { ArrowRight, CalendarCheck, Check, Flame, GraduationCap, Microscope, Paintbrush, Play, Puzzle as Piece, Settings, Target, Timer, X } from 'lucide-react'
+import { ArrowRight, Check, GraduationCap, Microscope, Paintbrush, Play, Puzzle as Piece, Settings, Medal, Target, Timer, UserRound, X } from 'lucide-react'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Board } from '../board/Board'
 import { Avatar } from '../bots/Avatar'
 import { findBot } from '../bots/custom'
 import { ROSTER } from '../bots/roster'
+import { beaten, nextBot, showRating, useCareer } from '../career/career'
+import { Goals } from '../career/Goals'
+import { MEDALS } from '../career/medals'
+import { Welcome } from '../career/Welcome'
 import { STYLE_INFO } from '../bots/types'
 import { importPgn } from '../core/pgn'
 import { colorName } from '../core/types'
@@ -18,22 +22,13 @@ import { useDigests } from '../report/digest'
 import { dueMistakes, outcomeOf, ownMistakes, report } from '../report/stats'
 import { go } from '../router'
 import { useGames, type SavedGame } from '../storage/games'
-import { Button, Logo } from '../ui/ui'
+import { Button } from '../ui/ui'
 import { readPrefs, writePrefs } from './newGamePrefs'
 import { openReplay } from './replayState'
 
 const greeting = (h: number) => (h >= 5 && h < 12 ? 'Good morning' : h >= 12 && h < 18 ? 'Good afternoon' : 'Good evening')
 const card = 'rounded-2xl bg-panel'
 const RESULT = { won: 'Won', drawn: 'Draw', lost: 'Lost' }
-
-/** The next bot to beat: one step above the strongest you have beaten, or the one you picked last. */
-function opponent(games: SavedGame[]) {
-  const ladder = [...ROSTER].sort((a, b) => a.elo - b.elo)
-  const beaten = games.flatMap((g) => (outcomeOf(g) === 'won' ? (ladder.find((b) => b.name === (g.you === 'w' ? g.black : g.white))?.elo ?? []) : []))
-  if (!beaten.length) return findBot(readPrefs().botId) ?? ladder[0]
-  const top = Math.max(...beaten)
-  return ladder.find((b) => b.elo > top) ?? ladder.at(-1)!
-}
 
 export function Home() {
   const games = useGames()
@@ -61,11 +56,15 @@ export function Home() {
     }
   }, [now])
 
-  const bot = useMemo(() => opponent(games), [games])
-  const { accuracy, total } = useMemo(() => report(games, digests, null), [games, digests])
+  const c = useCareer()
+  // Before anything is known about you, whoever was picked last.
+  const known = c.level || c.history.length || beaten(c)
+  const bot = (known ? null : findBot(readPrefs().botId)) ?? nextBot(c)
+  const { accuracy } = useMemo(() => report(games, digests, null), [games, digests])
   const slips = dueMistakes(ownMistakes(games, digests), now).length
   const today = p.daily[dayKey(now)]
   const days = dailyStreak(p, now)
+  const medals = MEDALS.filter((m) => c.medals[m.id]).length
   const lesson = lessons.find((l) => !learnt.lessons[l.id])
   const finished = lessons.filter((l) => learnt.lessons[l.id]).length
   const live = game && !game.state.result && game.state.plies.length ? game : null
@@ -86,17 +85,28 @@ export function Home() {
   return (
     <main className="mx-auto w-full max-w-6xl p-4 pb-10 wide:p-6 xl:p-8">
       <header className="mb-5 flex items-center gap-3">
-        <span className="wide:hidden">
-          <Logo size={34} />
-        </span>
+        <button type="button" onClick={() => go('you')} aria-label="Your profile" className="shrink-0 rounded-[18%] wide:hidden">
+          {c.face ? (
+            <Avatar spec={c.face} close className="w-13" />
+          ) : (
+            <span className="grid size-13 place-items-center rounded-[18%] bg-raised text-gold">
+              <UserRound size={28} />
+            </span>
+          )}
+        </button>
         <div className="min-w-0 flex-1">
-          <h1 className="truncate font-display text-[1.7rem] leading-tight wide:text-4xl">{greeting(new Date(now).getHours())}</h1>
+          <h1 className="truncate font-display text-[1.7rem] leading-tight wide:text-4xl">
+            {c.name && <span className="block text-base leading-tight font-medium tracking-normal text-muted wide:text-lg">{greeting(new Date(now).getHours())}</span>}
+            {c.name || greeting(new Date(now).getHours())}
+          </h1>
         </div>
         <span className="flex gap-1 wide:hidden">
           <Round label="Style" Icon={Paintbrush} onClick={() => go('style')} />
           <Round label="Settings" Icon={Settings} onClick={() => go('settings')} />
         </span>
       </header>
+
+      {!c.level && !mine && !live && <Welcome className="mb-4" />}
 
       <div className="grid gap-4 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
         <section aria-label="Today's puzzle" className={`${card} overflow-hidden p-3 sm:p-4 max-md:order-2`} data-testid="home-daily">
@@ -108,7 +118,7 @@ export function Home() {
               <span className="min-w-0">
                 <span className="block font-display text-xl leading-tight">Today's puzzle</span>
                 <span className="block text-muted">
-                  {today === 'solved' ? 'Solved. A new one comes tomorrow.' : daily ? `${colorName(sideOf(daily.puzzle))} to move. Can you find it?` : 'One moment…'}
+                  {today === 'solved' ? (days > 1 ? `Solved, ${days} days in a row` : 'Solved. A new one comes tomorrow.') : daily ? `${colorName(sideOf(daily.puzzle))} to move. Can you find it?` : 'One moment…'}
                 </span>
               </span>
               <span className="grid size-12 shrink-0 place-items-center rounded-full bg-raised text-gold transition-colors group-hover:bg-gold group-hover:text-ground">
@@ -172,30 +182,33 @@ export function Home() {
             </div>
           </section>
 
-          {mine && (
-            <section aria-label="Your progress" className="grid grid-cols-3 gap-2 max-md:order-3 sm:gap-3" data-testid="home-stats">
-              <Stat label="Puzzle rating" value={String(Math.round(p.rating.rating))} onClick={() => go('puzzles')} />
-              <Stat label="Accuracy" value={accuracy === null ? '–' : accuracy.toFixed(0)} onClick={() => go('report')} />
-              <Stat label="Games won" value={String(total.won)} onClick={() => go('import')} />
-            </section>
-          )}
-
-          <section aria-label="Get better" className={`${card} flex flex-1 flex-col divide-y divide-line/60 overflow-hidden max-md:order-4`}>
-            <Row Icon={Target} title={slips ? `${slips} of your own mistakes to put right` : 'Learn from your own mistakes'} onClick={() => go('mistakes')}>
-              {slips ? 'Positions from your games, ready now' : 'Your games become your training'}
-            </Row>
-            <Row Icon={GraduationCap} title={lesson ? lesson.title : lessons.length ? 'Every lesson done' : 'Lessons'} onClick={() => go('learn', lesson?.id)}>
-              {finished ? `Next lesson, ${finished} of ${lessons.length} done` : 'Your first lesson'}
-            </Row>
-            <Row Icon={Piece} title="Rated puzzles" onClick={() => go('puzzles', 'rated')}>
-              Always matched to your level
-            </Row>
-          </section>
+          <Goals now={now} className="flex-1 max-md:order-1" />
         </div>
       </div>
 
+      {(mine || c.level) && (
+        <section aria-label="Your progress" className="mt-4 grid grid-cols-4 gap-2 sm:gap-3" data-testid="home-stats">
+          <Stat label="Rating" value={showRating(c.rating)} onClick={() => go('you')} />
+          <Stat label="Puzzles" value={String(Math.round(p.rating.rating))} onClick={() => go('puzzles')} />
+          <Stat label="Accuracy" value={accuracy === null ? '–' : accuracy.toFixed(0)} onClick={() => go('report')} />
+          <Stat label="Bots beaten" value={String(beaten(c))} onClick={() => go('bots')} />
+        </section>
+      )}
+
+      <section aria-label="Get better" className={`${card} mt-4 grid divide-line/60 overflow-hidden max-md:divide-y md:grid-cols-3 md:divide-x`}>
+        <Row Icon={Target} title={slips ? `${slips} of your own mistakes to put right` : 'Learn from your own mistakes'} onClick={() => go('mistakes')}>
+          {slips ? 'Positions from your games, ready now' : 'Your games become your training'}
+        </Row>
+        <Row Icon={GraduationCap} title={lesson ? lesson.title : lessons.length ? 'Every lesson done' : 'Lessons'} onClick={() => go('learn', lesson?.id)}>
+          {finished ? `Next lesson, ${finished} of ${lessons.length} done` : 'Your first lesson'}
+        </Row>
+        <Row Icon={Piece} title="Rated puzzles" onClick={() => go('puzzles', 'rated')}>
+          Always matched to your level
+        </Row>
+      </section>
+
       <div className="mt-4 grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4">
-        <Small Icon={days ? Flame : CalendarCheck} title={days ? `${days} ${days === 1 ? 'day' : 'days'} in a row` : 'Start a streak'} text="Daily puzzle" onClick={() => go('puzzles', 'daily')} />
+        <Small Icon={Medal} title="Medals" text={`${medals} of ${MEDALS.length} earned`} onClick={() => go('you')} />
         <Small Icon={Timer} title="Puzzle rush" text={p.best['rush-3'] ? `Best ${p.best['rush-3']}` : 'Three minutes'} onClick={() => go('puzzles', 'rush-3')} />
         <Small Icon={Microscope} title="Analysis" text="Any position" onClick={() => go('analysis')} />
         <Small Icon={Paintbrush} title="Make it yours" text="42 piece sets, 50 boards" onClick={() => go('style')} />
@@ -253,9 +266,9 @@ const Round = ({ label, Icon, onClick }: { label: string; Icon: typeof X; onClic
 )
 
 const Stat = ({ label, value, onClick }: { label: string; value: string; onClick: () => void }) => (
-  <button type="button" onClick={onClick} className={`${card} flex flex-col-reverse px-2 py-3 text-center hover:bg-raised`}>
+  <button type="button" onClick={onClick} className={`${card} flex flex-col-reverse justify-end px-1.5 py-3 text-center hover:bg-raised`}>
     <span className="text-[13px] leading-tight text-muted">{label}</span>
-    <span className="font-display text-[1.75rem] leading-tight tabular-nums sm:text-3xl">{value}</span>
+    <span className="font-display text-2xl leading-tight tabular-nums">{value}</span>
   </button>
 )
 

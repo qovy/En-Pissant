@@ -1,5 +1,6 @@
-import { Bot, ChartNoAxesCombined, GraduationCap, House, Paintbrush, Puzzle, Settings as Gear, Swords, type LucideIcon } from 'lucide-react'
+import { Bot, ChartNoAxesCombined, GraduationCap, House, Paintbrush, Puzzle, Settings as Gear, Swords, UserRound, type LucideIcon } from 'lucide-react'
 import { lazy, Suspense, useEffect, useLayoutEffect } from 'react'
+import { Awards } from './career/Awards'
 import { useSession } from './game/session'
 import { GameScreen } from './game/GameScreen'
 import { BotEditor } from './pages/BotEditor'
@@ -22,6 +23,7 @@ const LearnPage = lazy(() => import('./learn/LearnPage').then((m) => ({ default:
 
 const StylePage = lazy(() => import('./style/StylePage').then((m) => ({ default: m.StylePage })))
 
+const YouPage = lazy(() => import('./career/YouPage').then((m) => ({ default: m.YouPage })))
 const ReportPage = lazy(() => import('./report/ReportPage').then((m) => ({ default: m.ReportPage })))
 const MistakesPage = lazy(() => import('./report/MistakesPage').then((m) => ({ default: m.MistakesPage })))
 const AnalysisPage = lazy(() => import('./analysis/AnalysisPage').then((m) => ({ default: m.AnalysisPage })))
@@ -36,6 +38,7 @@ const NAV: { to: Page; label: string; Icon: LucideIcon; also?: Page[]; phone?: b
   { to: 'puzzles', label: 'Puzzles', Icon: Puzzle, phone: true },
   { to: 'learn', label: 'Learn', Icon: GraduationCap, phone: true },
   { to: 'import', label: 'Games', Icon: ChartNoAxesCombined, also: GAMES, phone: true },
+  { to: 'you', label: 'You', Icon: UserRound },
   { to: 'style', label: 'Style', Icon: Paintbrush },
   { to: 'settings', label: 'Settings', Icon: Gear, also: ['credits'] },
 ]
@@ -84,6 +87,7 @@ export function App() {
       {/* Solid, so that nothing shows or blurs behind the clock of the phone. */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-40 h-[env(safe-area-inset-top)] bg-ground" />
       <Nav route={route} />
+      <Awards />
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       {updateReady && (
         <div role="status" className="m-3 mb-1 flex items-center justify-between gap-3 rounded-xl bg-raised px-3 py-1.5 text-sm">
@@ -113,6 +117,11 @@ export function App() {
         {route === 'style' && (
           <Suspense fallback={null}>
             <StylePage tab={detail} />
+          </Suspense>
+        )}
+        {route === 'you' && (
+          <Suspense fallback={null}>
+            <YouPage key={detail} edit={detail === 'edit'} />
           </Suspense>
         )}
         {route === 'settings' && <Settings />}

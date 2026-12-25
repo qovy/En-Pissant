@@ -1,12 +1,15 @@
 import { ArrowUpDown, Flag, Handshake, Pause, Play, Share2, Undo2 } from 'lucide-react'
 import { useEffect, useState, type ComponentType } from 'react'
 import { Board } from '../board/Board'
+import { showRating, useCareer, whyNot } from '../career/career'
+import { ResultCard } from '../career/ResultCard'
 import type { Game } from '../core/game'
 import { capturedBy, materialBalance } from '../core/material'
 import { exportPgn, importPgn, resultText } from '../core/pgn'
 import { boardMap } from '../core/rules'
 import { describe } from '../core/timeControl'
 import { colorName, other, type Color } from '../core/types'
+import { readPrefs, writePrefs } from '../pages/newGamePrefs'
 import { openReplay } from '../pages/replayState'
 import { go } from '../router'
 import { useSettings } from '../storage/settings'
@@ -95,6 +98,7 @@ export function GameScreen({ game }: { game: Game }) {
   const playable = live && !result && !paused && !offer
   const status = s.computer?.status
   const { coach } = s
+  const career = useCareer()
   const held = live ? coach?.pending : null
   const guide = !live || !coach ? null : held?.reply ? { arrow: held.reply, tone: 'alt' as const } : coach.hint ? { ...coach.hint, tone: 'third' as const } : null
 
@@ -106,7 +110,8 @@ export function GameScreen({ game }: { game: Game }) {
     <PlayerBar
       key={side}
       side={side}
-      name={config.players[side].name}
+      name={side === you ? career.name || config.players[side].name : config.players[side].name}
+      me={side === you ? { face: career.face, rating: whyNot(game.state) ? null : showRating(career.rating) } : undefined}
       captured={capturedBy(played, side)}
       lead={side === 'w' ? balance : -balance}
       active={!result && turn === side}
@@ -120,6 +125,7 @@ export function GameScreen({ game }: { game: Game }) {
 
   const offerer = offer && !(you && offer.kind === 'draw') ? offer : null
   const outcome = result && resultText(result)
+  const booked = you && career.last?.id === config.id ? career.last : null
   const review = () => {
     const text = exportPgn(game.state)
     openReplay(importPgn(text), text, you)
@@ -173,7 +179,22 @@ export function GameScreen({ game }: { game: Game }) {
             <span className="text-sm text-muted">{result ? 'Finished' : `${colorName(turn)} to move`}</span>
           </div>
           <MoveList startFen={config.startFen} sans={plies.map((p) => p.san)} at={at} onGo={goTo} />
-          {outcome && (
+          {outcome && booked && (
+            <ResultCard
+              key={config.id}
+              booked={booked}
+              detail={outcome.detail}
+              canReview={!!plies.length}
+              onReview={review}
+              onRematch={() => s.rematch()}
+              onNew={() => s.close()}
+              onPlay={(bot) => {
+                writePrefs({ ...readPrefs(), opponent: 'bot', botId: bot.id })
+                s.start({ opponent: bot, color: other(you!), names: { w: '', b: '' }, timeControl: config.timeControl })
+              }}
+            />
+          )}
+          {outcome && !booked && (
             // On phones this goes right under the board, where it is visible without scrolling.
             <div
               className="order-first m-2 rounded-2xl bg-gold px-4 py-3 text-ground wide:order-none wide:m-3 wide:mb-0 wide:py-4"

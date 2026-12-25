@@ -1,7 +1,7 @@
 import { Dices } from 'lucide-react'
 import { useState } from 'react'
 import { Avatar } from '../bots/Avatar'
-import { AGES, BACKDROPS, BEARDS, CLOTHES, EXTRAS, EYES, FACES, HAIR, HAIR_COLOURS, HATS, MOUTHS, NOSES, OUTFITS, SKINS, type AvatarSpec } from '../bots/portrait'
+import { FacePicker } from '../bots/FacePicker'
 import { keepBot, NAME_MAX, randomAvatar, useMyBots } from '../bots/custom'
 import { EloSlider } from '../bots/EloSlider'
 import { OPENINGS } from '../bots/openings'
@@ -10,19 +10,6 @@ import { useLeaveGame } from '../game/LeaveGame'
 import { go } from '../router'
 import { Button, field } from '../ui/ui'
 import { readPrefs, writePrefs } from './newGamePrefs'
-
-const PARTS = [
-  { key: 'face', label: 'Face', set: FACES },
-  { key: 'age', label: 'Age', set: AGES },
-  { key: 'hair', label: 'Hair', set: HAIR },
-  { key: 'eyes', label: 'Eyes', set: EYES },
-  { key: 'nose', label: 'Nose', set: NOSES },
-  { key: 'mouth', label: 'Mouth', set: MOUTHS },
-  { key: 'beard', label: 'Beard', set: BEARDS },
-  { key: 'hat', label: 'Hat', set: HATS },
-  { key: 'outfit', label: 'Clothes', set: OUTFITS },
-  { key: 'extra', label: 'Extra', set: EXTRAS },
-] as const
 
 const talk = (c: number) =>
   c === 0 ? 'Never says a word' : c < 0.35 ? 'Quiet' : c < 0.7 ? 'Chatty now and then' : 'Comments on nearly everything'
@@ -48,11 +35,9 @@ function Form({ existing }: { existing?: Bot }) {
         about: '',
       },
   )
-  const [tab, setTab] = useState<(typeof PARTS)[number]['key'] | 'colours'>('face')
   const [problem, setProblem] = useState<string | null>(null)
   const [leave, leaveDialog] = useLeaveGame('A game against this bot will replace it.')
   const set = (patch: Partial<Bot>) => setBot((b) => ({ ...b, ...patch }))
-  const look = (patch: Partial<AvatarSpec>) => setBot((b) => ({ ...b, avatar: { ...b.avatar, ...patch } }))
 
   const keep = (): Bot | null => {
     const name = bot.name.trim()
@@ -76,26 +61,6 @@ function Form({ existing }: { existing?: Bot }) {
       go('play')
     })
   }
-
-  const swatches = (label: string, list: string[], key: 'skin' | 'hairColour' | 'colour' | 'backdrop') => (
-    <div>
-      <p className="mb-1 text-sm text-muted">{label}</p>
-      <div className="flex flex-wrap gap-1.5">
-        {list.map((c, i) => (
-          <button
-            key={c}
-            type="button"
-            aria-label={`${label} ${i + 1}`}
-            aria-pressed={bot.avatar[key] === c}
-            onClick={() => look({ [key]: c })}
-            style={{ background: c }}
-            className="size-11 rounded-xl border-2 border-line aria-pressed:border-gold aria-pressed:ring-3 aria-pressed:ring-gold/50"
-          />
-        ))}
-      </div>
-    </div>
-  )
-  const part = PARTS.find((p) => p.key === tab)
 
   return (
     <main className="mx-auto w-full max-w-3xl p-4 pb-0">
@@ -122,45 +87,7 @@ function Form({ existing }: { existing?: Bot }) {
           </div>
         </div>
 
-        <section className="min-w-0 rounded-2xl bg-panel p-3">
-          <div className="mb-3 flex gap-1 overflow-x-auto [scrollbar-width:none]" role="tablist" aria-label="Avatar parts">
-            {[...PARTS, { key: 'colours' as const, label: 'Colours' }].map((p) => (
-              <button
-                key={p.key}
-                type="button"
-                role="tab"
-                aria-selected={tab === p.key}
-                onClick={() => setTab(p.key)}
-                className="min-h-11 shrink-0 rounded-xl px-3 font-semibold text-muted hover:text-ink aria-selected:bg-gold aria-selected:text-ground"
-              >
-                {p.label}
-              </button>
-            ))}
-          </div>
-          {part ? (
-            <div className="grid max-h-96 grid-cols-4 gap-1.5 overflow-y-auto p-1 min-[480px]:grid-cols-5">
-              {Object.entries(part.set).map(([key, p]) => (
-                <button
-                  key={key}
-                  type="button"
-                  aria-label={`${part.label}: ${p.name}`}
-                  aria-pressed={bot.avatar[part.key] === key}
-                  onClick={() => look({ [part.key]: key })}
-                  className="rounded-[18%] aria-pressed:ring-3 aria-pressed:ring-gold"
-                >
-                  <Avatar spec={{ ...bot.avatar, [part.key]: key }} className="w-full" />
-                </button>
-              ))}
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {swatches('Skin', SKINS, 'skin')}
-              {swatches('Hair colour', HAIR_COLOURS, 'hairColour')}
-              {swatches('Clothes colour', CLOTHES, 'colour')}
-              {swatches('Background', BACKDROPS, 'backdrop')}
-            </div>
-          )}
-        </section>
+        <FacePicker value={bot.avatar} onChange={(avatar) => set({ avatar })} />
       </div>
 
       <div className="mt-6 space-y-6">

@@ -1,3 +1,4 @@
+import { book as bookDeed } from '../career/career'
 import { Chess } from 'chess.js'
 import { useEffect, useMemo, useState } from 'react'
 import { playUci } from '../coach/exchange'
@@ -47,6 +48,7 @@ export function MistakesPage() {
 
   const start = (from: OwnMistake[]) => setRound(from.slice(0, ROUND).flatMap((m) => toCase(m) ?? []))
   const booked = (c: Case, how: Outcome) => {
+    if (how === 'found') bookDeed('learn')
     const { id, at } = c as OwnCase
     const d = getDigests()[id]
     if (d) updateDigests((x) => ({ ...x, [id]: { ...d, mistakes: d.mistakes.map((m) => (m.at === at ? practised(m, how === 'found', Date.now()) : m)) } }))

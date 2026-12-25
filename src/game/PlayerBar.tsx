@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Avatar } from '../bots/Avatar'
+import type { AvatarSpec } from '../bots/portrait'
 import type { Bot } from '../bots/types'
 import { PIECE_NAME } from '../board/pieces'
 import { useLook } from '../look/look'
@@ -43,27 +44,31 @@ export function PlayerBar(props: {
   active: boolean
   status?: string
   bot?: Bot
+  /** Your own face and rating, once there are any. */
+  me?: { face: AvatarSpec | null; rating: string | null }
   /** What the bot is saying right now. */
   speech?: string
   game?: Game
   /** Leaves room for a speech bubble under the name on phones. */
   tall?: boolean
 }) {
-  const { side, name, captured, lead, active, status, bot, speech, game, tall } = props
+  const { side, name, captured, lead, active, status, bot, me, speech, game, tall } = props
   const piece = usePieces()
   const { taken } = useLook()
   const kinds = [...new Set(captured)]
   return (
     <div className={`flex items-center gap-2.5 px-2 wide:h-13 wide:px-0 ${tall ? 'h-18 max-[359px]:h-19.5' : 'h-13'}`} data-testid={`player-${side}`}>
       {bot && <Avatar spec={bot.avatar} close className={`shrink-0 wide:w-11 ${tall ? 'w-15' : 'w-11'} ${active ? 'ring-3 ring-gold' : ''}`} />}
+      {me?.face && <Avatar spec={me.face} close className={`w-11 shrink-0 ${active ? 'ring-3 ring-gold' : ''}`} />}
       <span
         aria-hidden="true"
-        className={`size-4 shrink-0 rounded-full border-2 ${side === 'w' ? 'border-[#fffaf0] bg-[#fffaf0]' : 'border-muted bg-[#1d150c]'} ${active && !bot ? 'ring-3 ring-gold' : ''} ${bot ? 'hidden' : ''}`}
+        className={`size-4 shrink-0 rounded-full border-2 ${side === 'w' ? 'border-[#fffaf0] bg-[#fffaf0]' : 'border-muted bg-[#1d150c]'} ${active && !bot ? 'ring-3 ring-gold' : ''} ${bot || me?.face ? 'hidden' : ''}`}
       />
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline gap-2">
           <span className="truncate font-semibold">{name}</span>
           {bot && <span className="shrink-0 text-sm font-semibold text-muted tabular-nums">{bot.elo}</span>}
+          {me?.rating && <span className="shrink-0 text-sm font-semibold text-muted tabular-nums">{me.rating}</span>}
           {status && <span className={`shrink-0 text-sm text-muted ${bot ? 'max-wide:hidden short:hidden' : ''}`}>{status}</span>}
         </div>
         {speech ? (

@@ -1,3 +1,4 @@
+import { book as bookDeed } from '../career/career'
 import { ArrowLeft, Heart } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Board, EmptyBoard } from '../board/Board'
@@ -158,6 +159,7 @@ function Race({ kind, bot, onAgain }: { kind: Kind; bot?: Bot; onAgain: () => vo
       const next = record(p, puzzle, ok, false)
       return ok ? next : remember(next, puzzle, Date.now())
     })
+    if (ok) bookDeed('puzzles')
     tick((x) => x + 1)
     const n = me.answered
     void step(n + 1).catch(() => {})

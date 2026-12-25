@@ -108,7 +108,7 @@ test('the bot accepts a draw in a lost position', async ({ page }) => {
   await start(page, { vs: 'White', fen: 'k7/8/8/8/8/8/PP6/KQQ5 b - - 0 1' })
   await expect(moves(page)).toHaveCount(1, { timeout: 15_000 })
   await page.getByRole('button', { name: 'Draw' }).click()
-  await expect(page.getByTestId('result')).toContainText('both sides agreed', { timeout: 10_000 })
+  await expect(page.getByTestId('result')).toContainText('Both sides agreed', { timeout: 10_000 })
 })
 
 test('a game survives a refresh and the bot carries on', async ({ page }) => {
