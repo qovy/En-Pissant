@@ -1,0 +1,249 @@
+import { ArrowRight, Lightbulb, RotateCcw, Undo2 } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Board } from '../board/Board'
+import { Engine } from '../engine/engine'
+import { workerPort } from '../engine/port'
+import type { MoveInput, Square } from '../core/types'
+import { Layout } from '../game/Layout'
+import { go } from '../router'
+import { playSound } from '../sound/sound'
+import { Button, PanelHead } from '../ui/ui'
+import { DRILL_GROUPS, DRILLS, HOLD, sideOf, type Drill } from './drills'
+import { Drop } from './LessonPage'
+import { judge, played, put, putMove, start, takeBack, yourTurn } from './practice'
+import { mark, updateLearnt, useLearnt } from './progress'
+
+export function DrillsPage() {
+  const { endgames } = useLearnt()
+  return (
+    <main className="mx-auto w-full max-w-3xl p-4 pb-10">
+      <PanelHead back="Back to Learn" onBack={() => go('learn')} title="Endgame practice" />
+      <p className="mt-1 text-muted">Play them out against Stockfish at full strength. If a move lets the goal slip away, you are told at once.</p>
+      {DRILL_GROUPS.map((g) => (
+        <section key={g.title}>
+          <h2 className="mt-5 mb-2 font-display text-xl font-semibold">{g.title}</h2>
+          <ul className="grid gap-1.5 sm:grid-cols-2">
+            {g.drills.map((d) => (
+              <li key={d.id}>
+                <button type="button" onClick={() => go('learn', `endgame-${d.id}`)} className="flex h-full min-h-15 w-full items-center gap-3 rounded-xl bg-panel px-3 py-2 text-left hover:bg-raised">
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-medium">
+                      {d.title}
+                      <span className={`ml-2 rounded-full px-2 py-0.5 text-xs font-semibold ${d.goal === 'win' ? 'bg-gold text-ground' : 'bg-line'}`}>{d.goal === 'win' ? 'Win' : 'Draw'}</span>
+                    </span>
+                    <span className="block text-sm leading-tight text-muted">{d.about}</span>
+                  </span>
+                  {endgames[d.id] && (
+                    <>
+                      <Drop full={endgames[d.id] === 'perfect'} className="h-7 shrink-0" />
+                      <span className="sr-only">{endgames[d.id] === 'perfect' ? 'Done without help' : 'Done'}</span>
+                    </>
+                  )}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </main>
+  )
+}
+
+export function DrillPage({ drill }: { drill: Drill }) {
+  const [p, setP] = useState(() => start(drill))
+  const [thinking, setThinking] = useState(false)
+  const [broken, setBroken] = useState(false)
+  const [hint, setHint] = useState<{ from: Square; to: Square } | null>(null)
+  const [tip, setTip] = useState(false)
+  /** Playing on although the goal is gone. */
+  const [anyway, setAnyway] = useState(false)
+  const engine = useRef<Engine | null>(null)
+  /** Counts requests for help, so an answer that comes too late is dropped. */
+  const asked = useRef(0)
+  const nextButton = useRef<HTMLButtonElement>(null)
+  const side = sideOf(drill)
+  const mine = yourTurn(p)
+
+  useEffect(
+    () => () => {
+      asked.current++
+      engine.current?.dispose()
+      engine.current = null
+    },
+    [],
+  )
+  const search = (moves: string[], stale: () => boolean) => {
+    engine.current ??= new Engine(workerPort())
+    return engine.current.search({ startFen: drill.fen, moves, limit: { depth: 24, moveTimeMs: 500 }, stale })
+  }
+
+  // The engine judges your move and answers it.
+  const waiting = !p.over && !mine && (!p.slipped || anyway) && !broken
+  useEffect(() => {
+    if (!waiting) return
+    let off = false
+    setThinking(true)
+    const wait = new Promise((done) => setTimeout(done, 450))
+    void Promise.all([search(p.moves, () => off), wait]).then(
+      ([r]) => {
+        if (off || !r.move) return
+        setThinking(false)
+        const judged = judge(p, r.score)
+        if (judged.slipped && !anyway) {
+          playSound('refuse')
+          return setP(judged)
+        }
+        const next = put(p, r.move)
+        playSound(next.over ? 'end' : next.last?.captured ? 'capture' : 'move')
+        setP(next)
+      },
+      () => !off && (setThinking(false), setBroken(true)),
+    )
+    return () => {
+      off = true
+      setThinking(false)
+    }
+    // `p` changes with every move.
+  }, [p, waiting])
+
+  useEffect(() => {
+    if (!p.over?.ok) return
+    updateLearnt((l) => ({ ...l, endgames: mark(l.endgames, drill.id, p.helped ? 'done' : 'perfect') }))
+    nextButton.current?.focus({ preventScroll: true })
+  }, [p.over, p.helped, drill.id])
+
+  const move = (m: MoveInput) => {
+    const next = putMove(p, m)
+    setHint(null)
+    playSound(next.over ? 'end' : next.last?.captured ? 'capture' : 'move')
+    setP(next)
+  }
+  const askEngine = () => {
+    setP({ ...p, helped: true })
+    setThinking(true)
+    const ask = ++asked.current
+    const old = () => ask !== asked.current
+    search(p.moves, old).then(
+      (r) => {
+        if (old()) return
+        setThinking(false)
+        if (r.move) setHint({ from: r.move.slice(0, 2) as Square, to: r.move.slice(2, 4) as Square })
+      },
+      () => !old() && (setThinking(false), setBroken(true)),
+    )
+  }
+  const restart = () => {
+    asked.current++
+    setThinking(false)
+    setP(start(drill))
+    setHint(null)
+    setAnyway(false)
+  }
+  const retry = () => {
+    engine.current?.dispose()
+    engine.current = null
+    setBroken(false)
+  }
+  const back = () => {
+    setP(takeBack(p))
+    setHint(null)
+    setAnyway(false)
+  }
+
+  const following = DRILLS[DRILLS.indexOf(drill) + 1]
+  const goal = drill.goal === 'win' ? 'Win this.' : `Hold the draw${played(p) ? `: ${played(p)} of ${HOLD} moves` : ''}.`
+  const stopped = p.slipped && !anyway
+
+  return (
+    <Layout
+      roomy
+      board={
+        <Board
+          fen={p.fen}
+          orientation={side}
+          lastMove={p.last}
+          controls={mine && !thinking && !broken ? [side] : undefined}
+          onMove={move}
+          askPromotion
+          guide={hint && mine ? { arrow: hint, tone: 'third' } : null}
+          badge={stopped && p.last ? { square: p.last.to, sign: '?', colour: '#e8435f' } : null}
+        />
+      }
+      panel={
+        <div className="flex flex-col gap-3 p-3 wide:p-4" data-testid="drill">
+          <PanelHead back="All endgames" onBack={() => go('learn', 'drills')} title={drill.title}>
+            <span className={`shrink-0 rounded-full px-3 py-1 text-sm font-semibold ${drill.goal === 'win' ? 'bg-gold text-ground' : 'bg-line'}`}>{drill.goal === 'win' ? 'Win' : 'Draw'}</span>
+          </PanelHead>
+          <p className="leading-relaxed">{drill.about}</p>
+          <p aria-live="polite" className="min-h-7 text-lg font-semibold" data-testid="status">
+            {broken
+              ? 'The engine stopped.'
+              : p.over
+                ? p.over.text
+                : stopped
+                  ? drill.goal === 'win'
+                    ? 'That lets the win slip away.'
+                    : 'That loses. The draw was still there.'
+                  : thinking
+                    ? hint === null && mine
+                      ? 'Looking…'
+                      : 'Stockfish is thinking…'
+                    : hint
+                      ? 'Play the move shown by the arrow.'
+                      : anyway
+                        ? 'The goal is gone, but anything can happen. Your move.'
+                        : goal}
+          </p>
+
+          {broken ? (
+            <Button look="gold" onClick={retry}>
+              <RotateCcw size={18} /> Try again
+            </Button>
+          ) : p.over ? (
+            <>
+              {p.over.ok && following && (
+                <Button ref={nextButton} look="gold" className="min-h-13 text-lg" onClick={() => go('learn', `endgame-${following.id}`)}>
+                  Next: {following.title} <ArrowRight size={20} />
+                </Button>
+              )}
+              <Button look={p.over.ok ? 'plain' : 'gold'} onClick={restart}>
+                <RotateCcw size={18} /> {p.over.ok ? 'Do it again' : 'Try again'}
+              </Button>
+              {!p.over.ok && (
+                <Button onClick={back}>
+                  <Undo2 size={18} /> Take back the last move
+                </Button>
+              )}
+              {p.over.ok && p.helped && <p className="text-sm text-muted">Do it without help to turn the drop gold.</p>}
+            </>
+          ) : stopped ? (
+            <div className="grid grid-cols-2 gap-2">
+              <Button look="gold" onClick={back}>
+                <Undo2 size={18} /> Take back
+              </Button>
+              <Button onClick={() => (setP({ ...p, helped: true }), setAnyway(true))}>Play on</Button>
+            </div>
+          ) : (
+            <>
+              <div className="grid grid-cols-2 gap-2">
+                <Button disabled={!mine || thinking || !!hint} onClick={askEngine}>
+                  <Lightbulb size={18} /> Best move
+                </Button>
+                <Button disabled={!p.moves.length} onClick={restart}>
+                  <RotateCcw size={18} /> Start over
+                </Button>
+              </div>
+              {tip ? (
+                <p className="rounded-xl bg-raised p-3 leading-relaxed">{drill.tip}</p>
+              ) : (
+                <button type="button" onClick={() => setTip(true)} className="min-h-11 rounded-xl text-left font-medium text-gold hover:underline">
+                  How does it work?
+                </button>
+              )}
+            </>
+          )}
+        </div>
+      }
+    />
+  )
+}

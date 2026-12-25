@@ -1,0 +1,127 @@
+import { find, real, show, tap } from '../build'
+import type { Section } from '../types'
+
+export const mates: Section = {
+  id: 'mates',
+  title: 'Checkmate patterns',
+  about: 'Pictures every player knows by heart.',
+  lessons: [
+    {
+      id: 'back-rank',
+      title: 'The back rank',
+      about: 'Death behind your own pawns.',
+      steps: [
+        show('4R1k1/5ppp/8/8/8/8/8/6K1 b', 'Three pawns that never moved, and a king with nowhere to go. A rook or queen on the last rank ends the game. More games end like this than in any other way.', { side: 'w', spots: 'f7! g7! h7!', proof: 'mate' }),
+        real('4Rr2/6pk/8/8/8/8/q5PP/R6K w', 'Rxa2 Rf1#', 'You are Black. White was too greedy.', 'White had to keep an eye on the first rank.', 'Every check has to be considered.'),
+        real('r5k1/1pp3pp/4P3/p2p2q1/3P4/2P2Q2/2P3P1/3R2K1 b', 'Re8 Qf7+ Kh8 Qxe8#', 'First the check, then the mate.', 'The queen forked king and rook, and the back rank did the rest.', 'Your queen can go to f7.'),
+        real('r6k/pb1B1Qpp/4p3/4q3/4P3/2r5/6PP/1R3RK1 b', 'Rc7 Qf8+ Rxf8 Rxf8#', 'White\'s queen and rook stand on the same file. Two moves.', 'Queen first, rook second.', 'Give up the queen on f8.'),
+        find('3r2k1/5ppp/8/8/8/8/1P3PPP/2R3K1 w', 'h3', 'Now protect yourself. Black threatens nothing yet, but give your king some air with the h-pawn.', 'A tiny move that prevents many disasters. Players call it making **luft**, German for air.', { told: true }),
+      ],
+      more: { puzzles: 'backRankMate' },
+    },
+    {
+      id: 'smothered',
+      title: 'Smothered mate',
+      about: 'Killed by kindness.',
+      steps: [
+        show('6rk/5Npp/8/8/8/8/8/6K1 b', 'The king is buried by his own pieces, and a knight checks from a distance. Nothing can block a knight.', { side: 'w', proof: 'mate' }),
+        real('4r1Qk/6pp/7N/8/2pP1P2/6P1/1p4KP/8 b', 'Rxg8 Nf7#', 'Black has just taken your queen. Was that wise?', 'Rook and pawns shut their own king in.', 'The black king has no free square left.'),
+        real('kQ6/pp5p/N1n5/8/8/8/P4qPP/2R4K b', 'Nxb8 Nc7#', 'The same picture in the other corner.', 'One jump, no air.', 'Where can the other knight give check?'),
+        show('5r1k/5Npp/8/3Q4/8/8/8/6K1 b', 'There is a famous way to force it. Knight and queen work together: double check, a queen sacrifice, and the final jump. It is known as **Philidor\'s legacy**.', { side: 'w', arrows: 'f7h6 d5g8 h6f7?' }),
+        real('1r3r1k/5Npp/p7/3Q4/8/4P3/1q3PPP/3R2K1 b', 'Kg8 Nh6+ Kh8 Qg8+ Rxg8 Nf7#', 'Play the whole thing: three moves.', 'Double check, queen sacrifice, smothered mate. You will remember this for ever.', 'Start with the knight, so that the queen checks too.'),
+        real('2k5/p2n4/1q5p/3Q4/1Pp5/P1P5/5nPP/5R1K w', 'Kg1 Nh3+ Kh1 Qg1+ Rxg1 Nf2#', 'And once more, as Black.', 'Two hundred and fifty years old, and still beautiful.', 'Knight to h3 with double check.'),
+      ],
+      more: { puzzles: 'smotheredMate' },
+    },
+    {
+      id: 'queen-kiss',
+      title: 'The kiss of death',
+      about: 'Queen right next to the king.',
+      steps: [
+        show('6k1/6Q1/5K2/8/8/8/8/8 b', 'A queen standing directly in front of the king covers all his squares. If something protects her, it is mate.', { side: 'w', proof: 'mate' }),
+        find('6k1/5ppp/5PQ1/8/8/8/8/6K1 w', 'Qxg7#', 'Your pawn is already on f6. Find the kiss.', 'Protected by the pawn, she cannot be taken.', { hint: 'Which square does the pawn protect?' }),
+        find('5rk1/5ppp/8/6NQ/8/8/8/6K1 w', 'Qxh7#', 'A knight can hold her hand as well.', 'The knight on g5 protects h7, and the rook on f8 is in its own king\'s way.', { hint: 'Which square does the knight protect?' }),
+        find('r1b2rk1/ppp2ppp/8/8/8/3B4/PPP2PPP/R2Q2K1 w', 'Bxh7+', 'Bishops help too. Win a pawn and open the king\'s door.', 'If the king takes, a queen check on h5 follows. That idea gets a lesson of its own later.', { told: true }),
+        find('r1bq1rk1/ppp2ppp/8/8/8/2BQ4/PPP2PPP/6K1 w', 'Qg3', 'Queen and bishop on one diagonal are called a **battery**. Aim at g7.', 'The threat is mate on g7.', { told: true }),
+      ],
+    },
+    {
+      id: 'anastasia',
+      title: 'Anastasia\'s mate',
+      about: 'Knight in the middle, rook on the side.',
+      steps: [
+        show('5r2/4Nppk/8/7R/8/8/8/6K1 b', 'The knight on e7 covers g8 and g6, the pawn on g7 blocks its own king, and the rook on the h-file does the rest. The name comes from a novel written in 1803.', { side: 'w', spots: 'g8! g6!', proof: 'mate' }),
+        tap('8/4N3/8/8/8/8/8/8', 'c8 c6 d5 f5 g6 g8', 'Tap every square the knight covers from e7.', 'Two of them are next to a king on h7. That is the whole secret.', { proof: 'moves e7' }),
+        real('1r3rk1/5pp1/2N3p1/1pB5/1p3P2/b2q1R2/6PP/4R1K1 b', 'Qd2 Ne7+ Kh7 Rh3#', 'Two moves. First the knight.', 'The knight chased the king to h7 and locked the door behind him.', 'Which knight check covers g6 and g8?'),
+        real('5rk1/pp3bp1/1q1r2p1/5N2/2p5/P1Q5/2P4P/K4RR1 b', 'Rf6 Ne7+ Kh7 Qh3#', 'This time the queen comes to the h-file.', 'Queen or rook, the pattern is the same.', 'Knight first.'),
+        real('5r1k/4Nppp/8/p2R4/Pp2Q3/1q2P1P1/2r2PKP/8 b', 'Qb2 Qxh7+ Kxh7 Rh5#', 'The knight is in place, but a pawn on h7 is in the way.', 'The queen opened the file and the rook gave mate.', 'What would happen if the h-pawn were gone?'),
+      ],
+      more: { puzzles: 'anastasiaMate' },
+    },
+    {
+      id: 'arabian',
+      title: 'Rook and knight in the corner',
+      about: 'The Arabian and the hook.',
+      steps: [
+        show('7k/7R/5N2/8/8/8/8/6K1 b', 'The knight protects the rook **and** covers g8. Rook and knight need nobody else. This is one of the oldest mates we know.', { side: 'w', spots: 'g8!', arrows: 'f6h7 f6g8', proof: 'mate' }),
+        real('7k/8/p1r2N1p/3p4/1p6/5N2/r7/6RK b', 'Re6 Rg8#', 'The knight on f6 is ready.', 'Rook to g8, protected by the knight.', 'Two squares next to the king are protected by your knight.'),
+        real('2k5/4R3/8/6r1/PBP1p3/5n2/5P1P/7K w', 'Rxe4 Rg1#', 'You are Black.', 'The same mate turned upside down.', 'Your knight on f3 covers g1.'),
+        real('8/1k6/1pp2pr1/8/1PR2Q2/5nrP/4R1P1/6K1 w', 'Kh1 Rxh3+ gxh3 Rg1#', 'You are Black. Open the g-file first.', 'One rook opened the door, the other walked in.', 'Your knight on f3 is worth more than a rook here.'),
+        real('8/R7/5pk1/3b1Np1/1P1K2P1/5r2/8/8 b', 'Be6 Rg7#', 'A cousin, called the **hook mate**: a pawn protects the knight, the knight protects the rook.', 'A chain: every piece holds the next one.', 'Where does the knight protect a square near the king?'),
+      ],
+      more: { puzzles: 'arabianMate' },
+    },
+    {
+      id: 'boden',
+      title: 'Crossing bishops',
+      about: 'Boden\'s mate and other bishop pairs.',
+      steps: [
+        show('2kr4/3p4/B7/8/5B2/8/8/6K1 b', 'Two bishops, two crossing diagonals, and a king blocked by his own rook and pawn. This is **Boden\'s mate**. It often follows long castling.', { side: 'w', arrows: 'a6c8! f4b8!', proof: 'mate' }),
+        real('2r2b2/p1kp4/np2p1P1/5b1Q/3P4/8/PP1N1P2/2KR4 w', 'b3 Ba3#', 'You are Black. White has castled long and is shut in.', 'One bishop held b1 and c2, the other gave mate.', 'Your bishop on f5 already covers one diagonal.'),
+        real('8/7k/6pp/B3b3/1p1p4/1P1bpP1P/3N1P2/3BK3 w', 'fxe3 Bg3#', 'You are Black.', 'The bishops crossed right in front of the king.', 'One bishop covers f1. What can the other one do?'),
+        real('7k/4B3/4p1b1/8/3b4/N7/7P/7K w', 'Nb5 Be4#', 'You are Black. The king is in the corner.', 'Corner, own pawn, two bishops.', 'The long diagonal ends at the king.'),
+      ],
+      more: { puzzles: 'bodenMate' },
+    },
+    {
+      id: 'opera',
+      title: 'Rook and bishop',
+      about: 'The opera mate and its family.',
+      steps: [
+        show('3Rkb2/5p2/8/6B1/8/8/8/6K1 b', 'The bishop protects the rook on d8. In 1858 Paul Morphy ended a game at the Paris opera like this, playing two noblemen who would rather chat than watch the show.', { side: 'w', arrows: 'g5d8', proof: 'mate' }),
+        real('4k3/8/3K4/3B2R1/1p4p1/2b1r3/P7/8 b', 'Kf8 Rg8#', 'Your bishop on d5 covers a square on the last rank.', 'The rook landed where the bishop protected it.', 'Which square next to the king does the bishop protect?'),
+        real('5k2/6b1/6K1/3R2B1/P7/1Prp4/8/8 b', 'Rxb3 Rd8#', 'The other way round: rook along the rank, bishop helping from afar.', 'The bishop on g5 looked all the way to d8.', 'Follow the diagonal of your bishop.'),
+        real('1r3r1k/p2p2pp/1p1P4/3B4/2P1RN2/P5P1/6KP/q7 b', 'Rbe8 Ng6+ hxg6 Rh4#', 'A rook on g4 or h4 and a bishop on the long diagonal make another pair. Give up the knight first.', 'The h-file opened and the bishop on d5 kept the king from g8.', 'Clear the way for your rook, with check.'),
+        real('b2Rr1k1/5ppp/1p6/4P1B1/1P4PP/3R4/r7/5K2 b', 'Kf8 Rxe8+ Kxe8 Rd8#', 'You have seen this one in the lesson about decoys. Now you know its name.', 'The opera mate, played by two people who may never have heard of it.', 'Drag the king to e8.'),
+      ],
+      more: { puzzles: 'operaMate' },
+    },
+    {
+      id: 'king-shoulders',
+      title: 'Epaulettes and tails',
+      about: 'When the king\'s own men stand in his way.',
+      steps: [
+        show('3rkr2/8/4Q3/8/8/8/8/6K1 b', 'Two rooks at the king\'s sides, like the shoulder pieces of a uniform. The queen in front of him covers the rest. This is the **epaulette mate**.', { side: 'w', spots: 'd8! f8!', proof: 'mate' }),
+        real('8/8/5pkp/6q1/6P1/1Q5K/8/8 b', 'Qe5 Qg8#', 'You are White. The king is boxed in by his own pawns.', 'The pawns on f6 and h6 were his epaulettes.', 'Put the queen in front of the king, two squares away.'),
+        real('8/3k4/8/Q7/KP6/8/2q5/8 w', 'Kb5 Qc6#', 'You are Black. The **dovetail**: the queen touches the king on a corner, and his own men block the squares she does not cover.', 'She covered everything except two squares, and those were taken.', 'Your king protects c6.'),
+        real('5Q2/8/3kr3/3q4/8/6PK/5P1P/8 b', 'Ke5 Qf4#', 'The same picture for White.', 'Queen and rook behind him, white queen in front.', 'Look for a protected square diagonally next to the king.'),
+        real('Q7/2K5/1PB5/2q5/8/k1r5/8/8 b', 'Kb4 Qa4#', 'And the **swallow\'s tail**.', 'His own rook and queen took the last two squares.', 'Right beside the king, protected by your bishop.'),
+      ],
+      more: { puzzles: 'epauletteMate' },
+    },
+    {
+      id: 'mate-in-two',
+      title: 'Finding mate in two',
+      about: 'How to search without getting lost.',
+      steps: [
+        show('6k1/5ppp/8/8/8/8/8/6K1', 'How do strong players find these so fast? They look at **checks first**, then captures, then threats. A check leaves few answers, so you can really see them all.'),
+        real('4r3/5pkp/n5p1/PN6/3Nn3/2P5/1P3PPP/R4K2 w', 'Re1 Nd2+ Kg1 Rxe1#', 'You are Black. Count your checks. There are not many.', 'The knight check drove the king away from his rook\'s protection.', 'The knight can check on d2 and on g3, and both open the e-file. Which square is safe?'),
+        real('r2q1k2/pp6/6Q1/2pPp3/7r/PP1P4/4nPPP/R4RK1 w', 'Kh1 Rxh2+ Kxh2 Qh4#', 'You are Black. The knight on e2 has taken two squares from the king.', 'Rook sacrifice, king out, queen in.', 'Open the h-file.'),
+        real('r1b3kr/5Rpp/p2Np1n1/2p1P1q1/2Pp4/1P6/P5PP/R4QK1 b', 'Qxe5 Rf8+ Nxf8 Qf7#', 'Black has just helped themselves to a pawn with the queen. Bad timing.', 'The knight on g6 was dragged off, and f7 was free.', 'Check on the last rank first.'),
+        real('r5k1/5pp1/2Bp3p/4p1P1/1Q2P2P/5P2/8/q1KR3R w', 'Qb1 Qc3+ Qc2 Ra1#', 'You are Black. Several checks are possible. One of them wins.', 'Check, block, mate in the corner.', 'Bring your queen to c3 with check.'),
+        real('2r1b1k1/pp2p3/2p1P1p1/7p/3QP3/2P3qP/P5B1/5RK1 b', 'c5 Rf8+ Kxf8 Qh8#', 'Your queen would love to land on h8. If only the king stood one step closer to her.', 'The rook pulled the king to f8 and the queen came in from behind.', 'What is your queen aiming at on the long diagonal?'),
+      ],
+      more: { puzzles: 'mateIn2' },
+    },
+  ],
+}

@@ -1,31 +1,14 @@
 import { CalendarCheck, Check, HeartPulse, History, Puzzle as Piece, Swords, Timer, X } from 'lucide-react'
-import { useEffect, useState, type ComponentType, type ReactNode } from 'react'
+import { useEffect, useState } from 'react'
 import { Avatar } from '../bots/Avatar'
 import { useMyBots } from '../bots/custom'
 import { ROSTER } from '../bots/roster'
 import { go } from '../router'
-import { Dialog } from '../ui/ui'
+import { Card, Dialog } from '../ui/ui'
 import { useKept } from './offline'
 import { dailyStreak, dayKey, dueNow, useProgress } from './progress'
 import { puzzles } from './source'
 import { THEME_GROUPS } from './themes'
-
-function Card(props: { to: string; Icon: ComponentType<{ size?: number; className?: string }>; title: string; children: ReactNode; big?: boolean; onClick?: () => void }) {
-  const { to, Icon, title, children, big, onClick } = props
-  return (
-    <button
-      type="button"
-      onClick={onClick ?? (() => go('puzzles', to))}
-      className={`flex items-center gap-3 rounded-2xl p-3 text-left ${big ? 'bg-gold text-ground hover:bg-gold-lit sm:p-4' : 'bg-panel hover:bg-raised'}`}
-    >
-      <Icon size={big ? 36 : 28} className={`shrink-0 ${big ? '' : 'text-gold'}`} />
-      <span className="min-w-0">
-        <span className={`block font-display leading-tight font-semibold ${big ? 'text-2xl' : 'text-lg'}`}>{title}</span>
-        <span className={`block text-sm ${big ? 'font-medium' : 'text-muted'}`}>{children}</span>
-      </span>
-    </button>
-  )
-}
 
 /** The last hundred ratings, as a plain line. */
 function Trend({ history }: { history: number[] }) {
@@ -109,26 +92,26 @@ export function Hub() {
       </section>
 
       <div className="grid gap-2 sm:grid-cols-2">
-        <Card big to="rated" Icon={Piece} title="Solve puzzles">
+        <Card big onClick={() => go('puzzles', 'rated')} Icon={Piece} title="Solve puzzles">
           Rated, and matched to your level
         </Card>
-        <Card to="daily" Icon={today === 'missed' ? X : today ? Check : CalendarCheck} title="Today's puzzle">
+        <Card onClick={() => go('puzzles', 'daily')} Icon={today === 'missed' ? X : today ? Check : CalendarCheck} title="Today's puzzle">
           {today === 'solved' ? 'Solved' : today ? 'Tried' : 'Not tried yet'}
           {days > 0 && `, ${plural(days, 'day')} in a row`}
         </Card>
-        <Card to="rush-3" Icon={Timer} title="3-minute rush">
+        <Card onClick={() => go('puzzles', 'rush-3')} Icon={Timer} title="3-minute rush">
           {p.best['rush-3'] ? `Your best is ${p.best['rush-3']}` : 'As many as you can'}
         </Card>
-        <Card to="rush-5" Icon={Timer} title="5-minute rush">
+        <Card onClick={() => go('puzzles', 'rush-5')} Icon={Timer} title="5-minute rush">
           {p.best['rush-5'] ? `Your best is ${p.best['rush-5']}` : 'Same rush, longer legs'}
         </Card>
-        <Card to="survival" Icon={HeartPulse} title="Survival">
+        <Card onClick={() => go('puzzles', 'survival')} Icon={HeartPulse} title="Survival">
           {p.best.survival ? `Your best is ${p.best.survival}` : 'No clock, three lives'}
         </Card>
-        <Card to="" Icon={Swords} title="Battle a bot" onClick={() => setPicking(true)}>
+        <Card Icon={Swords} title="Battle a bot" onClick={() => setPicking(true)}>
           {won + drawn + lost ? `${won} won, ${drawn} drawn, ${lost} lost` : 'Same puzzles, same clock'}
         </Card>
-        <Card to={due ? 'again' : 'practise'} Icon={History} title="Second chances">
+        <Card onClick={() => go('puzzles', due ? 'again' : 'practise')} Icon={History} title="Second chances">
           {due ? `${due} ready now` : waiting ? `${waiting} waiting. Practise early` : 'Puzzles you miss come back here'}
           {p.learnt > 0 && `, ${p.learnt} learnt`}
         </Card>

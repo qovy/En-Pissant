@@ -1,5 +1,5 @@
-import { X } from 'lucide-react'
-import { useEffect, useId, useRef, type ButtonHTMLAttributes, type ReactNode, type Ref } from 'react'
+import { ArrowLeft, X } from 'lucide-react'
+import { useEffect, useId, useRef, type ButtonHTMLAttributes, type ComponentType, type ReactNode, type Ref } from 'react'
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { look?: 'gold' | 'plain' | 'danger'; ref?: Ref<HTMLButtonElement> }
 
@@ -16,6 +16,37 @@ export function Button({ look = 'plain', className = '', ...rest }: ButtonProps)
       className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 font-semibold transition-colors disabled:opacity-45 ${LOOKS[look]} ${className}`}
       {...rest}
     />
+  )
+}
+
+/** A large way in to another part of the app. */
+export function Card(props: { Icon: ComponentType<{ size?: number; className?: string }>; title: string; children: ReactNode; big?: boolean; onClick: () => void }) {
+  const { Icon, title, children, big, onClick } = props
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`flex items-center gap-3 rounded-2xl p-3 text-left ${big ? 'bg-gold text-ground hover:bg-gold-lit sm:p-4' : 'bg-panel hover:bg-raised'}`}
+    >
+      <Icon size={big ? 36 : 28} className={`shrink-0 ${big ? '' : 'text-gold'}`} />
+      <span className="min-w-0">
+        <span className={`block font-display leading-tight font-semibold ${big ? 'text-2xl' : 'text-lg'}`}>{title}</span>
+        <span className={`block text-sm ${big ? 'font-medium' : 'text-muted'}`}>{children}</span>
+      </span>
+    </button>
+  )
+}
+
+/** The top line of a panel: a way back, a title, and room for something on the right. */
+export function PanelHead(props: { back: string; onBack: () => void; title: string; children?: ReactNode }) {
+  return (
+    <div className="flex items-center gap-2">
+      <button type="button" aria-label={props.back} onClick={props.onBack} className="-ml-2 grid size-11 shrink-0 place-items-center rounded-xl text-muted hover:bg-raised hover:text-ink">
+        <ArrowLeft size={22} />
+      </button>
+      <h1 className="min-w-0 flex-1 truncate font-display text-xl font-semibold">{props.title}</h1>
+      {props.children}
+    </div>
   )
 }
 

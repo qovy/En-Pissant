@@ -3,7 +3,7 @@ import { expect, test } from './helpers'
 for (const width of [320, 768, undefined])
   test(`no page scrolls sideways (${width ?? 'default'} wide)`, async ({ page }) => {
     if (width) await page.setViewportSize({ width, height: 700 })
-    for (const path of ['', '#/bots', '#/bot-editor', '#/puzzles', '#/puzzles/rated', '#/puzzles/survival', '#/import', '#/replay', '#/review', '#/settings', '#/credits']) {
+    for (const path of ['', '#/bots', '#/bot-editor', '#/puzzles', '#/puzzles/rated', '#/puzzles/survival', '#/learn', '#/learn/board', '#/learn/knight-fork', '#/learn/coordinates', '#/learn/courses', '#/learn/opening-italian', '#/learn/line-italian-1', '#/learn/repeat', '#/learn/explorer', '#/learn/drills', '#/learn/endgame-rook', '#/import', '#/replay', '#/review', '#/settings', '#/credits']) {
       await page.goto(`/${path}`)
       await expect(page.getByRole('heading').first()).toBeVisible()
       const extra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)

@@ -2,9 +2,10 @@
 
 A chess web app: free, no account needed, works offline once loaded, and installable on phones and computers.
 
-Phases 1 to 5 of 8 are done: a full game of chess for two players on one device, 28 bots with their own characters, a
+Phases 1 to 6 of 8 are done: a full game of chess for two players on one device, 28 bots with their own characters, a
 rating slider from 200 to 3200, a bot creator, four coaches that teach while you play,
-free and unlimited game reviews, and 60,000 puzzles with ratings, themes, rushes, survival and battles against bots.
+free and unlimited game reviews, 60,000 puzzles with ratings, themes, rushes, survival and battles against bots, and a
+learning path of 85 interactive lessons with trainers for openings, endgames and coordinates.
 
 ## Run it on your computer
 
@@ -40,11 +41,12 @@ npm run dev
 | `src/coach` | The coach: what it notices, how it judges moves, warnings, hints and the four personalities |
 | `src/review` | Game reviews: labels, accuracy, comments, opening names, the graph and "Retry your mistakes" |
 | `src/puzzles` | Puzzles: choosing, solving, ratings, second chances, rushes, survival and battles |
+| `src/learn` | The lessons, the opening trainer and explorer, endgame practice and the coordinate trainer |
 | `src/board` | The board, pieces, arrows and promotion picker |
 | `src/game` | The game screen, and the session that keeps a game running |
 | `src/pages` | New game, games and import, replay, settings, credits |
 | `public/puzzles` | The puzzles, in files of about 500 that the app fetches when it needs them |
-| `data`, `scripts` | The list of opening names, and the scripts that make the opening and puzzle files |
+| `data`, `scripts` | The list of opening names, and the scripts that make the opening, explorer and puzzle files |
 | `tests`, `e2e` | Automated tests |
 
 ## How bots play
@@ -91,9 +93,22 @@ that is not extremely slow. `src/review/review.ts`
 To choose puzzles again, download `lichess_db_puzzle.csv.zst` from https://database.lichess.org/#puzzles and run
 `node scripts/puzzles.mjs path/to/lichess_db_puzzle.csv.zst`.
 
+## How learning works
+
+- **Lessons** are plain data in `src/learn/lessons`: positions, texts, and what to do. All texts are our own. Many tactics and
+  checkmate positions are moments from real games, taken from the open Lichess puzzle database.
+- **Every position is checked.** `tests/learn.test.ts` checks the rules side, such as legal moves and whether an exercise can be
+  done in the moves it promises. `tests/strength/learn.test.ts` asks Stockfish whether each answer is right, whether another
+  move is just as good, and whether claims about who is winning are true.
+- **Opening trainer.** You are led through a line, then play it from memory. Lines come back after 1 day, then 3, 7, 16 and 35.
+- **Opening explorer.** The numbers come from rated Lichess games of December 2013: 1600 and up on average, no bullet. To
+  rebuild them, see `scripts/explorer.mjs`.
+- **Endgame practice.** Stockfish answers at full strength and also watches your moves. `tests/strength/trainers.test.ts` plays
+  every endgame through to make sure its goal can be reached.
+
 ## Licences
 
-Puzzles come from the public domain (CC0) database at https://database.lichess.org.
+Puzzles and explorer games come from the public domain (CC0) database at https://database.lichess.org.
 
 Opening names come from the public domain (CC0) collection at https://github.com/lichess-org/chess-openings.
 

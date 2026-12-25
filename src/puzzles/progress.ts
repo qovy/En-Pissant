@@ -1,6 +1,5 @@
-import { useSyncExternalStore } from 'react'
 import { NEW_RATING, rate, type Rating } from '../core/glicko'
-import { load, save } from '../storage/local'
+import { makeStore } from '../storage/store'
 import type { Puzzle } from './attempt'
 
 /** Days until a missed puzzle comes back, longer after every success. After the last one it is learnt. */
@@ -51,7 +50,7 @@ export const dayKey = (now: number) => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 /** Midday avoids trouble on the days the clocks change. */
-const inDays = (now: number, days: number) => midnight(midnight(now) + DAY / 2 + days * DAY)
+export const inDays = (now: number, days: number) => midnight(midnight(now) + DAY / 2 + days * DAY)
 
 /** Books a first try at a puzzle. `rated` puzzles also move the rating. */
 export function record(p: Progress, puzzle: Puzzle, ok: boolean, rated: boolean): Progress {
@@ -131,16 +130,5 @@ export function readProgress(raw: unknown): Progress {
   return out
 }
 
-let current = readProgress(load('puzzles'))
-const listeners = new Set<() => void>()
-export const getProgress = () => current
-export function update(change: (p: Progress) => Progress) {
-  current = change(current)
-  save('puzzles', current)
-  listeners.forEach((fn) => fn())
-}
-export const useProgress = () =>
-  useSyncExternalStore((fn) => {
-    listeners.add(fn)
-    return () => listeners.delete(fn)
-  }, getProgress)
+const store = makeStore('puzzles', readProgress)
+export const { get: getProgress, update, use: useProgress } = store

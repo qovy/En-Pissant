@@ -299,3 +299,17 @@
 dialog::backdrop {
   background: rgb(10 8 3 / 0.7);
 }
+
+/* ---------- Lessons ---------- */
+
+.ep-drop::after {
+  content: '';
+  position: absolute;
+  inset: 24% 30%;
+  background: var(--color-gold);
+  border: 2.5px solid #33240c;
+  border-radius: 0 62% 62% 62%;
+  aspect-ratio: 1;
+  rotate: 45deg;
+  box-shadow: inset -4px -4px 0 rgb(214 143 0 / 0.55);
+}

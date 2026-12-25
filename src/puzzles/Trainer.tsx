@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Eye, Lightbulb, Microscope, RotateCw } from 'lucide-react'
+import { ArrowRight, Eye, Lightbulb, Microscope, RotateCw } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Board, EmptyBoard } from '../board/Board'
 import { importPgn } from '../core/pgn'
@@ -6,7 +6,7 @@ import { colorName, type Square } from '../core/types'
 import { Layout } from '../game/Layout'
 import { openReplay } from '../pages/replayState'
 import { go } from '../router'
-import { Button } from '../ui/ui'
+import { Button, PanelHead } from '../ui/ui'
 import { puzzlePgn, sideOf, wanted, type Puzzle } from './attempt'
 import { dayKey, dueNow, getProgress, record, recordDaily, remember, reviewed, update, useProgress } from './progress'
 import { puzzles } from './source'
@@ -133,11 +133,7 @@ export function Trainer({ mode, theme }: { mode: Mode; theme?: string }) {
       }
       panel={
         <div className="flex flex-col gap-3 p-3 wide:p-4" data-testid="trainer">
-          <div className="flex items-center gap-2">
-            <button type="button" aria-label="All puzzles" onClick={() => go('puzzles')} className="-ml-2 grid size-11 shrink-0 place-items-center rounded-xl text-muted hover:bg-raised hover:text-ink">
-              <ArrowLeft size={22} />
-            </button>
-            <h1 className="min-w-0 flex-1 truncate font-display text-xl font-semibold">{title}</h1>
+          <PanelHead back="All puzzles" onBack={() => go('puzzles')} title={title}>
             {queue && !!list.length && (
               <span className="shrink-0 text-sm text-muted tabular-nums">
                 {Math.min(n + 1, list.length)} of {list.length}
@@ -156,7 +152,7 @@ export function Trainer({ mode, theme }: { mode: Mode; theme?: string }) {
                 )}
               </span>
             )}
-          </div>
+          </PanelHead>
 
           <div aria-live="polite" className="min-h-12 leading-snug">
             {state === 'loading' && <p className="text-muted">Fetching a puzzle…</p>}

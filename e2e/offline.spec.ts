@@ -35,6 +35,13 @@ test('after one visit the app, bots and coach work with no connection', async ({
   await expect(page.getByTestId('opening')).toContainText('Barnes Opening')
   await expect(page.getByTestId('accuracy-w')).not.toHaveText('–', { timeout: 30_000 })
 
+  // So is everything in Learn, though it was never opened either.
+  await page.goto('/#/learn/explorer')
+  await expect(page.getByTestId('total')).toContainText('games reached this position', { timeout: 15_000 })
+  await expect(page.getByText(/Stockfish likes/)).toBeVisible({ timeout: 15_000 })
+  await page.goto('/#/learn/board')
+  await expect(page.getByTestId('lesson-text')).toBeVisible()
+
   // Puzzles never opened before are there too, daily one included.
   for (const path of ['daily', 'rated', 'theme-fork', 'theme-smotheredMate']) {
     await page.goto(`/#/puzzles/${path}`)

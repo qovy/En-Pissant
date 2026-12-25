@@ -1,5 +1,5 @@
 import { Settings as Gear } from 'lucide-react'
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { useSession } from './game/session'
 import { GameScreen } from './game/GameScreen'
 import { BotEditor } from './pages/BotEditor'
@@ -16,10 +16,14 @@ import { applyUpdate, usePwa } from './pwa'
 import { useRoute, type Page } from './router'
 import { Button, Logo } from './ui/ui'
 
+/** All the lessons are a lot of text, so they are only read when somebody opens them. */
+const LearnPage = lazy(() => import('./learn/LearnPage').then((m) => ({ default: m.LearnPage })))
+
 const NAV: { to: Page; label: string }[] = [
   { to: 'play', label: 'Play' },
   { to: 'bots', label: 'Bots' },
   { to: 'puzzles', label: 'Puzzles' },
+  { to: 'learn', label: 'Learn' },
   { to: 'import', label: 'Games' },
   { to: 'settings', label: 'Settings' },
 ]
@@ -37,19 +41,19 @@ export function App() {
     <div className="flex h-full flex-col pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
       <header
         // Sideways phones have no height to spare during a game.
-        className={`flex h-13 shrink-0 items-center gap-2 px-3 max-[359px]:px-2 wide:h-14 wide:px-6 ${route === 'play' && game ? 'short:hidden' : ''}`}
+        className={`flex h-13 shrink-0 items-center gap-2 px-3 max-[374px]:px-1 wide:h-14 wide:px-6 ${route === 'play' && game ? 'short:hidden' : ''}`}
       >
-        <a href="#/play" className="flex items-center gap-2 rounded-lg" aria-label="En Pissant, home">
+        <a href="#/play" className="flex items-center gap-2 rounded-lg max-[374px]:hidden" aria-label="En Pissant, home">
           <Logo />
-          <span className="hidden font-display text-2xl font-semibold text-gold min-[430px]:inline">En Pissant</span>
+          <span className="hidden font-display text-2xl font-semibold text-gold min-[560px]:inline">En Pissant</span>
         </a>
-        <nav aria-label="Main" className="ml-auto flex">
+        <nav aria-label="Main" className="ml-auto flex max-[374px]:mx-auto">
           {NAV.map(({ to, label }) => (
             <a
               key={to}
               href={`#/${to}`}
               aria-current={route === to || (to === 'bots' && route === 'bot-editor') || (to === 'import' && (route === 'replay' || route === 'review')) ? 'page' : undefined}
-              className="flex min-h-11 min-w-10 items-center justify-center rounded-lg px-2.5 font-medium max-[359px]:px-2 text-muted hover:text-ink aria-[current]:text-gold"
+              className="flex min-h-11 min-w-10 items-center justify-center rounded-lg px-1.5 font-medium text-muted min-[400px]:px-2 min-[560px]:px-2.5 hover:text-ink aria-[current]:text-gold"
             >
               {to === 'settings' ? <Gear size={22} aria-label={label} /> : label}
             </a>
@@ -69,6 +73,11 @@ export function App() {
         {route === 'bots' && <Bots />}
         {route === 'bot-editor' && <BotEditor id={detail} />}
         {route === 'puzzles' && <PuzzlesPage key={detail} mode={detail} />}
+        {route === 'learn' && (
+          <Suspense fallback={null}>
+            <LearnPage key={detail} what={detail} />
+          </Suspense>
+        )}
         {route === 'import' && <Import />}
         {route === 'replay' && <Replay />}
         {route === 'review' && <ReviewPage />}

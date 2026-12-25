@@ -29,6 +29,14 @@ export interface BoardProps {
   badge?: { square: Square; sign: string; colour: string } | null
   /** Puzzles may need a knight, so there the "always a queen" setting does not apply. */
   askPromotion?: boolean
+  /** Makes every square answer to a tap, for exercises about squares instead of moves. */
+  onTap?: (sq: Square) => void
+  /** Things to collect in the first lessons. */
+  drops?: Square[]
+  /** Squares pointed out by a lesson. */
+  spots?: Partial<Record<Square, ArrowColour>>
+  /** Overrules the setting for the letters and numbers. */
+  hideCoords?: boolean
 }
 
 interface Drag {
@@ -53,7 +61,7 @@ export function EmptyBoard() {
 }
 
 export function Board(props: BoardProps) {
-  const { fen, orientation, lastMove, controls = [], onMove, premoves = NONE, onPremove, onClearPremoves, guide, arrowsBelow, badge } = props
+  const { fen, orientation, lastMove, controls = [], onMove, premoves = NONE, onPremove, onClearPremoves, guide, arrowsBelow, badge, onTap, drops, spots } = props
   const settings = useSettings()
   const root = useRef<HTMLDivElement>(null)
   const drag = useRef<Drag | null>(null)
@@ -148,6 +156,10 @@ export function Board(props: BoardProps) {
     }
     // One finger at a time: a second touch must not hijack the piece in hand.
     if (e.button !== 0 || drag.current) return
+    if (onTap) {
+      e.preventDefault()
+      return onTap(sq)
+    }
     e.preventDefault()
     if (document.activeElement instanceof HTMLElement && document.activeElement !== root.current)
       document.activeElement.blur()
@@ -234,7 +246,7 @@ export function Board(props: BoardProps) {
   }
 
   const onKeyDown = (e: React.KeyboardEvent) => {
-    if (!controls.length || promo) return
+    if (!(controls.length || onTap) || promo) return
     const flip = orientation === 'w' ? 1 : -1
     const step: Record<string, [number, number]> = {
       ArrowLeft: [-flip, 0],
@@ -248,7 +260,8 @@ export function Board(props: BoardProps) {
       setCursor(cursor ? (toSquare(fileOf(at) + df, rankOf(at) + dr) ?? at) : at)
     } else if (e.key === 'Enter' || e.key === ' ') {
       setCursor(at)
-      if (picked && tryMove(picked, at)) {
+      if (onTap) onTap(at)
+      else if (picked && tryMove(picked, at)) {
         /* moved */
       } else setSelected(mayPick(at) && picked !== at ? at : null)
     } else if (e.key === 'Escape') {
@@ -299,13 +312,14 @@ export function Board(props: BoardProps) {
       className="ep-board"
       data-testid="board"
       data-fen={fen}
+      data-hint={guide?.arrow ? guide.arrow.from + guide.arrow.to : undefined}
       data-orientation={orientation}
       data-safe={settings.safeColours || undefined}
       data-motion={settings.reduceMotion ? 'off' : undefined}
-      data-playable={controls.length > 0 || undefined}
+      data-playable={controls.length > 0 || !!onTap || undefined}
       role="group"
-      aria-label={controls.length ? 'Chess board. Use the arrow keys to look around and Enter to pick up or place a piece.' : 'Chess board'}
-      tabIndex={controls.length ? 0 : -1}
+      aria-label={onTap ? 'Chess board. Use the arrow keys to look around and Enter to choose a square.' : controls.length ? 'Chess board. Use the arrow keys to look around and Enter to pick up or place a piece.' : 'Chess board'}
+      tabIndex={controls.length || onTap ? 0 : -1}
       onKeyDown={onKeyDown}
       onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setCursor(null)}
       // Clicking must not focus the board, or the arrow keys would stop browsing the move list.
@@ -326,6 +340,9 @@ export function Board(props: BoardProps) {
       {[...premoveSquares].map((sq) => (
         <div key={sq} className="ep-sq ep-pre" data-premove={sq} style={place(sq)} />
       ))}
+      {(Object.entries(spots ?? {}) as [Square, ArrowColour][]).map(([sq, c]) => (
+        <div key={`spot-${sq}`} className={`ep-sq ep-mark-${c}`} data-spot={sq} style={place(sq)} />
+      ))}
       {(Object.entries(marks) as [Square, ArrowColour][]).map(([sq, c]) => (
         <div key={sq} className={`ep-sq ep-mark-${c}`} data-mark={sq} style={place(sq)} />
       ))}
@@ -334,7 +351,7 @@ export function Board(props: BoardProps) {
       {check && !premoves.length && <div className="ep-sq ep-check" data-check={check} style={place(check)} />}
       {hover && dragging && <div className="ep-sq ep-hover" style={place(hover)} />}
 
-      {settings.coordinates && (
+      {(props.hideCoords === undefined ? settings.coordinates : !props.hideCoords) && (
         <div className="ep-coords" aria-hidden="true">
           {[...ranks].map((r, i) => (
             <span key={r} data-dark={i % 2 === 1 || undefined} style={{ top: `${i * 12.5}%`, left: 0 }}>
@@ -377,6 +394,9 @@ export function Board(props: BoardProps) {
         />
       ))}
       {cursor && <div className="ep-sq ep-cursor" data-cursor={cursor} style={place(cursor)} />}
+      {drops?.map((sq) => (
+        <div key={sq} className="ep-sq ep-drop" data-drop={sq} style={place(sq)} />
+      ))}
       {badge && (
         <div className="ep-sq ep-badge" data-badge={badge.square} style={place(badge.square)}>
           <span style={{ background: badge.colour }}>{badge.sign}</span>

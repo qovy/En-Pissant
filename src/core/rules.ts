@@ -123,15 +123,18 @@ export function boardMap(fen: string): BoardMap {
   return map
 }
 
+/** First lessons show boards without kings, which chess.js accepts only when told not to look. */
+const anyBoard = (fen: string) => new Chess(fen, { skipValidation: true })
+
 export function kingInCheck(fen: string): Square | null {
-  const chess = new Chess(fen)
+  const chess = anyBoard(fen)
   return chess.isCheck() ? chess.findPiece({ type: 'k', color: chess.turn() })[0] : null
 }
 
 /** Legal destinations for every piece of the side to move. */
 export function legalDests(fen: string): Map<Square, Square[]> {
   const out = new Map<Square, Square[]>()
-  for (const m of new Chess(fen).moves({ verbose: true })) {
+  for (const m of anyBoard(fen).moves({ verbose: true })) {
     const list = out.get(m.from) ?? []
     if (!list.includes(m.to)) list.push(m.to)
     out.set(m.from, list)
