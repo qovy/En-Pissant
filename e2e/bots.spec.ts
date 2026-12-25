@@ -21,7 +21,7 @@ test('chat can be turned off', async ({ page }) => {
     localStorage.setItem('enpissant:settings', '{"botChat":false}')
     localStorage.setItem('enpissant:new-game', '{"opponent":"bot","botId":"dribble"}')
   })
-  await page.goto('/')
+  await page.goto('/#/play')
   await page.getByRole('button', { name: 'Start game' }).click()
   await expect(page.getByTestId('player-b')).toContainText('Dribble')
   await expect(page.getByTestId('speech')).toHaveCount(0)

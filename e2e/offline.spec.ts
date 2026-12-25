@@ -26,7 +26,7 @@ test('after one visit the app, bots and coach work with no connection', async ({
   await expect(page.getByRole('button', { name: 'Mine', exact: true })).toHaveAttribute('aria-pressed', 'true')
   await page.getByRole('button', { name: 'Museum', exact: true }).click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
-  await page.goto('/#/')
+  await page.goto('/#/home')
   await start(page, { vs: 'White' })
   await play(page, 'e2e4')
   await expect(page.getByTestId('moves').getByRole('button')).toHaveCount(2, { timeout: 15_000 })

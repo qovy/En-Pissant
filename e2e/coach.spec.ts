@@ -9,7 +9,7 @@ async function lesson(page: Page, { fen, help = 'A lot', elo = 600 }: { fen?: st
     await page.goto('/#/import')
     await page.getByLabel('PGN or FEN').fill(fen)
     await page.getByRole('button', { name: 'Open' }).click()
-  } else await page.goto('/')
+  } else await page.goto('/#/play')
   await page.getByText('Coach', { exact: true }).click()
   await page.getByText('Sergeant Splash').click()
   await page.getByText(help, { exact: true }).click()
@@ -81,7 +81,7 @@ test('the amount of help can change during the game', async ({ page }) => {
 
 test('without its engine the coach says so and the board still works', async ({ page }) => {
   await page.route('**/engine/stockfish.js', (r) => r.fulfill({ status: 500, body: '' }))
-  await page.goto('/')
+  await page.goto('/#/play')
   await page.getByText('Coach', { exact: true }).click()
   await page.getByRole('button', { name: 'Start game' }).click()
   await expect(coach(page)).toContainText('could not load my chess engine', { timeout: 40_000 })

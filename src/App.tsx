@@ -1,10 +1,11 @@
-import { Paintbrush, Settings as Gear } from 'lucide-react'
-import { lazy, Suspense, useEffect } from 'react'
+import { Bot, ChartNoAxesCombined, GraduationCap, House, Paintbrush, Puzzle, Settings as Gear, Swords, type LucideIcon } from 'lucide-react'
+import { lazy, Suspense, useEffect, useLayoutEffect } from 'react'
 import { useSession } from './game/session'
 import { GameScreen } from './game/GameScreen'
 import { BotEditor } from './pages/BotEditor'
 import { Bots } from './pages/Bots'
 import { Credits } from './pages/Credits'
+import { Home } from './pages/Home'
 import { Import } from './pages/Import'
 import { NewGame } from './pages/NewGame'
 import { Replay } from './pages/Replay'
@@ -13,7 +14,7 @@ import { keepPuzzles } from './puzzles/offline'
 import { PuzzlesPage } from './puzzles/PuzzlesPage'
 import { Settings } from './pages/Settings'
 import { applyUpdate, usePwa } from './pwa'
-import { useRoute, type Page } from './router'
+import { useRoute, type Page, toTop } from './router'
 import { Button, Logo } from './ui/ui'
 
 /** Read only when somebody opens them, so the first visit stays quick. */
@@ -21,15 +22,50 @@ const LearnPage = lazy(() => import('./learn/LearnPage').then((m) => ({ default:
 
 const StylePage = lazy(() => import('./style/StylePage').then((m) => ({ default: m.StylePage })))
 
-const NAV: { to: Page; label: string }[] = [
-  { to: 'play', label: 'Play' },
-  { to: 'bots', label: 'Bots' },
-  { to: 'puzzles', label: 'Puzzles' },
-  { to: 'learn', label: 'Learn' },
-  { to: 'import', label: 'Games' },
-  { to: 'style', label: 'Style' },
-  { to: 'settings', label: 'Settings' },
+const ReportPage = lazy(() => import('./report/ReportPage').then((m) => ({ default: m.ReportPage })))
+const MistakesPage = lazy(() => import('./report/MistakesPage').then((m) => ({ default: m.MistakesPage })))
+const AnalysisPage = lazy(() => import('./analysis/AnalysisPage').then((m) => ({ default: m.AnalysisPage })))
+
+/** Everything that lives under Games. */
+const GAMES: Page[] = ['import', 'replay', 'review', 'report', 'mistakes', 'analysis']
+
+const NAV: { to: Page; label: string; Icon: LucideIcon; also?: Page[]; phone?: boolean }[] = [
+  { to: 'home', label: 'Home', Icon: House, phone: true },
+  { to: 'play', label: 'Play', Icon: Swords, phone: true },
+  { to: 'bots', label: 'Bots', Icon: Bot, also: ['bot-editor'] },
+  { to: 'puzzles', label: 'Puzzles', Icon: Puzzle, phone: true },
+  { to: 'learn', label: 'Learn', Icon: GraduationCap, phone: true },
+  { to: 'import', label: 'Games', Icon: ChartNoAxesCombined, also: GAMES, phone: true },
+  { to: 'style', label: 'Style', Icon: Paintbrush },
+  { to: 'settings', label: 'Settings', Icon: Gear, also: ['credits'] },
 ]
+
+/** A column at the side where there is room, only icons where there is little, and tabs under a thumb on phones. */
+function Nav({ route }: { route: Page }) {
+  return (
+    <nav
+      aria-label="Main"
+      className="z-30 flex shrink-0 border-line/60 bg-panel max-wide:order-last max-wide:border-t max-wide:pb-[env(safe-area-inset-bottom)] wide:w-20 wide:flex-col wide:gap-1 wide:border-r wide:p-2.5 full:w-56 full:p-3 short:w-14 short:gap-0 short:overflow-y-auto short:p-1"
+    >
+      <a href="#/home" aria-label="En Pissant, home" className="mb-3 flex items-center gap-2.5 rounded-xl p-2 max-wide:hidden wide:justify-center full:justify-start short:hidden">
+        <Logo size={32} />
+        <span className="hidden font-display text-[22px] leading-none text-ink full:inline">En Pissant</span>
+      </a>
+      {NAV.map(({ to, label, Icon, also, phone }) => (
+        <a
+          key={to}
+          href={`#/${to}`}
+          aria-label={label}
+          aria-current={route === to || also?.includes(route) ? 'page' : undefined}
+          className={`group relative flex min-h-14 flex-1 flex-col items-center justify-center gap-1 text-[12px] leading-none font-semibold text-muted transition-colors hover:text-ink aria-[current]:text-gold wide:flex-none wide:rounded-xl wide:hover:bg-raised wide:aria-[current]:bg-raised full:min-h-11 full:flex-row full:justify-start full:gap-3 full:px-3 full:text-[16px] short:min-h-11 short:flex-col short:justify-center short:gap-0 short:px-0 ${phone ? '' : 'max-wide:hidden'} ${to === 'style' ? 'wide:mt-auto' : ''}`}
+        >
+          <Icon size={22} strokeWidth={2.1} aria-hidden="true" className="shrink-0" />
+          <span className="short:hidden">{label}</span>
+        </a>
+      ))}
+    </nav>
+  )
+}
 
 export function App() {
   const { page: route, detail } = useRoute()
@@ -40,38 +76,23 @@ export function App() {
     const t = setTimeout(() => void keepPuzzles(), 4000)
     return () => clearTimeout(t)
   }, [])
+  // Every screen starts at its top. The tabs of the style page keep their place.
+  const screen = route === 'style' ? route : `${route}/${detail}/${game?.state.config.id}`
+  useLayoutEffect(toTop, [screen])
   return (
-    <div className="flex h-full flex-col pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
-      <header
-        // Sideways phones have no height to spare during a game.
-        className={`flex h-13 shrink-0 items-center gap-2 px-3 max-[430px]:px-1 wide:h-14 wide:px-6 ${route === 'play' && game ? 'short:hidden' : ''}`}
-      >
-        <a href="#/play" className="flex items-center gap-2 rounded-lg max-[430px]:hidden" aria-label="En Pissant, home">
-          <Logo />
-          <span className="hidden font-display text-2xl font-semibold text-gold min-[560px]:inline">En Pissant</span>
-        </a>
-        <nav aria-label="Main" className="ml-auto flex max-[430px]:mx-auto">
-          {NAV.map(({ to, label }) => (
-            <a
-              key={to}
-              href={`#/${to}`}
-              aria-current={route === to || (to === 'bots' && route === 'bot-editor') || (to === 'import' && (route === 'replay' || route === 'review')) ? 'page' : undefined}
-              className="flex min-h-11 min-w-10 items-center justify-center rounded-lg px-1.5 text-[16px] font-medium text-muted max-[355px]:min-w-9 max-[355px]:px-1 max-[355px]:text-[14px] min-[400px]:px-2 min-[560px]:px-2.5 hover:text-ink aria-[current]:text-gold"
-            >
-              {to === 'settings' ? <Gear size={22} aria-label={label} /> : to === 'style' ? <Paintbrush size={22} aria-label={label} /> : label}
-            </a>
-          ))}
-        </nav>
-      </header>
+    <div className="flex h-full flex-col pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] wide:flex-row">
+      <Nav route={route} />
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       {updateReady && (
-        <div role="status" className="mx-3 mb-2 flex items-center justify-between gap-3 rounded-xl bg-raised px-3 py-1.5 text-sm">
+        <div role="status" className="m-3 mb-1 flex items-center justify-between gap-3 rounded-xl bg-raised px-3 py-1.5 text-sm">
           A new version is ready. Your game will be kept.
           <Button look="gold" onClick={() => void applyUpdate(true)}>
             Update
           </Button>
         </div>
       )}
-      <div key={route} className="min-h-0 flex-1 overflow-y-auto pb-[env(safe-area-inset-bottom)]">
+      <div id="page" key={route} className="min-h-0 flex-1 overflow-y-auto wide:pb-[env(safe-area-inset-bottom)]">
+        {route === 'home' && <Home />}
         {route === 'play' && (game ? <GameScreen key={game.state.config.id} game={game} /> : <NewGame />)}
         {route === 'bots' && <Bots />}
         {route === 'bot-editor' && <BotEditor id={detail} />}
@@ -84,6 +105,9 @@ export function App() {
         {route === 'import' && <Import />}
         {route === 'replay' && <Replay />}
         {route === 'review' && <ReviewPage />}
+        {(route === 'report' || route === 'mistakes' || route === 'analysis') && (
+          <Suspense fallback={null}>{route === 'report' ? <ReportPage /> : route === 'mistakes' ? <MistakesPage /> : <AnalysisPage />}</Suspense>
+        )}
         {route === 'style' && (
           <Suspense fallback={null}>
             <StylePage tab={detail} />
@@ -91,6 +115,7 @@ export function App() {
         )}
         {route === 'settings' && <Settings />}
         {route === 'credits' && <Credits />}
+      </div>
       </div>
     </div>
   )

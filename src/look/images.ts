@@ -51,6 +51,7 @@ export async function loadImages(): Promise<void> {
 }
 
 export const getImage = (id: string) => memory.get(id)
+export const allImages = () => Object.fromEntries(memory)
 export const imageIds = (prefix: string) => [...memory.keys()].filter((k) => k === prefix || k.startsWith(`${prefix}/`))
 
 /** Says whether the picture will still be there next time. */

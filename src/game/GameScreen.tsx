@@ -15,6 +15,8 @@ import { CoachPanel } from './CoachPanel'
 import { ExportDialog } from './ExportDialog'
 import { Layout } from './Layout'
 import { MoveList, MoveNav, useMoveKeys } from './MoveList'
+import { useWide } from '../ui/useWide'
+import { BotCard } from './BotCard'
 import { PlayerBar } from './PlayerBar'
 import { useSession } from './session'
 
@@ -96,6 +98,10 @@ export function GameScreen({ game }: { game: Game }) {
   const held = live ? coach?.pending : null
   const guide = !live || !coach ? null : held?.reply ? { arrow: held.reply, tone: 'alt' as const } : coach.hint ? { ...coach.hint, tone: 'third' as const } : null
 
+  const wide = useWide()
+  /** Somebody who may say something, other than the coach, who has a panel for that. */
+  const talks = !!you && !!s.bot && !coach && settings.botChat && s.bot.chattiness > 0
+
   const bar = (side: Color) => (
     <PlayerBar
       key={side}
@@ -105,7 +111,8 @@ export function GameScreen({ game }: { game: Game }) {
       lead={side === 'w' ? balance : -balance}
       active={!result && turn === side}
       bot={you && side !== you ? (s.bot ?? undefined) : undefined}
-      speech={side !== you && settings.botChat ? speech?.text : undefined}
+      speech={side !== you && settings.botChat && !wide ? speech?.text : undefined}
+      tall={talks && side !== you}
       status={config.players[side].kind === 'computer' && status === 'thinking' ? 'thinking…' : undefined}
       game={game}
     />
@@ -123,6 +130,7 @@ export function GameScreen({ game }: { game: Game }) {
   return (
     <Layout
       roomy={!!coach}
+      tall={talks}
       board={
         <div className="relative">
           <Board
@@ -155,11 +163,15 @@ export function GameScreen({ game }: { game: Game }) {
       bottom={bar(orientation)}
       panel={
         <>
+          {wide && you && s.bot && !coach && (
+            // What was said stays until something new is said: here it is in nobody's way.
+            <BotCard bot={s.bot} speech={settings.botChat ? s.speech?.text : undefined} thinking={!result && turn !== you} />
+          )}
+          {coach && s.bot && <CoachPanel coach={coach} bot={s.bot} yourTurn={playable && turn === you} />}
           <div className="hidden items-baseline justify-between px-4 pt-3 wide:flex">
             <span className="font-display text-lg font-semibold">{describe(config.timeControl)}</span>
             <span className="text-sm text-muted">{result ? 'Finished' : `${colorName(turn)} to move`}</span>
           </div>
-          {coach && <CoachPanel coach={coach} yourTurn={playable && turn === you} />}
           <MoveList startFen={config.startFen} sans={plies.map((p) => p.san)} at={at} onGo={goTo} />
           {outcome && (
             // On phones this goes right under the board, where it is visible without scrolling.

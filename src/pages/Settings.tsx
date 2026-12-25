@@ -3,6 +3,7 @@ import { playSound } from '../sound/sound'
 import { setSetting, useSettings, type Settings as S } from '../storage/settings'
 import { install, isInstalled, usePwa } from '../pwa'
 import { Button, Toggle } from '../ui/ui'
+import { BackupCard } from './Backup'
 
 type Flag = { [K in keyof S]: S[K] extends boolean ? K : never }[keyof S]
 
@@ -55,6 +56,10 @@ export function Settings() {
             className="h-11 flex-1 accent-gold"
           />
         </label>
+      </Group>
+
+      <Group title="Your data">
+        <BackupCard />
       </Group>
 
       <Group title="Install">

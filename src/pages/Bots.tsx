@@ -18,7 +18,7 @@ const GROUPS: { title: string; from: number; to: number }[] = [
   { title: 'Good luck', from: 2500, to: 9999 },
 ]
 
-const grid = 'grid grid-cols-3 gap-2 min-[480px]:grid-cols-4 md:grid-cols-6 lg:grid-cols-7'
+const grid = 'grid grid-cols-3 gap-2 min-[480px]:grid-cols-4 sm:gap-3 md:grid-cols-6'
 
 export function Bots() {
   const mine = useMyBots()
@@ -58,11 +58,10 @@ export function Bots() {
       .map((o) => o!.name)
       .join(', ')
 
-  return (
-    <main className="mx-auto w-full max-w-5xl p-4 pb-10">
-      <h1 className="font-display text-3xl font-semibold">Bots</h1>
-
-      <h2 className="mt-4 mb-2 font-display text-xl font-semibold">Made by you</h2>
+  // Bots you made come first. Until then the ready ones do.
+  const yours = (
+    <section>
+      <h2 className="mt-6 mb-2 font-display text-xl font-semibold">Made by you</h2>
       <ul className={grid}>
         {mine.map(card)}
         <li>
@@ -75,13 +74,21 @@ export function Bots() {
           </button>
         </li>
       </ul>
+    </section>
+  )
 
+  return (
+    <main className="mx-auto w-full max-w-6xl p-4 pb-10 wide:p-6">
+      <h1 className="font-display text-3xl font-semibold">Bots</h1>
+
+      {!!mine.length && yours}
       {GROUPS.map((g) => (
         <section key={g.title}>
           <h2 className="mt-6 mb-2 font-display text-xl font-semibold">{g.title}</h2>
           <ul className={grid}>{ROSTER.filter((b) => b.elo >= g.from && b.elo < g.to).map(card)}</ul>
         </section>
       ))}
+      {!mine.length && yours}
 
       <Dialog open={!!open} title={open?.name ?? ''} onClose={close}>
         {open && (

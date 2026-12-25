@@ -1,9 +1,12 @@
-import { CalendarCheck, Check, HeartPulse, History, Puzzle as Piece, Swords, Timer, X } from 'lucide-react'
+import { CalendarCheck, Check, HeartPulse, History, Puzzle as Piece, Swords, Target, Timer, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Avatar } from '../bots/Avatar'
 import { useMyBots } from '../bots/custom'
 import { ROSTER } from '../bots/roster'
+import { useDigests } from '../report/digest'
+import { dueMistakes, ownMistakes } from '../report/stats'
 import { go } from '../router'
+import { useGames } from '../storage/games'
 import { Card, Dialog } from '../ui/ui'
 import { useKept } from './offline'
 import { dailyStreak, dayKey, dueNow, useProgress } from './progress'
@@ -51,13 +54,15 @@ export function Hub() {
   const today = p.daily[dayKey(now)]
   const days = dailyStreak(p, now)
   const due = dueNow(p, now).length
+  const own = ownMistakes(useGames(), useDigests())
+  const slips = dueMistakes(own, now).length
   const waiting = p.again.length
   const tried = p.solved + p.missed
   const { won, drawn, lost } = p.battles
   const bots = [...ROSTER, ...mine].sort((a, b) => a.elo - b.elo)
 
   return (
-    <main className="mx-auto w-full max-w-3xl p-4 pb-10">
+    <main className="mx-auto w-full max-w-5xl p-4 pb-10 wide:p-6">
       <h1 className="mb-3 font-display text-3xl font-semibold">Puzzles</h1>
 
       <section aria-label="Your progress" className="mb-3 rounded-2xl bg-panel p-4">
@@ -91,7 +96,7 @@ export function Hub() {
         {!tried && <p className="mt-2 text-sm text-muted">Solve a few and your rating will quickly find your level.</p>}
       </section>
 
-      <div className="grid gap-2 sm:grid-cols-2">
+      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
         <Card big onClick={() => go('puzzles', 'rated')} Icon={Piece} title="Solve puzzles">
           Rated, and matched to your level
         </Card>
@@ -115,6 +120,9 @@ export function Hub() {
           {due ? `${due} ready now` : waiting ? `${waiting} waiting. Practise early` : 'Puzzles you miss come back here'}
           {p.learnt > 0 && `, ${p.learnt} learnt`}
         </Card>
+        <Card onClick={() => go('mistakes')} Icon={Target} title="Your own mistakes">
+          {slips ? `${slips} ready now` : own.length ? 'Nothing due right now' : 'Made from the games you play'}
+        </Card>
       </div>
 
       {THEME_GROUPS.map((g) => {
@@ -123,7 +131,7 @@ export function Hub() {
           !!themes.length && (
             <section key={g.title}>
               <h2 className="mt-6 mb-2 font-display text-xl font-semibold">{g.title}</h2>
-              <ul className="grid gap-1.5 sm:grid-cols-2">
+              <ul className="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
                 {themes.map(([k, t]) => {
                   const mine = p.themes[k]
                   return (

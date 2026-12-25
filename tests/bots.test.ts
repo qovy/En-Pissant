@@ -161,7 +161,16 @@ describe('stored bots', () => {
     expect(readBot({ id: 'a', name: '  ' })).toBeNull()
     const fixed = readBot({ id: 'a', name: 'Zed', elo: 99999, style: 'evil', openings: ['italian', 'nope', 3], avatar: { body: 'constructor', colour: '"><script>' } })!
     expect(fixed).toMatchObject({ elo: 3200, style: 'balanced', openings: ['italian'] })
-    expect(fixed.avatar.body).toBe('drop')
     expect(fixed.avatar.colour).toMatch(/^#/)
+    const sly = readBot({ id: 'a', name: 'Zed', avatar: { ...fixed.avatar, face: 'constructor', skin: '"><script>', hat: 'crown' } })!
+    expect(sly.avatar).toMatchObject({ face: 'oval', hat: 'crown' })
+    expect(sly.avatar.skin).toMatch(/^#/)
+  })
+  it('made when bots were blobs become people, always the same ones', () => {
+    const old = { id: 'bot-7', name: 'Zed', avatar: { body: 'drop', eyes: 'angry', mouth: 'grin', hat: 'pirate', extra: 'beard', colour: '#ffc61a', backdrop: '#4b3b12' } }
+    const b = readBot(old)!
+    expect(b.avatar).toMatchObject({ eyes: 'stern', mouth: 'grin', hat: 'pirate', beard: 'full' })
+    expect(readBot(old)).toEqual(b)
+    expect(readBot(JSON.parse(JSON.stringify(b)))).toEqual(b)
   })
 })

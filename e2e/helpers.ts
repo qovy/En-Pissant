@@ -70,7 +70,7 @@ export async function start(page: Page, { settings = {}, fen, time = 'No clock',
     await page.getByLabel('PGN or FEN').fill(fen)
     await page.getByRole('button', { name: 'Open' }).click()
     await expect(page.getByText('Starting from your imported position')).toBeVisible()
-  } else await page.goto('/')
+  } else await page.goto('/#/play')
   if (vs) {
     await page.getByText('Any rating').click()
     await page.getByRole('slider', { name: 'Rating' }).fill(String(elo))

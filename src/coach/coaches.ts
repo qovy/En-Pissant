@@ -1,3 +1,4 @@
+import { portraitOf } from '../bots/cast'
 import type { Bot } from '../bots/types'
 import { OPENINGS } from '../bots/openings'
 import type { VoiceId } from './voices'
@@ -24,21 +25,17 @@ export interface CoachInfo extends Omit<Bot, 'elo' | 'id'> {
 export const COACHES: CoachInfo[] = [
   {
     id: 'trickle', name: 'Coach Trickle', style: 'balanced', about: 'Warm and patient. Always finds something kind to say.',
-    avatar: { body: 'drop', eyes: 'happy', mouth: 'smile', hat: 'cap', extra: 'blush', colour: '#ffc61a', backdrop: '#1e4358' },
   },
   {
     id: 'splash', name: 'Sergeant Splash', style: 'aggressive', about: 'Short orders and high standards. Loves an attack.',
-    avatar: { body: 'block', eyes: 'angry', mouth: 'flat', hat: 'helmet', extra: 'moustache', colour: '#8fbf4d', backdrop: '#3a332a' },
   },
   {
     id: 'drizzle', name: 'Old Man Drizzle', style: 'grinder', about: 'Calm and precise. Has seen every endgame twice.',
-    avatar: { body: 'bell', eyes: 'sleepy', mouth: 'smile', hat: 'bowler', extra: 'beard', colour: '#5cb9dc', backdrop: '#2f2d5c' },
   },
   {
     id: 'siphon', name: 'Sly Siphon', style: 'trappy', about: 'Cheeky and sarcastic. Teases you, then helps anyway.',
-    avatar: { body: 'cat', eyes: 'side', mouth: 'smirk', hat: 'none', extra: 'monocle', colour: '#a783d9', backdrop: '#54274a' },
   },
-].map((c) => ({ ...c, openings: OPENINGS.map((o) => o.id), chattiness: 0 }) as CoachInfo)
+].map((c) => ({ ...c, avatar: portraitOf(c.id), openings: OPENINGS.map((o) => o.id), chattiness: 0 }) as CoachInfo)
 
 export const coachInfo = (id: string): CoachInfo => COACHES.find((c) => c.id === id) ?? COACHES[0]
 

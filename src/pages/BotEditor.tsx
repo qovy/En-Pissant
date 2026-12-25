@@ -1,7 +1,7 @@
 import { Dices } from 'lucide-react'
 import { useState } from 'react'
 import { Avatar } from '../bots/Avatar'
-import { BACKDROPS, BODIES, COLOURS, EXTRAS, EYES, HATS, MOUTHS, type AvatarSpec } from '../bots/avatarParts'
+import { AGES, BACKDROPS, BEARDS, CLOTHES, EXTRAS, EYES, FACES, HAIR, HAIR_COLOURS, HATS, MOUTHS, NOSES, OUTFITS, SKINS, type AvatarSpec } from '../bots/portrait'
 import { keepBot, NAME_MAX, randomAvatar, useMyBots } from '../bots/custom'
 import { EloSlider } from '../bots/EloSlider'
 import { OPENINGS } from '../bots/openings'
@@ -12,10 +12,15 @@ import { Button, field } from '../ui/ui'
 import { readPrefs, writePrefs } from './newGamePrefs'
 
 const PARTS = [
-  { key: 'body', label: 'Body', set: BODIES },
+  { key: 'face', label: 'Face', set: FACES },
+  { key: 'age', label: 'Age', set: AGES },
+  { key: 'hair', label: 'Hair', set: HAIR },
   { key: 'eyes', label: 'Eyes', set: EYES },
+  { key: 'nose', label: 'Nose', set: NOSES },
   { key: 'mouth', label: 'Mouth', set: MOUTHS },
+  { key: 'beard', label: 'Beard', set: BEARDS },
   { key: 'hat', label: 'Hat', set: HATS },
+  { key: 'outfit', label: 'Clothes', set: OUTFITS },
   { key: 'extra', label: 'Extra', set: EXTRAS },
 ] as const
 
@@ -43,7 +48,7 @@ function Form({ existing }: { existing?: Bot }) {
         about: '',
       },
   )
-  const [tab, setTab] = useState<(typeof PARTS)[number]['key'] | 'colours'>('body')
+  const [tab, setTab] = useState<(typeof PARTS)[number]['key'] | 'colours'>('face')
   const [problem, setProblem] = useState<string | null>(null)
   const [leave, leaveDialog] = useLeaveGame('A game against this bot will replace it.')
   const set = (patch: Partial<Bot>) => setBot((b) => ({ ...b, ...patch }))
@@ -72,7 +77,7 @@ function Form({ existing }: { existing?: Bot }) {
     })
   }
 
-  const swatches = (label: string, list: string[], key: 'colour' | 'backdrop') => (
+  const swatches = (label: string, list: string[], key: 'skin' | 'hairColour' | 'colour' | 'backdrop') => (
     <div>
       <p className="mb-1 text-sm text-muted">{label}</p>
       <div className="flex flex-wrap gap-1.5">
@@ -133,7 +138,7 @@ function Form({ existing }: { existing?: Bot }) {
             ))}
           </div>
           {part ? (
-            <div className="grid max-h-72 grid-cols-4 gap-1.5 overflow-y-auto p-1 min-[480px]:grid-cols-6">
+            <div className="grid max-h-96 grid-cols-4 gap-1.5 overflow-y-auto p-1 min-[480px]:grid-cols-5">
               {Object.entries(part.set).map(([key, p]) => (
                 <button
                   key={key}
@@ -149,7 +154,9 @@ function Form({ existing }: { existing?: Bot }) {
             </div>
           ) : (
             <div className="space-y-3">
-              {swatches('Body colour', COLOURS, 'colour')}
+              {swatches('Skin', SKINS, 'skin')}
+              {swatches('Hair colour', HAIR_COLOURS, 'hairColour')}
+              {swatches('Clothes colour', CLOTHES, 'colour')}
               {swatches('Background', BACKDROPS, 'backdrop')}
             </div>
           )}

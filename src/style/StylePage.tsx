@@ -52,8 +52,8 @@ export function StylePage({ tab }: { tab: string | null }) {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-[1400px] flex-col wide:h-full wide:flex-row wide:in-data-[panel=left]:flex-row-reverse wide:justify-center wide:gap-6 wide:px-6 wide:pb-4 short:gap-3 short:px-3 short:pb-0">
-      <div className="sticky top-0 z-20 w-full bg-ground pb-2 max-wide:shadow-[0_6px_10px_-6px_rgb(0_0_0/0.5)] [--board-max:min(100vw,40dvh)] wide:static wide:w-auto wide:flex-[0_1_calc(100dvh-10.5rem)] wide:bg-transparent wide:pb-0 wide:[--board-max:calc(100dvh-10.5rem)] short:flex-[0_1_calc(100dvh-7rem)] short:[--board-max:calc(100dvh-7rem)]">
+    <div className="mx-auto flex w-full max-w-[1400px] flex-col wide:h-full wide:flex-row wide:in-data-[panel=left]:flex-row-reverse wide:justify-center wide:gap-6 wide:px-6 wide:py-4 short:gap-3 short:px-3 short:py-1">
+      <div className="sticky top-0 z-20 w-full bg-ground pb-2 max-wide:shadow-[0_6px_10px_-6px_rgb(0_0_0/0.5)] [--board-max:min(100vw,40dvh)] wide:static wide:w-auto wide:flex-[0_1_calc(100dvh-8.5rem)] wide:bg-transparent wide:pb-0 wide:[--board-max:calc(100dvh-8.5rem)] short:flex-[0_1_calc(100dvh-7rem)] short:[--board-max:calc(100dvh-7rem)]">
         <div className="board-box">
           <Board fen={shot.fen} orientation="w" lastMove={shot.last} />
         </div>
@@ -75,7 +75,7 @@ export function StylePage({ tab }: { tab: string | null }) {
         </div>
         {reduceMotion && now.id === 'effects' && <p className="px-3 pt-2 text-center text-sm text-muted">“Reduce motion” is on in the settings, so nothing moves or flies about.</p>}
       </div>
-      <aside className="flex min-h-0 w-full flex-col wide:my-1 wide:w-[27rem] wide:shrink-0 wide:rounded-2xl wide:bg-panel short:min-w-72 short:shrink">
+      <aside className="flex min-h-0 w-full flex-col wide:w-[27rem] wide:shrink-0 wide:rounded-2xl wide:border wide:border-line/60 wide:bg-panel wide:shadow-[inset_0_1px_0_rgb(255_255_255/0.045),0_14px_28px_-18px_rgb(0_0_0/0.5)] short:min-w-72 short:shrink">
         <nav aria-label="Style" className="grid shrink-0 grid-cols-6 gap-1 p-2">
           {TABS.map(({ id, label, Icon }) => (
             <button

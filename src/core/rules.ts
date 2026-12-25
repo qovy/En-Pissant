@@ -79,6 +79,11 @@ export function checkFen(input: string): FenCheck {
     return { ok: false, error: 'This FEN is not a playable position.' }
   }
 
+  // More than a full set cannot come up in a game, and the engine has no room for it.
+  const count = (letters: RegExp) => (parts[0].match(letters) ?? []).length
+  if (count(/[A-Z]/g) > 16 || count(/[a-z]/g) > 16) return { ok: false, error: 'Impossible position: a side can have 16 pieces at most.' }
+  if (count(/P/g) > 8 || count(/p/g) > 8) return { ok: false, error: 'Impossible position: a side can have 8 pawns at most.' }
+
   const waiting = other(chess.turn())
   const king = chess.findPiece({ type: 'k', color: waiting })[0]
   if (king && chess.isAttacked(king, chess.turn()))

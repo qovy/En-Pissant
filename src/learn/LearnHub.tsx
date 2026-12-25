@@ -20,7 +20,7 @@ export function LearnHub() {
   const here = next && SECTIONS.find((s) => s.lessons.includes(next))!.id
 
   return (
-    <main className="mx-auto w-full max-w-3xl p-4 pb-10">
+    <main className="mx-auto w-full max-w-4xl p-4 pb-10 wide:p-6">
       <h1 className="mb-1 font-display text-3xl font-semibold">Learn</h1>
       <p className="mb-3 text-muted">
         {finished ? `${finished} of ${LESSONS.length} lessons done.` : `${LESSONS.length} short lessons, from the very first move to advanced ideas.`} Start wherever you like.

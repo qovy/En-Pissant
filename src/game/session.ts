@@ -309,6 +309,11 @@ class Session {
     this.game!.offer('draw', this.you ?? this.game!.turn)
   }
 
+  /** Lets go of the game without saving it, because a backup is about to take its place. */
+  forget() {
+    this.game = null
+  }
+
   saveNow = () => {
     if (this.game) save('game', this.game.snapshot())
   }

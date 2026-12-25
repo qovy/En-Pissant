@@ -42,7 +42,7 @@ export function StylesTab() {
   }
   const load = (text: string) => {
     const s = fromCode(text)
-    if (!s) return setSay('That is not a style code. It starts with EP1-.')
+    if (!s) return setSay('That is not a style code. It starts with EP.')
     setLook(s.look)
     keep(s)
     setCode('')

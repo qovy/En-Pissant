@@ -82,11 +82,9 @@ export function NewGame() {
   return (
     <Layout
       board={
-        // On phones, show just the near half of the board so the choices fit on screen.
-        <div className={custom ? '' : 'relative aspect-[8/3] overflow-hidden rounded-md wide:aspect-auto wide:overflow-visible wide:pt-6'}>
-          <div className={custom ? '' : 'absolute inset-x-0 bottom-0 wide:static'}>
+        // On phones the choices come first. The board only shows when it says something new.
+        <div className={custom ? '' : 'max-wide:hidden wide:pt-6'}>
           <Board fen={custom ?? DEFAULT_POSITION} orientation={color === 'b' && opponent !== 'local' ? 'b' : 'w'} />
-          </div>
         </div>
       }
       panel={

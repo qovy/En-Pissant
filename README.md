@@ -4,9 +4,10 @@ A chess web app: free, no account needed, works offline once loaded, and install
 
 This is the whole app as planned, without the online part: a full game of chess for two players on one device, 28 bots with their own characters, a
 rating slider from 200 to 3200, a bot creator, four coaches that teach while you play,
-free and unlimited game reviews, 60,000 puzzles with ratings, themes, rushes, survival and battles against bots, and a
+free and unlimited game reviews, 60,000 puzzles with ratings, themes, rushes, survival and battles against bots, a report on
+your own play with training made from your own mistakes, an analysis board, import of your whole history from other sites, and a
 learning path of 85 interactive lessons with trainers for openings, endgames and coordinates. Everything about its looks can
-be changed for free: 41 piece sets, 49 boards, 18 colour themes, effects, sounds and layout, plus boards, colours and
+be changed for free: 42 piece sets, 50 boards, 18 colour themes, effects, sounds and layout, plus boards, colours and
 pieces of your own. Playing other people over the internet, accounts and variants are not included.
 
 ## Run it on your computer
@@ -42,13 +43,15 @@ npm run dev
 | `src/bots` | The bots: how they choose moves, styles, openings, timing, chat, portraits and the bot creator |
 | `src/coach` | The coach: what it notices, how it judges moves, warnings, hints and the four personalities |
 | `src/review` | Game reviews: labels, accuracy, comments, opening names, the graph and "Retry your mistakes" |
+| `src/report` | Your report, spaced practice of your own mistakes, and bringing in a whole file of games |
+| `src/analysis` | The analysis board and setting up positions |
 | `src/puzzles` | Puzzles: choosing, solving, ratings, second chances, rushes, survival and battles |
 | `src/learn` | The lessons, the opening trainer and explorer, endgame practice and the coordinate trainer |
 | `src/board` | The board, pieces, arrows and promotion picker |
 | `src/look` | Everything drawn by code: piece sets, boards, textures, themes and effects, and how a style is saved and shared |
 | `src/style` | The Style page |
 | `src/game` | The game screen, and the session that keeps a game running |
-| `src/pages` | New game, games and import, replay, settings, credits |
+| `src/pages` | Home, new game, games and import, replay, settings, backup, credits |
 | `public/puzzles` | The puzzles, in files of about 500 that the app fetches when it needs them |
 | `data`, `scripts` | The list of opening names, and the scripts that make the opening, explorer and puzzle files |
 | `tests`, `e2e` | Automated tests |
@@ -60,6 +63,11 @@ Pieces are drawn by combining a family of shapes (`shapes.ts`) with a way of pai
 line in `sets.ts`, and a new board one line in `boards.ts`. A share code is the same object as text. Codes and files from
 other people go through `readLook`, which only lets known names, plain colours and numbers in a sensible range through.
 Uploaded pictures are redrawn as plain images and stay in the browser's own database (IndexedDB).
+
+## How the portraits work
+
+Bots and coaches are people drawn by code from parts: `src/bots/portrait.ts` has the parts and the light, and one line in
+`src/bots/cast.ts` says what somebody looks like. The bot creator offers the same parts.
 
 ## How bots play
 

@@ -192,7 +192,7 @@ function Race({ kind, bot, onAgain }: { kind: Kind; bot?: Bot; onAgain: () => vo
     const lives = r.livesLeft()
     return (
       <div className="flex h-13 items-center gap-3 px-2 wide:px-0" data-testid={id}>
-        {r === foe && bot && <Avatar spec={bot.avatar} className="w-11 shrink-0" />}
+        {r === foe && bot && <Avatar spec={bot.avatar} close className="w-11 shrink-0" />}
         <span className="min-w-0 flex-1 truncate font-semibold">{name}</span>
         <span className="text-3xl leading-none font-extrabold text-gold tabular-nums" aria-label={`${r.score} solved`}>
           {r.score}

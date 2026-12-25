@@ -5,7 +5,8 @@ const make = (id: string, name: string, change: Partial<Look>) => ({ id, name, l
 const both = (set: string) => ({ white: set, black: set })
 
 export const READY: { id: string; name: string; look: Look }[] = [
-  make('house', 'House', {}),
+  make('signature', 'Signature', {}),
+  make('house', 'House gold', { ...both('house'), board: 'house' }),
   make('club', 'Club evening', { ...both('tournament'), board: 'walnut', theme: 'coffee', capture: 'none', mate: 'topple', sounds: 'wood' }),
   make('throne', 'Throne room', { ...both('throne'), board: 'bathroom', theme: 'lemon', back: 'drops', capture: 'splash', mate: 'flood', sounds: 'throne', move: 'hop', speed: 260 }),
   make('neon', 'Night drive', { ...both('neon'), board: 'arcade', theme: 'arcade', back: 'stars', capture: 'sparks', mate: 'lightning', sounds: 'space' }),

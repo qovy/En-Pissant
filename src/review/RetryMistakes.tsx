@@ -3,56 +3,70 @@ import { ArrowRight, Eye, Lightbulb, LoaderCircle, RotateCcw } from 'lucide-reac
 import { useMemo, useRef, useState } from 'react'
 import { Board } from '../board/Board'
 import { playUci } from '../coach/exchange'
-import type { ImportedGame } from '../core/pgn'
 import { colorName, type Color, type MoveInput, type Square } from '../core/types'
 import type { Line } from '../engine/engine'
 import { Layout } from '../game/Layout'
 import { playSound } from '../sound/sound'
 import { Button } from '../ui/ui'
 import { numbered, trouble, whyBest } from './comment'
-import { GRADE_INFO } from './grade'
+import { GRADE_INFO, LIMITS, type Eval } from './grade'
 import { judgeAttempt } from './retry'
-import type { Review } from './review'
 
 type Step =
   | { kind: 'try'; text?: string }
   | { kind: 'checking'; uci: string }
   | { kind: 'solved'; uci: string; text: string; shown?: boolean }
-type Outcome = 'found' | 'helped' | 'shown'
+export type Outcome = 'found' | 'helped' | 'shown'
+
+/** One mistake, with everything needed to judge a better move. */
+export interface Case {
+  /** Where the moves start from, and the moves before the mistake. */
+  startFen: string
+  moves: string[]
+  fen: string
+  uci: string
+  before: Eval
+  loss: number
+  side: Color
+  /** Which game it comes from. */
+  from?: string
+}
 
 /** Puts you back in front of each mistake, to find something better. */
 export function RetryMistakes(props: {
-  review: Review
-  game: ImportedGame
-  side: Color
+  cases: Case[]
+  title?: string
+  /** What the way out is called. */
+  back?: string
+  onResult?: (c: Case, how: Outcome) => void
   ask: (startFen: string, moves: string[]) => Promise<{ lines: Line[] }>
   onClose: () => void
 }) {
-  const { review, game, side, ask, onClose } = props
-  const [list, setList] = useState(() => review.mistakes(side))
+  const { cases, title = 'Retry your mistakes', back = 'Back to the review', onResult, ask, onClose } = props
+  const [list, setList] = useState(cases)
   const [n, setN] = useState(0)
   const [step, setStep] = useState<Step>({ kind: 'try' })
   const [hint, setHint] = useState(0)
   const [results, setResults] = useState<Outcome[]>([])
   const asked = useRef(0)
 
-  const i = list[n]
-  const done = i === undefined
-  const last = done ? list.at(-1)! : i
-  const fen = review.fens[last]
-  const uci = review.ucis[last]
-  const before = review.evals[last]!
-  const graded = review.graded[last]!
+  const done = n >= list.length
+  const now = done ? list.at(-1)! : list[n]
+  const { fen, uci, before, side } = now
+  const graded = { loss: now.loss, grade: now.loss >= LIMITS.blunder ? ('blunder' as const) : ('mistake' as const) }
   const best = before.lines[0]
   const taken = useMemo(() => {
-    if (!last) return null
-    const chess = new Chess(review.fens[last - 1])
-    const m = playUci(chess, review.ucis[last - 1])
+    if (!now.moves.length) return null
+    const chess = new Chess(now.startFen)
+    const m = now.moves.map((u) => playUci(chess, u)).at(-1)!
     return m.captured ? { square: m.to, type: m.captured } : null
-  }, [review, last])
+  }, [now])
   const sanOf = (move: string) => playUci(new Chess(fen), move).san
 
-  const finish = (how: Outcome) => setResults((r) => [...r, how])
+  const finish = (how: Outcome) => {
+    setResults((r) => [...r, how])
+    onResult?.(now, how)
+  }
 
   const attempt = async (m: MoveInput) => {
     const move = m.from + m.to + (m.promotion ?? '')
@@ -64,7 +78,7 @@ export function RetryMistakes(props: {
     const id = ++asked.current
     try {
       const { verdict, after } = await judgeAttempt({
-        startFen: game.startFen, moves: review.ucis.slice(0, last), uci: move, before, gameLoss: graded.loss, ask,
+        startFen: now.startFen, moves: now.moves, uci: move, before, gameLoss: graded.loss, ask,
       })
       if (id !== asked.current) return
       const san = sanOf(move)
@@ -99,7 +113,7 @@ export function RetryMistakes(props: {
     setHint(0)
     setStep({ kind: 'try' })
   }
-  const restart = (again: number[]) => {
+  const restart = (again: Case[]) => {
     setList(again)
     setN(0)
     setResults([])
@@ -114,7 +128,7 @@ export function RetryMistakes(props: {
     playUci(chess, moved)
     return chess.fen()
   }, [fen, moved])
-  const lastUci = moved ?? (last ? review.ucis[last - 1] : null)
+  const lastUci = moved ?? now.moves.at(-1)
   const missed = list.filter((_, k) => results[k] && results[k] !== 'found')
   const found = results.filter((r) => r === 'found').length
 
@@ -135,7 +149,7 @@ export function RetryMistakes(props: {
       panel={
         <div className="flex flex-col gap-3 p-3 wide:p-4" data-testid="retry">
           <div className="flex items-baseline justify-between gap-3">
-            <h1 className="font-display text-xl font-semibold">Retry your mistakes</h1>
+            <h1 className="font-display text-xl font-semibold">{title}</h1>
             {!done && (
               <span className="shrink-0 text-sm text-muted tabular-nums">
                 {n + 1} of {list.length}
@@ -153,10 +167,11 @@ export function RetryMistakes(props: {
                   <RotateCcw size={18} /> {missed.length === 1 ? 'Try the other one again' : `Try the other ${missed.length} again`}
                 </Button>
               )}
-              <Button onClick={onClose}>Back to the review</Button>
+              <Button onClick={onClose}>{back}</Button>
             </>
           ) : (
             <>
+              {now.from && <p className="-mt-2 text-sm text-muted">{now.from}</p>}
               <div aria-live="polite" className="min-h-16 leading-snug">
                 {step.kind === 'solved' ? (
                   <p>
@@ -189,7 +204,7 @@ export function RetryMistakes(props: {
                 </div>
               )}
               <Button className="bg-transparent text-muted" onClick={onClose}>
-                Back to the review
+                {back}
               </Button>
             </>
           )}

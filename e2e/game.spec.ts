@@ -1,7 +1,7 @@
 import { board, drag, expect, pieceOn, placement, play, start, START, test } from './helpers'
 
 test('names are used, and a rematch swaps them', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/#/play')
   await page.getByLabel('Name of the White player').fill('Ann')
   await page.getByLabel('Name of the Black player').fill('Bo')
   await page.getByRole('button', { name: 'Start game' }).click()
@@ -104,7 +104,7 @@ test('pause stops the clock and blocks moves', async ({ page }) => {
 })
 
 test('bad custom times are refused', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/#/play')
   await page.getByRole('button', { name: 'Custom' }).click()
   for (const bad of ['', '0', '-5', 'abc', '999']) {
     await page.getByLabel('Minutes each').fill(bad)
@@ -134,7 +134,7 @@ test('a damaged save does not break the app', async ({ page }) => {
     localStorage.setItem('enpissant:game', '{"config":{"startFen":"junk"},"plies":[{}]}')
     localStorage.setItem('enpissant:settings', 'not json')
   })
-  await page.goto('/')
+  await page.goto('/#/play')
   await expect(page.getByRole('heading', { name: 'New game' })).toBeVisible()
 })
 

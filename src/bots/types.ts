@@ -1,4 +1,4 @@
-import type { AvatarSpec } from './avatarParts'
+import type { AvatarSpec } from './portrait'
 
 export const STYLES = ['balanced', 'aggressive', 'defensive', 'trappy', 'grinder'] as const
 export type Style = (typeof STYLES)[number]

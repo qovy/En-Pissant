@@ -62,7 +62,7 @@ const t = (id: string, name: string, dark: boolean, base: Hex, accent: Hex, own?
 }
 
 export const THEMES: Theme[] = [
-  t('gold', 'Gold', true, '#17130b', '#ffc61a', { ground: '#17130b', panel: '#231d10', raised: '#322917', line: '#4a3e20', ink: '#f8f0da', muted: '#bfb18b', gold: '#ffc61a', 'gold-lit': '#ffd75c', danger: '#ff7a66' }),
+  t('gold', 'Gold', true, '#12100d', '#f3bb3c', { ground: '#12100d', panel: '#1c1916', raised: '#292520', line: '#3d3730', ink: '#f6f2ea', muted: '#aea698', gold: '#f3bb3c', 'gold-lit': '#ffd36b', danger: '#ff7a66' }),
   t('midnight', 'Midnight', true, '#0e1426', '#6db3ff'),
   t('forest', 'Forest', true, '#0f1a12', '#8fd45a'),
   t('plum', 'Plum', true, '#1b1022', '#e08cff'),

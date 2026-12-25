@@ -17,7 +17,9 @@ import { MoveList, MoveNav, useMoveKeys } from '../game/MoveList'
 import { PlayerBar } from '../game/PlayerBar'
 import { getReplay } from '../pages/replayState'
 import { startPosition } from '../pages/startPosition'
+import { keepDigest } from '../report/checker'
 import { go } from '../router'
+import { getGames } from '../storage/games'
 import { setSetting, useSettings } from '../storage/settings'
 import { Button } from '../ui/ui'
 import { comment, numbered } from './comment'
@@ -109,6 +111,14 @@ function Screen({ game, pgn, you }: { game: ImportedGame; pgn: string; you: Colo
     return finished(chess)
   }, [game, moves, at, tried])
 
+  // A review of one of your own games also counts for your report.
+  const ready = review?.status === 'done'
+  useEffect(() => {
+    const own = ready && you && getGames().find((g) => g.pgn === pgn)
+    // The opening's name belongs to it, and may take a moment longer.
+    if (own) void review!.named.then(() => keepDigest(own, review!))
+  }, [ready, review, you, pgn])
+
   const working = !review || review.status === 'working'
   // The review comes first. Only a move you try yourself is worth another engine meanwhile.
   const live = useLiveEngine(
@@ -137,7 +147,15 @@ function Screen({ game, pgn, you }: { game: ImportedGame; pgn: string; you: Colo
   }, [graded, before, after, moves, at])
 
   if (review && retrying)
-    return <RetryMistakes review={review} game={game} side={retrying} ask={live.ask} onClose={() => setRetrying(null)} />
+    return (
+      <RetryMistakes
+        cases={review.mistakes(retrying).map((i) => ({
+          startFen: game.startFen, moves: review.ucis.slice(0, i), fen: review.fens[i], uci: review.ucis[i], before: review.evals[i]!, loss: review.graded[i]!.loss, side: retrying,
+        }))}
+        ask={live.ask}
+        onClose={() => setRetrying(null)}
+      />
+    )
 
   const tryMove = (m: MoveInput) => {
     const uci = m.from + m.to + (m.promotion ?? '')

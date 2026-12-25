@@ -7,7 +7,7 @@ import { load, save } from '../storage/local'
 import { gameAccuracy, gradeMove, LIMITS, type Eval, type GradedMove } from './grade'
 import { nameOpenings, positionKey, type OpeningName } from './openingNames'
 
-const KEEP = 15
+const KEEP = 40
 const PV_KEPT = 10
 
 interface Stored {
@@ -69,6 +69,8 @@ export class Review {
   version = 0
   /** Straight from the engine, before neighbours were compared. */
   private raw: (Eval | null)[]
+  /** Settles once the opening names are in, or cannot be had. */
+  readonly named: Promise<void>
   private shaky: number[] = []
   private verdicts: { facts: string; graded: GradedMove }[] = []
   private lastBook = 0
@@ -91,7 +93,7 @@ export class Review {
     this.key = positionKey(['1', game.startFen.replaceAll(' ', '_'), ...this.ucis].join('/'))
     const kept = this.recall()
     // The names only add to the review, so it never waits for them or fails with them.
-    const named = nameOpenings(this.fens).then(
+    const named = (this.named = nameOpenings(this.fens).then(
       (names) => {
         this.openings = names
         this.lastBook = names.findLastIndex((n) => n)
@@ -100,7 +102,7 @@ export class Review {
         this.changed()
       },
       () => {},
-    )
+    ))
     if (kept) {
       this.raw = kept
       this.progress = 1

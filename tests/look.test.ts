@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { BOARDS } from '../src/look/boards'
 import { contrast, isHex, readable } from '../src/look/colour'
@@ -68,6 +69,10 @@ describe('themes', () => {
   it('have sound backgrounds', () => {
     for (const b of Object.values(BACKGROUNDS)) if (b.draw) sound(b.draw(findTheme('gold')!.tokens))
   })
+  it('is the same in the stylesheet as in the list, so nothing changes colour while the app starts', () => {
+    const css = readFileSync('src/index.css', 'utf8')
+    for (const [k, v] of Object.entries(findTheme('gold')!.tokens)) expect(css).toContain(`--color-${k}: ${v};`)
+  })
   it('make any colour readable', () => expect(contrast(readable('#777777', ['#808080']), '#808080')).toBeGreaterThan(4.5))
 })
 
@@ -92,8 +97,14 @@ describe('sharing', () => {
     expect(JSON.stringify(got)).not.toContain('my-')
     expect(got.mix).toEqual(OWN.mix)
   })
+  it('made before the look of the app changed still give what they gave then', () => {
+    const old = `EP1-${btoa(JSON.stringify({ n: 'Old', theme: 'rose' }))}`
+    expect(fromCode(old)?.look).toMatchObject({ white: 'house', black: 'house', board: 'house', theme: 'rose' })
+    expect(fromFile(JSON.stringify({ enpissant: 'style', theme: 'rose' }))?.look).toMatchObject({ white: 'house', board: 'house' })
+    expect(fromFile(toFile(DEFAULT, 'x', {}))?.look).toEqual(DEFAULT)
+  })
   it('refuse nonsense', () => {
-    for (const bad of ['', 'hello', 'EP1-', 'EP1-!!!!', 'EP1-AAAAAAAA', `EP1-${btoa('[1,2]')}`, `EP1-${btoa('"text"')}`]) expect(fromCode(bad), bad).toBeNull()
+    for (const bad of ['', 'hello', 'EP1-', 'EP2-', 'EP1-!!!!', 'EP1-AAAAAAAA', `EP1-${btoa('[1,2]')}`, `EP1-${btoa('"text"')}`]) expect(fromCode(bad), bad).toBeNull()
     for (const bad of ['', '{}', '[]', 'null', '{"enpissant":"game"}']) expect(fromFile(bad), bad).toBeNull()
   })
   it('never let anything but plain values through', () => {

@@ -8,7 +8,7 @@ test('the single-file version plays bots straight from disk, using no network', 
   test.skip(!existsSync(file), 'Run "npm run build:single" first')
   const requests: string[] = []
   page.on('request', (r) => /^https?:/.test(r.url()) && requests.push(r.url()))
-  await page.goto(`file://${file}`)
+  await page.goto(`file://${file}#/play`)
   await page.getByText('Bot', { exact: true }).click()
   await page.getByRole('button', { name: 'Start game' }).click()
   await click(page, 'e2')

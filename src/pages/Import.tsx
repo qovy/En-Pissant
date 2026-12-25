@@ -1,4 +1,4 @@
-import { FolderOpen, Trash2 } from 'lucide-react'
+import { ChartNoAxesCombined, FolderOpen, Microscope, Target, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { importPgn, looksLikeFen, splitPgn, type ImportedGame } from '../core/pgn'
 import { checkFen } from '../core/rules'
@@ -6,7 +6,10 @@ import type { Color } from '../core/types'
 import { useLeaveGame } from '../game/LeaveGame'
 import { go } from '../router'
 import { dropGame, useGames, type SavedGame } from '../storage/games'
-import { Button, field } from '../ui/ui'
+import { useDigests } from '../report/digest'
+import { dueMistakes, ownMistakes } from '../report/stats'
+import { Button, Card, field } from '../ui/ui'
+import { AddGames } from './AddGames'
 import { openReplay } from './replayState'
 import { startPosition } from './startPosition'
 
@@ -22,6 +25,9 @@ const MAX_LISTED = 200
 
 export function Import() {
   const saved = useGames()
+  const digests = useDigests()
+  const slips = dueMistakes(ownMistakes(saved, digests), Date.now()).length
+  const [listed, setListed] = useState(50)
   const [text, setText] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [games, setGames] = useState<string[]>([])
@@ -62,10 +68,21 @@ export function Import() {
   return (
     <main className="mx-auto w-full max-w-2xl p-4">
       <h1 className="font-display text-3xl font-semibold">Games</h1>
+      <div className="mt-3 grid gap-2 sm:grid-cols-3">
+        <Card Icon={ChartNoAxesCombined} title="Your report" onClick={() => go('report')}>
+          What you do well, and what to work on
+        </Card>
+        <Card Icon={Target} title="Your mistakes" onClick={() => go('mistakes')}>
+          {slips ? `${slips} ready to practise` : 'Practise the ones you made'}
+        </Card>
+        <Card Icon={Microscope} title="Analysis board" onClick={() => go('analysis')}>
+          Any position, with Stockfish
+        </Card>
+      </div>
       <section aria-label="Your games" className="mt-3 mb-8">
         {saved.length ? (
           <ul data-testid="your-games" className="max-h-96 space-y-1.5 overflow-y-auto">
-            {saved.map((g) => {
+            {saved.slice(0, listed).map((g) => {
               const o = outcome(g)
               return (
                 <li key={g.id} className="flex rounded-xl bg-panel">
@@ -95,6 +112,13 @@ export function Import() {
                 </li>
               )
             })}
+            {saved.length > listed && (
+              <li>
+                <Button className="w-full" onClick={() => setListed(listed + 100)}>
+                  Show more of your {saved.length} games
+                </Button>
+              </li>
+            )}
           </ul>
         ) : (
           <p className="text-muted">Games you finish are kept here on this device, ready to review.</p>
@@ -103,13 +127,13 @@ export function Import() {
 
       <h2 className="font-display text-2xl font-semibold">Import a game or position</h2>
       <p className="mt-1 mb-4 text-muted">
-        Paste a game (PGN) to replay and review it, or a position (FEN) to play on from it. Other chess sites and apps can export both.
+        Paste a game (PGN) to replay and review it, or a position (FEN) to play on from it. A file with many games, such as your history from chess.com or Lichess, can be added to your games in one go.
       </p>
       <textarea
         aria-label="PGN or FEN"
         value={text}
         onChange={(e) => setText(e.target.value)}
-        rows={10}
+        rows={5}
         spellCheck={false}
         autoCapitalize="off"
         placeholder={'1. e4 e5 2. Nf3 Nc6 3. Bb5 a6'}
@@ -145,7 +169,9 @@ export function Import() {
 
       {games.length > 0 && (
         <section className="mt-6">
-          <h2 className="mb-2 font-display text-xl font-semibold">{games.length} games found. Pick one:</h2>
+          <h2 className="mb-2 font-display text-xl font-semibold">{games.length.toLocaleString('en')} games found</h2>
+          <AddGames key={games.length + games[0]} pgns={games} />
+          <h3 className="mt-5 mb-2 font-semibold">Or open just one:</h3>
           <ul className="space-y-1.5">
             {games.slice(0, MAX_LISTED).map((g, i) => (
               <li key={i}>

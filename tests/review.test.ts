@@ -284,9 +284,10 @@ describe('a whole review', () => {
     expect(log.asked).toBeLessThanOrEqual(1)
     expect(store.size).toBe(0)
   })
-  it('keeps at most 15 reviews', async () => {
-    for (const first of ['a3', 'b3', 'c3', 'd3', 'e3', 'f3', 'g3', 'h3', 'a4', 'b4', 'c4', 'd4', 'e4', 'f4', 'g4', 'h4', 'Nf3'])
+  it('keeps at most 40 reviews', async () => {
+    const firsts = ['a3', 'b3', 'c3', 'd3', 'e3', 'f3', 'g3', 'h3', 'a4', 'b4', 'c4', 'd4', 'e4', 'f4', 'g4']
+    for (const first of [...firsts, ...firsts.map((f) => `${f} e5`), ...firsts.map((f) => `${f} d5`)])
       await finish(new Review(importPgn(`1. ${first} *`), () => fake({ asked: 0, closed: 0 }), 1))
-    expect(JSON.parse(store.get('enpissant:reviews')!)).toHaveLength(15)
+    expect(JSON.parse(store.get('enpissant:reviews')!)).toHaveLength(40)
   })
 })

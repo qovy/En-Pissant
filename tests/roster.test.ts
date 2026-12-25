@@ -1,6 +1,8 @@
 import { Chess } from 'chess.js'
 import { describe, expect, it } from 'vitest'
-import { avatarSvg, BACKDROPS, BODIES, COLOURS, EXTRAS, EYES, HATS, MOUTHS } from '../src/bots/avatarParts'
+import { CAST, portraitOf } from '../src/bots/cast'
+import { AGES, avatarSvg, BACKDROPS, BEARDS, CLOTHES, EXTRAS, EYES, FACES, HAIR, HAIR_COLOURS, HATS, MOUTHS, NOSES, OUTFITS, SKINS } from '../src/bots/portrait'
+import { COACHES } from '../src/coach/coaches'
 import { EVENTS } from '../src/bots/lines'
 import { bookMove, memory, OPENINGS, openingById } from '../src/bots/openings'
 import { ROSTER } from '../src/bots/roster'
@@ -27,14 +29,36 @@ describe('roster', () => {
     }
     expect(b.about.length).toBeGreaterThan(30)
     expect(b.openings.map((o) => openingById(o)?.side).sort()).toEqual(expect.arrayContaining(['b', 'w']))
-    const a = b.avatar
-    expect(a.body in BODIES && a.eyes in EYES && a.mouth in MOUTHS && a.hat in HATS && a.extra in EXTRAS).toBe(true)
-    expect(COLOURS).toContain(a.colour)
-    expect(BACKDROPS).toContain(a.backdrop)
   })
   it('no two bots share a line', () => {
     const all = ROSTER.flatMap((b) => EVENTS.flatMap((e) => b.lines[e]))
     expect(all.filter((l, i) => all.indexOf(l) !== i && l.length > 12)).toEqual([])
+  })
+})
+
+describe('portraits', () => {
+  const sets = { face: FACES, age: AGES, hair: HAIR, eyes: EYES, nose: NOSES, mouth: MOUTHS, beard: BEARDS, hat: HATS, outfit: OUTFITS, extra: EXTRAS } as const
+  const sound = (svg: string) => {
+    expect(svg).toMatch(/^<svg .*<\/svg>$/s)
+    expect(svg).not.toMatch(/NaN|undefined|null|Infinity|\[object/)
+    // Every colour or cut-out that is used is there.
+    for (const [, id] of svg.matchAll(/url\(#(\w+)\)/g)) expect(svg).toContain(`id="${id}"`)
+  }
+  it('everybody has their own face', () => {
+    expect([...CAST].sort()).toEqual([...ROSTER.map((b) => b.id), ...COACHES.map((c) => c.id), 'sparring'].sort())
+    for (const id of CAST) {
+      const a = portraitOf(id)
+      for (const [k, set] of Object.entries(sets)) expect(Object.keys(set), `${id}: ${k}`).toContain(a[k as keyof typeof sets])
+      sound(avatarSvg(a))
+      sound(avatarSvg(a, true))
+    }
+  })
+  it('every part can be drawn', () => {
+    for (const [k, set] of Object.entries(sets)) for (const v of Object.keys(set)) sound(avatarSvg({ ...portraitOf('sparring'), [k]: v }))
+    for (const [k, list] of Object.entries({ skin: SKINS, hairColour: HAIR_COLOURS, colour: CLOTHES, backdrop: BACKDROPS })) for (const v of list) sound(avatarSvg({ ...portraitOf('sparring'), [k]: v }))
+  })
+  it('nothing but plain colours gets into the picture', () => {
+    expect(avatarSvg({ ...portraitOf('sparring'), skin: '"/><script>', face: 'constructor' as never })).not.toContain('script')
   })
 })
 
