@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>En Pissant</title>
+    <meta name="description" content="Chess, played your way. Free, no account needed." />
+    <meta name="theme-color" content="#12100d" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="En Pissant" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <script>
+      // The last background colour, so a light theme does not flash dark while the app loads.
+      try {
+        var p = JSON.parse(localStorage.getItem('enpissant:paint')).split(' ')
+        if (/^#[0-9a-f]{6}$/i.test(p[0])) document.documentElement.style.background = p[0]
+      } catch (e) {}
+    </script>
+    <script type="module" crossorigin src="./assets/index-C_A2gjNG.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Bz490ORf.css">
+  <link rel="manifest" href="./manifest.webmanifest"></head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
