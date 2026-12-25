@@ -86,3 +86,23 @@ test('the coach has a face, a name and a bubble under them', async ({ page }) =>
   expect(bubble!.y).toBeGreaterThanOrEqual(face!.y + face!.height)
   await expect(coach.locator('.ep-bubble')).toBeInViewport({ ratio: 0.9 })
 })
+
+test('as an iPhone home screen app it fills the screen, also when the height is reported too short', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 797 })
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'standalone', { value: true })
+    Object.defineProperty(screen, 'height', { value: 844 })
+    Object.defineProperty(screen, 'width', { value: 390 })
+  })
+  const cdp = await page.context().newCDPSession(page)
+  const bottom = () => page.getByRole('navigation', { name: 'Main' }).evaluate((nav) => Math.round(nav.getBoundingClientRect().bottom))
+  // Drawn under the status bar, with its height missing.
+  await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 47, bottom: 34 } })
+  await page.goto('/#/puzzles/rated')
+  await expect.poll(bottom).toBe(844)
+  expect((await board(page).boundingBox())!.y).toBeGreaterThanOrEqual(47)
+  // Below the status bar: the height is right, and must be left alone.
+  await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 0, bottom: 34 } })
+  await page.reload()
+  await expect.poll(bottom).toBe(797)
+})

@@ -7,6 +7,7 @@ import { dropImages, loadImages, useImages } from './look/images'
 import { getCloset, getLook, unusedPictures, updateCloset, useLook } from './look/look'
 import { applyLook } from './look/paint'
 import { unlockAudio } from './sound/sound'
+import { fillScreen } from './ui/screen'
 
 /** Keeps the colours of the page in step with the chosen style. */
 function Styled() {
@@ -17,6 +18,7 @@ function Styled() {
 }
 
 unlockAudio()
+fillScreen()
 applyLook(getLook())
 const { sets, pictures } = getCloset()
 const unused = unusedPictures(getCloset())

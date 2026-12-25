@@ -26,9 +26,12 @@
   html,
   body,
   #root {
-    height: 100%;
+    /* `--screen` is only there when the browser gets the height wrong: see ui/screen.ts. */
+    height: var(--screen, 100%);
   }
   html {
+    /* The height left between the status bar and the bottom edge. */
+    --room: calc(var(--screen, 100dvh) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
     color-scheme: dark;
     background: var(--color-ground);
     -webkit-tap-highlight-color: transparent;

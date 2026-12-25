@@ -7,7 +7,7 @@ export function Layout(props: { board: ReactNode; top?: ReactNode; bottom?: Reac
     <div className="mx-auto flex w-full max-w-[1400px] flex-col wide:h-full wide:flex-row wide:in-data-[panel=left]:flex-row-reverse wide:justify-center wide:gap-6 wide:px-6 wide:py-4 short:gap-3 short:px-3 short:py-1">
       <div
         // `roomy` leaves space under the board on phones for something that must stay in sight.
-        className={`w-full ${roomy ? '[--board-max:max(calc(100dvh-20.5rem),min(100vw,18rem))]' : tall ? '[--board-max:calc(100dvh-18rem)] max-[359px]:[--board-max:calc(100dvh-18.5rem)]' : '[--board-max:calc(100dvh-16.75rem)]'} wide:w-auto wide:flex-[0_1_calc(100dvh-8.5rem)] wide:[--board-max:calc(100dvh-8.5rem)] short:flex-[0_1_calc(100dvh-7rem)] short:[--board-max:calc(100dvh-7rem)]`}
+        className={`w-full ${roomy ? '[--board-max:max(calc(var(--room)-20.5rem),min(100vw,18rem))]' : tall ? '[--board-max:calc(var(--room)-18rem)] max-[359px]:[--board-max:calc(var(--room)-18.5rem)]' : '[--board-max:calc(var(--room)-16.75rem)]'} wide:w-auto wide:flex-[0_1_calc(var(--room)-8.5rem)] wide:[--board-max:calc(var(--room)-8.5rem)] short:flex-[0_1_calc(var(--room)-7rem)] short:[--board-max:calc(var(--room)-7rem)]`}
       >
         <div className="board-box">
           {top}

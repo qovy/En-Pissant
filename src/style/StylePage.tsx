@@ -53,7 +53,7 @@ export function StylePage({ tab }: { tab: string | null }) {
 
   return (
     <div className="mx-auto flex w-full max-w-[1400px] flex-col wide:h-full wide:flex-row wide:in-data-[panel=left]:flex-row-reverse wide:justify-center wide:gap-6 wide:px-6 wide:py-4 short:gap-3 short:px-3 short:py-1">
-      <div className="sticky top-0 z-20 w-full bg-ground pb-2 max-wide:shadow-[0_6px_10px_-6px_rgb(0_0_0/0.5)] [--board-max:min(100vw,40dvh)] wide:static wide:w-auto wide:flex-[0_1_calc(100dvh-8.5rem)] wide:bg-transparent wide:pb-0 wide:[--board-max:calc(100dvh-8.5rem)] short:flex-[0_1_calc(100dvh-7rem)] short:[--board-max:calc(100dvh-7rem)]">
+      <div className="sticky top-0 z-20 w-full bg-ground pb-2 max-wide:shadow-[0_6px_10px_-6px_rgb(0_0_0/0.5)] [--board-max:min(100vw,calc(var(--room)*0.4))] wide:static wide:w-auto wide:flex-[0_1_calc(var(--room)-8.5rem)] wide:bg-transparent wide:pb-0 wide:[--board-max:calc(var(--room)-8.5rem)] short:flex-[0_1_calc(var(--room)-7rem)] short:[--board-max:calc(var(--room)-7rem)]">
         <div className="board-box">
           <Board fen={shot.fen} orientation="w" lastMove={shot.last} />
         </div>

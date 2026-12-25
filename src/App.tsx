@@ -45,7 +45,7 @@ function Nav({ route }: { route: Page }) {
   return (
     <nav
       aria-label="Main"
-      className="z-30 flex shrink-0 border-line/60 bg-panel max-wide:order-last max-wide:border-t max-wide:pb-[env(safe-area-inset-bottom)] wide:w-20 wide:flex-col wide:gap-1 wide:border-r wide:p-2.5 full:w-56 full:p-3 short:w-14 short:gap-0 short:overflow-y-auto short:p-1"
+      className="z-30 flex shrink-0 border-line/60 bg-panel max-wide:order-last max-wide:border-t max-wide:pb-[max(0px,calc(env(safe-area-inset-bottom)-0.75rem))] wide:w-20 wide:flex-col wide:gap-1 wide:border-r wide:p-2.5 full:w-56 full:p-3 short:w-14 short:gap-0 short:overflow-y-auto short:p-1"
     >
       <a href="#/home" aria-label="En Pissant, home" className="mb-3 flex items-center gap-2.5 rounded-xl p-2 max-wide:hidden wide:justify-center full:justify-start short:hidden">
         <Logo size={32} />
@@ -81,6 +81,8 @@ export function App() {
   useLayoutEffect(toTop, [screen])
   return (
     <div className="flex h-full flex-col pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] wide:flex-row">
+      {/* Solid, so that nothing shows or blurs behind the clock of the phone. */}
+      <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-40 h-[env(safe-area-inset-top)] bg-ground" />
       <Nav route={route} />
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       {updateReady && (
