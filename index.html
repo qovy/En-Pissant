@@ -11,6 +11,27 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <!-- What iPhones show in the moment before the app starts. -->
+    <link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./launch/1320x2868.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./launch/1290x2796.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./launch/1284x2778.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./launch/1260x2736.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./launch/1242x2688.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="./launch/828x1792.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./launch/1206x2622.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./launch/1179x2556.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./launch/1170x2532.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="./launch/1125x2436.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="./launch/750x1334.png" />
+    <style>
+      html { background: #211f1c }
+      .boot { position: fixed; inset: 0; height: 100vh; display: grid; place-items: center }
+      .boot svg { width: 96px }
+      @media (prefers-reduced-motion: no-preference) {
+        .boot svg { animation: boot 1.2s ease-in-out infinite alternate }
+        @keyframes boot { to { transform: scale(1.06); opacity: .8 } }
+      }
+    </style>
     <script>
       // The last background colour, so a light theme does not flash dark while the app loads.
       try {
@@ -20,7 +41,8 @@
     </script>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- Shown until the app is ready. -->
+    <div id="root"><div class="boot"><svg viewBox="0 0 100 100" aria-hidden="true"><path fill="#f5bf42" d="M50 4 C54 16 76 24 76 46 A26 24 0 0 1 61 67 C62 75 74 77 77 84 Q82 84 82 90 V96 H18 V90 Q18 84 23 84 C26 77 38 75 39 67 A26 24 0 0 1 24 46 C24 24 46 16 50 4 Z"/><path fill="none" stroke="#fff3c4" stroke-width="6" stroke-linecap="round" d="M36 46C36 39 40 35 44 31"/></svg></div></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

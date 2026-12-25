@@ -30,7 +30,7 @@ export function Card(props: { art: ArtName; title: string; children: ReactNode; 
       className={`flex items-center gap-3.5 rounded-2xl p-3.5 text-left ${big ? 'bg-gold text-ground hover:bg-gold-lit sm:p-4' : 'ep-key bg-panel hover:bg-raised'} ${tile ? 'max-sm:flex-col max-sm:items-start max-sm:gap-2.5 max-sm:pb-4' : ''} ${className}`}
     >
       {big ? (
-        <span className="shrink-0 rounded-2xl bg-ground/90 p-2">
+        <span className="shrink-0 rounded-2xl bg-ground/90 p-2 [html[data-theme=light]_&]:bg-white/90">
           <Art name={art} className="size-11" />
         </span>
       ) : (
@@ -57,6 +57,34 @@ export function PanelHead(props: { back: string; onBack: () => void; title: stri
   )
 }
 
+const WIDTH = { s: 'max-w-2xl', m: 'max-w-4xl', l: 'max-w-6xl' }
+
+/**
+ * Every page that scrolls: the same top bar, margins and widths everywhere. The bar stays in sight on phones.
+ * `up` is the way back. With `phone` only phones show it, because the menu at the side has the page itself.
+ */
+export function Page(props: { title: string; up?: { label: string; to: () => void; phone?: boolean }; aside?: ReactNode; lead?: ReactNode; size?: keyof typeof WIDTH; className?: string; children: ReactNode }) {
+  const { title, up, aside, lead, size = 'm', className = '', children } = props
+  return (
+    <main className={`mx-auto w-full px-4 pb-10 wide:px-8 wide:pt-4 short:px-4 short:pt-0 ${WIDTH[size]} ${className}`}>
+      <header className="ep-bar -mx-4 mb-2 flex min-h-15 items-center gap-1 px-4 wide:mx-0 wide:mb-3 wide:px-0">
+        {up && (
+          <button type="button" aria-label={up.label} onClick={up.to} className={`-ml-2.5 grid size-11 shrink-0 place-items-center rounded-full text-ink hover:bg-raised ${up.phone ? 'wide:hidden' : ''}`}>
+            <ArrowLeft size={23} />
+          </button>
+        )}
+        <h1 className={`min-w-0 flex-1 truncate font-display leading-tight wide:text-[2rem] ${up ? 'text-[1.35rem]' : 'text-[1.75rem]'}`}>{title}</h1>
+        {aside}
+      </header>
+      {lead && <p className="mb-4 max-w-prose text-muted">{lead}</p>}
+      {children}
+    </main>
+  )
+}
+
+/** A heading above a group of things on a page. */
+export const Head = ({ children, className = '' }: { children: ReactNode; className?: string }) => <h2 className={`mt-7 mb-2.5 font-display text-xl leading-tight ${className}`}>{children}</h2>
+
 export function Dialog(props: { open: boolean; title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
   const { open, title, onClose, children, wide } = props
   const ref = useRef<HTMLDialogElement>(null)
@@ -73,7 +101,7 @@ export function Dialog(props: { open: boolean; title: string; onClose: () => voi
       onCancel={(e) => (e.preventDefault(), onClose())}
       onClick={(e) => e.target === e.currentTarget && onClose()}
       onKeyDown={(e) => e.stopPropagation()}
-      className={`m-auto w-[calc(100%-2rem)] rounded-2xl bg-panel p-0 text-ink ${wide ? 'max-w-xl' : 'max-w-sm'}`}
+      className={`ep-sheet m-auto w-[calc(100%-2rem)] rounded-2xl bg-panel p-0 text-ink ${wide ? 'max-w-xl' : 'max-w-sm'}`}
     >
       {open && (
         <div className="p-5">
@@ -114,7 +142,7 @@ export function Toggle(props: { label: string; hint?: string; checked: boolean; 
       />
       <span
         aria-hidden="true"
-        className="relative h-7 w-12 shrink-0 rounded-full bg-line transition-colors peer-checked:bg-gold peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-gold-lit after:absolute after:top-1 after:left-1 after:size-5 after:rounded-full after:bg-ink after:transition-transform peer-checked:after:translate-x-5 peer-checked:after:bg-ground"
+        className="relative h-7 w-12 shrink-0 rounded-full bg-line transition-colors peer-checked:bg-gold peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-gold-lit after:absolute after:top-1 after:left-1 after:size-5 after:rounded-full after:bg-white after:shadow-sm after:transition-transform peer-checked:after:translate-x-5 peer-checked:after:bg-ground"
       />
     </label>
   )
@@ -132,9 +160,9 @@ export function Choices<T extends string>(props: {
   const name = useId()
   return (
     <fieldset>
-      <legend className="mb-2 font-semibold">{props.label}</legend>
+      <legend className="mb-2 text-sm font-semibold text-muted">{props.label}</legend>
       <div
-        className={`grid gap-1 rounded-xl bg-raised p-1 ${
+        className={`ep-seg grid gap-1 rounded-xl p-1 ${
           // Four words do not fit side by side on a small phone.
           props.options.length === 4 ? 'grid-cols-2 min-[400px]:grid-cols-4' : 'auto-cols-fr grid-flow-col'
         }`}
@@ -142,7 +170,7 @@ export function Choices<T extends string>(props: {
         {props.options.map((o) => (
           <label
             key={o.value}
-            className={`flex min-h-11 items-center justify-center rounded-lg px-1.5 ${props.tall ? 'flex-col gap-1.5 py-2.5 text-sm' : 'gap-2'} text-center leading-tight font-medium has-checked:bg-gold has-checked:text-ground has-focus-visible:outline-3 has-focus-visible:outline-gold-lit`}
+            className={`flex min-h-11 items-center justify-center rounded-lg px-1.5 ${props.tall ? 'flex-col gap-1.5 py-2.5 text-sm' : 'gap-2'} text-center leading-tight font-semibold has-focus-visible:outline-3 has-focus-visible:outline-gold-lit`}
           >
             <input
               type="radio"

@@ -1,3 +1,5 @@
+import { go } from '../router'
+import { Page } from '../ui/ui'
 import licences from 'virtual:licences'
 
 const OURS = [
@@ -27,9 +29,7 @@ const link = 'font-semibold text-gold underline underline-offset-2'
 
 export function Credits() {
   return (
-    <main className="mx-auto w-full max-w-2xl p-4 pb-10">
-      <h1 className="mb-4 font-display text-3xl font-semibold">Credits</h1>
-
+    <Page title="Credits" size="s" up={{ label: 'Back to Settings', to: () => go('settings') }}>
       <section className="mb-6 rounded-2xl bg-panel p-4">
         <h2 className="font-display text-xl font-semibold">Stockfish 19</h2>
         <p className="mt-1">
@@ -82,6 +82,6 @@ export function Credits() {
           </details>
         ))}
       </div>
-    </main>
+    </Page>
   )
 }

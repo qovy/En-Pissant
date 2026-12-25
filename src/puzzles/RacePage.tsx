@@ -1,6 +1,6 @@
 import { book as bookDeed } from '../career/career'
-import { ArrowLeft, Heart } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { CircleX, Heart, Infinity, Swords, Timer, TrendingUp, type LucideIcon } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Board, EmptyBoard } from '../board/Board'
 import { Avatar } from '../bots/Avatar'
 import type { Bot } from '../bots/types'
@@ -11,6 +11,7 @@ import { workerPort } from '../engine/port'
 import { Layout } from '../game/Layout'
 import { go } from '../router'
 import { playSound } from '../sound/sound'
+import { Art, type ArtName } from '../ui/Art'
 import { Say } from '../ui/Say'
 import { Button, PanelHead } from '../ui/ui'
 import { sideOf, type Puzzle } from './attempt'
@@ -23,6 +24,8 @@ type Kind = RaceKind | 'battle'
 const MINUTES: Partial<Record<Kind, number>> = { 'rush-3': 3, 'rush-5': 5, battle: 3 }
 const TITLE: Record<Kind, string> = { 'rush-3': '3-minute rush', 'rush-5': '5-minute rush', survival: 'Survival', battle: 'Puzzle battle' }
 
+const PICTURE: Record<Kind, ArtName> = { 'rush-3': 'rush3', 'rush-5': 'rush5', survival: 'survival', battle: 'battle' }
+
 export function RacePage({ kind, bot }: { kind: Kind; bot?: Bot }) {
   const [round, setRound] = useState(0)
   const [started, setStarted] = useState(false)
@@ -31,42 +34,52 @@ export function RacePage({ kind, bot }: { kind: Kind; bot?: Bot }) {
   if (started) return <Race key={round} kind={kind} bot={bot} onAgain={() => setRound(round + 1)} />
   const seconds = PENALTY / 1000
   return (
-    <main className="mx-auto w-full max-w-md p-4">
-      <button type="button" onClick={() => go('puzzles')} className="-ml-2 flex min-h-11 items-center gap-2 rounded-xl px-2 text-muted hover:text-ink">
-        <ArrowLeft size={20} /> All puzzles
-      </button>
-      <h1 className="font-display text-3xl font-semibold">{TITLE[kind]}</h1>
-      {bot && (
-        <div className="mt-4 flex items-center gap-4 rounded-2xl bg-panel p-3">
-          <Avatar spec={bot.avatar} className="w-20" />
-          <div>
-            <p className="font-display text-xl font-semibold">{bot.name}</p>
-            <p className="font-semibold text-gold tabular-nums">{bot.elo}</p>
-          </div>
+    <main data-focus className="mx-auto flex min-h-full w-full max-w-lg flex-col px-4 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] wide:min-h-0 wide:pt-4">
+      <PanelHead back="Back to puzzles" onBack={() => go('puzzles')} title={TITLE[kind]} />
+      <div className="flex flex-1 flex-col justify-center gap-7 py-6 short:flex-row short:items-center short:gap-6 short:py-2">
+        <div className="text-center">
+          {bot ? <Avatar spec={bot.avatar} className="mx-auto w-32 short:w-20" /> : <Art name={PICTURE[kind]} className="mx-auto size-28 short:size-16" />}
+          {bot ? (
+            <>
+              <p className="mt-3 font-display text-2xl leading-tight">{bot.name}</p>
+              <p className="font-semibold text-gold tabular-nums">{bot.elo}</p>
+            </>
+          ) : best ? (
+            <p className="mt-3 text-muted">
+              Your best is <b className="text-ink tabular-nums">{best}</b>
+            </p>
+          ) : (
+            <p className="mt-3 text-muted">Your first run sets the score to beat.</p>
+          )}
         </div>
-      )}
-      <ul className="my-4 list-disc space-y-1.5 pl-5">
-        {kind === 'survival' ? (
-          <>
-            <li>No clock. Take all the time you need.</li>
-            <li>The third miss ends the run.</li>
-          </>
-        ) : (
-          <>
-            <li>Solve as many as you can in {MINUTES[kind]} minutes.</li>
-            <li>Every miss costs {seconds} seconds.</li>
-          </>
-        )}
-        {bot && <li>{bot.name} gets the same puzzles and rules, and really has to find the moves.</li>}
-        <li>They start easy and keep getting harder.</li>
-      </ul>
-      {!!best && <p className="mb-4 text-muted">Your best is {best}.</p>}
+        <ul className="divide-y divide-line/60 rounded-2xl bg-panel px-4">
+          {kind === 'survival' ? (
+            <>
+              <Rule Icon={Infinity}>No clock. Take all the time you need.</Rule>
+              <Rule Icon={Heart}>The third miss ends the run.</Rule>
+            </>
+          ) : (
+            <>
+              <Rule Icon={Timer}>Solve as many as you can in {MINUTES[kind]} minutes.</Rule>
+              <Rule Icon={CircleX}>Every miss costs {seconds} seconds.</Rule>
+            </>
+          )}
+          {bot && <Rule Icon={Swords}>{bot.name} gets the same puzzles and rules, and really has to find the moves.</Rule>}
+          <Rule Icon={TrendingUp}>They start easy and keep getting harder.</Rule>
+        </ul>
+      </div>
       <Button look="gold" className="min-h-14 w-full text-lg" onClick={() => setStarted(true)}>
         Start
       </Button>
     </main>
   )
 }
+
+const Rule = ({ Icon, children }: { Icon: LucideIcon; children: ReactNode }) => (
+  <li className="flex min-h-14 items-center gap-3.5 py-2.5 leading-snug">
+    <Icon size={21} className="shrink-0 text-muted" /> <span>{children}</span>
+  </li>
+)
 
 function Race({ kind, bot, onAgain }: { kind: Kind; bot?: Bot; onAgain: () => void }) {
   const [previous] = useState(() => (kind === 'battle' ? 0 : getProgress().best[kind]))

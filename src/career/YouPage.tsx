@@ -1,4 +1,4 @@
-import { ArrowRight, Dices, Pencil, UserRound } from 'lucide-react'
+import { ArrowRight, Dices, Pencil } from 'lucide-react'
 import { useId, useState } from 'react'
 import { Avatar } from '../bots/Avatar'
 import { randomAvatar } from '../bots/custom'
@@ -8,7 +8,8 @@ import { useLearnt } from '../learn/progress'
 import { useProgress } from '../puzzles/progress'
 import { useDigests } from '../report/digest'
 import { go } from '../router'
-import { Button, field } from '../ui/ui'
+import { Art } from '../ui/Art'
+import { Button, field, Head, Page } from '../ui/ui'
 import { beaten, rosterStars, settled, showRating, updateCareer, useCareer } from './career'
 import { Goals } from './Goals'
 import { MedalArt } from './Medal'
@@ -31,14 +32,14 @@ function Overview() {
   const { won, drawn, lost } = c.total
   const all = won + drawn + lost
   return (
-    <main className="mx-auto w-full max-w-5xl space-y-4 p-4 pb-10 wide:p-6">
-      <header className="flex items-center gap-4">
+    <Page title="You" size="l" up={{ label: 'Back to Home', to: () => go('home'), phone: true }} className="space-y-4">
+      <section aria-label="Profile" className="flex items-center gap-4 sm:gap-5">
         <button type="button" onClick={() => go('you', 'edit')} aria-label="Change your name and face" className="relative w-24 shrink-0 rounded-[18%] sm:w-32">
           {c.face ? (
             <Avatar spec={c.face} className="w-full" />
           ) : (
             <span className="grid aspect-square w-full place-items-center rounded-[18%] bg-raised text-muted">
-              <UserRound className="size-1/2" />
+              <Art name="you" className="size-3/4" />
             </span>
           )}
           <span className="absolute -right-1.5 -bottom-1.5 grid size-9 place-items-center rounded-full bg-gold text-ground ring-4 ring-ground">
@@ -46,14 +47,15 @@ function Overview() {
           </span>
         </button>
         <div className="min-w-0">
-          <h1 className="font-display text-3xl leading-tight [overflow-wrap:anywhere] sm:text-4xl">{c.name || 'You'}</h1>
+          <h2 className="font-display text-2xl leading-tight [overflow-wrap:anywhere] sm:text-4xl">{c.name || 'Guest'}</h2>
           <p className="text-muted">
             {earned} of {MEDALS.length} medals, {rosterStars(c)} of {ROSTER.length * 3} stars
           </p>
         </div>
-      </header>
+      </section>
 
       <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid content-start gap-4 md:grid-rows-[1fr_auto] md:content-stretch">
         <section aria-label="Your rating" className={`${card} flex flex-col`}>
           <div className="flex items-start justify-between gap-4">
             <div>
@@ -78,9 +80,6 @@ function Overview() {
                 : 'The question mark goes away after a few more games.'}
           </p>
         </section>
-        <Goals now={now} />
-      </div>
-
       <section aria-label="Your record" className={card}>
         <div className="grid grid-cols-3 text-center">
           {(
@@ -105,10 +104,14 @@ function Overview() {
           {beaten(c)} of {ROSTER.length} bots beaten <ArrowRight size={18} />
         </Button>
       </section>
+        </div>
+        <Goals now={now} />
+      </div>
+
 
       {(['Playing', 'Special wins', 'Puzzles', 'Learning'] as const).map((group) => (
         <section key={group} aria-label={`Medals: ${group}`}>
-          <h2 className="mt-6 mb-2 font-display text-xl">{group}</h2>
+          <Head>{group}</Head>
           <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-6">
             {MEDALS.filter((m) => m.group === group).map((m) => (
               <Tile key={m.id} medal={m} facts={facts} />
@@ -116,7 +119,7 @@ function Overview() {
           </ul>
         </section>
       ))}
-    </main>
+    </Page>
   )
 }
 
@@ -178,8 +181,7 @@ function Edit() {
   const [name, setName] = useState(c.name)
   const [face, setFace] = useState(() => c.face ?? randomAvatar())
   return (
-    <main className="mx-auto w-full max-w-3xl p-4 pb-0">
-      <h1 className="mb-4 font-display text-3xl">Your name and face</h1>
+    <Page title="Your name and face" up={{ label: 'Back to your profile', to: () => go('you') }} className="pb-0!">
       <form
         onSubmit={(e) => {
           e.preventDefault()
@@ -212,6 +214,6 @@ function Edit() {
           </Button>
         </div>
       </form>
-    </main>
+    </Page>
   )
 }

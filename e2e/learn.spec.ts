@@ -92,6 +92,7 @@ test('one lesson with every kind of help and mistake', async ({ page }) => {
 
 test('the hub leads to the next lesson and remembers what is done', async ({ page }) => {
   await page.goto('/')
+  await page.getByRole('button', { name: 'Skip' }).click()
   await page.getByRole('link', { name: 'Learn', exact: true }).click()
   await page.getByRole('button', { name: /^Start here/ }).click()
   await expect(page.locator('#page')).toContainText(LESSONS[0].title)
@@ -271,4 +272,12 @@ test('coordinates: find, name with buttons and keys, and a best score', async ({
   await expect(score).toHaveText('2')
   await page.getByRole('button', { name: 'Stop' }).click()
   await expect(page.getByTestId('final')).toHaveText('2')
+})
+
+test('a complete beginner goes from the welcome straight into the first lesson', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'I have never played' }).click()
+  await page.getByRole('button', { name: 'Start the first lesson' }).click()
+  await expect(page).toHaveURL(/#\/learn\/board/)
+  await expect(page.getByTestId('lesson')).toBeVisible()
 })

@@ -1,3 +1,4 @@
+import { Bot, ChessPawn, CircleUserRound, ClipboardList, GraduationCap, House, Palette, Puzzle, Settings2, type LucideIcon } from 'lucide-react'
 import { lazy, Suspense, useEffect, useLayoutEffect } from 'react'
 import { Awards } from './career/Awards'
 import { useSession } from './game/session'
@@ -15,32 +16,37 @@ import { PuzzlesPage } from './puzzles/PuzzlesPage'
 import { Settings } from './pages/Settings'
 import { applyUpdate, usePwa } from './pwa'
 import { useRoute, type Page, toTop } from './router'
-import { Art, type ArtName } from './ui/Art'
 import { Button, Logo } from './ui/ui'
 
 /** Read only when somebody opens them, so the first visit stays quick. */
-const LearnPage = lazy(() => import('./learn/LearnPage').then((m) => ({ default: m.LearnPage })))
-
-const StylePage = lazy(() => import('./style/StylePage').then((m) => ({ default: m.StylePage })))
-
-const YouPage = lazy(() => import('./career/YouPage').then((m) => ({ default: m.YouPage })))
-const ReportPage = lazy(() => import('./report/ReportPage').then((m) => ({ default: m.ReportPage })))
-const MistakesPage = lazy(() => import('./report/MistakesPage').then((m) => ({ default: m.MistakesPage })))
-const AnalysisPage = lazy(() => import('./analysis/AnalysisPage').then((m) => ({ default: m.AnalysisPage })))
+const later = {
+  learn: () => import('./learn/LearnPage'),
+  style: () => import('./style/StylePage'),
+  you: () => import('./career/YouPage'),
+  report: () => import('./report/ReportPage'),
+  mistakes: () => import('./report/MistakesPage'),
+  analysis: () => import('./analysis/AnalysisPage'),
+}
+const LearnPage = lazy(() => later.learn().then((m) => ({ default: m.LearnPage })))
+const StylePage = lazy(() => later.style().then((m) => ({ default: m.StylePage })))
+const YouPage = lazy(() => later.you().then((m) => ({ default: m.YouPage })))
+const ReportPage = lazy(() => later.report().then((m) => ({ default: m.ReportPage })))
+const MistakesPage = lazy(() => later.mistakes().then((m) => ({ default: m.MistakesPage })))
+const AnalysisPage = lazy(() => later.analysis().then((m) => ({ default: m.AnalysisPage })))
 
 /** Everything that lives under Games. */
 const GAMES: Page[] = ['import', 'replay', 'review', 'report', 'mistakes', 'analysis']
 
-const NAV: { to: Page; label: string; art: ArtName; also?: Page[]; phone?: boolean }[] = [
-  { to: 'home', label: 'Home', art: 'home', phone: true },
-  { to: 'play', label: 'Play', art: 'play', phone: true },
-  { to: 'bots', label: 'Bots', art: 'bots', also: ['bot-editor'] },
-  { to: 'puzzles', label: 'Puzzles', art: 'puzzle', phone: true },
-  { to: 'learn', label: 'Learn', art: 'learn', phone: true },
-  { to: 'import', label: 'Games', art: 'games', also: GAMES, phone: true },
-  { to: 'you', label: 'You', art: 'you' },
-  { to: 'style', label: 'Style', art: 'style' },
-  { to: 'settings', label: 'Settings', art: 'settings', also: ['credits'] },
+const NAV: { to: Page; label: string; Icon: LucideIcon; also?: Page[]; phone?: boolean }[] = [
+  { to: 'home', label: 'Home', Icon: House, phone: true },
+  { to: 'play', label: 'Play', Icon: ChessPawn, phone: true },
+  { to: 'bots', label: 'Bots', Icon: Bot, also: ['bot-editor'] },
+  { to: 'puzzles', label: 'Puzzles', Icon: Puzzle, phone: true },
+  { to: 'learn', label: 'Learn', Icon: GraduationCap, phone: true },
+  { to: 'import', label: 'Games', Icon: ClipboardList, also: GAMES, phone: true },
+  { to: 'you', label: 'You', Icon: CircleUserRound },
+  { to: 'style', label: 'Style', Icon: Palette },
+  { to: 'settings', label: 'Settings', Icon: Settings2, also: ['credits'] },
 ]
 
 /** A column at the side where there is room, only icons where there is little, and tabs under a thumb on phones. */
@@ -54,7 +60,7 @@ function Nav({ route }: { route: Page }) {
         <Logo size={32} />
         <span className="hidden font-display text-[22px] leading-none text-ink full:inline">En Pissant</span>
       </a>
-      {NAV.map(({ to, label, art, also, phone }) => (
+      {NAV.map(({ to, label, Icon, also, phone }) => (
         <a
           key={to}
           href={`#/${to}`}
@@ -62,7 +68,7 @@ function Nav({ route }: { route: Page }) {
           aria-current={route === to || also?.includes(route) ? 'page' : undefined}
           className={`group relative flex min-h-14 flex-1 flex-col items-center justify-center gap-1 text-[12px] leading-none font-semibold text-muted transition-colors hover:text-ink aria-[current]:text-ink wide:flex-none wide:rounded-xl wide:hover:bg-raised wide:aria-[current]:bg-raised full:min-h-11 full:flex-row full:justify-start full:gap-3 full:px-3 full:text-[16px] short:min-h-11 short:flex-col short:justify-center short:gap-0 short:px-0 ${phone ? '' : 'max-wide:hidden'} ${to === 'style' ? 'wide:mt-auto' : ''}`}
         >
-          <Art name={art} className="size-7 transition-[filter,opacity] max-wide:group-not-aria-[current]:opacity-60 max-wide:group-not-aria-[current]:grayscale full:size-6.5 short:size-6" />
+          <Icon strokeWidth={2} fill="currentColor" className="size-6.5 [fill-opacity:0] group-aria-[current]:text-gold group-aria-[current]:[fill-opacity:0.28] full:size-6 short:size-6" aria-hidden="true" />
           <span className="short:hidden">{label}</span>
         </a>
       ))}
@@ -77,7 +83,9 @@ export function App() {
   useEffect(() => {
     // After the app itself has settled, so the first visit stays quick.
     const t = setTimeout(() => void keepPuzzles(), 4000)
-    return () => clearTimeout(t)
+    // Fetched ahead, so that no page has to load when it is opened.
+    const u = setTimeout(() => Object.values(later).forEach((get) => void get().catch(() => {})), 2500)
+    return () => (clearTimeout(t), clearTimeout(u))
   }, [])
   // Every screen starts at its top. The tabs of the style page keep their place.
   const screen = route === 'style' ? route : `${route}/${detail}/${game?.state.config.id}`

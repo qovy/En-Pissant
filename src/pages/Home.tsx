@@ -1,4 +1,4 @@
-import { ArrowRight, Check, Play } from 'lucide-react'
+import { ArrowRight, Check, Palette, Play, Settings2, type LucideIcon } from 'lucide-react'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Board } from '../board/Board'
 import { Avatar } from '../bots/Avatar'
@@ -7,7 +7,7 @@ import { ROSTER } from '../bots/roster'
 import { beaten, nextBot, showRating, useCareer } from '../career/career'
 import { Goals } from '../career/Goals'
 import { MEDALS } from '../career/medals'
-import { Welcome } from '../career/Welcome'
+import { useMet, Welcome } from '../career/Welcome'
 import { STYLE_INFO } from '../bots/types'
 import { importPgn } from '../core/pgn'
 import { colorName } from '../core/types'
@@ -33,6 +33,7 @@ const card = 'rounded-2xl bg-panel'
 const RESULT = { won: 'Won', drawn: 'Draw', lost: 'Lost' }
 
 export function Home() {
+  const met = useMet()
   const games = useGames()
   const digests = useDigests()
   const p = useProgress()
@@ -84,6 +85,9 @@ export function Home() {
     go('review')
   }
 
+  // Asked once, on the very first visit. It must not vanish halfway, when the first answer is saved.
+  const [first] = useState(() => !c.level && !c.name && !mine && !live)
+  if (first && !met) return <Welcome />
   return (
     <main className="mx-auto w-full max-w-6xl p-4 pb-10 wide:p-6 xl:p-8">
       <header className="mb-5 flex items-center gap-3">
@@ -102,13 +106,11 @@ export function Home() {
             {c.name || greeting(new Date(now).getHours())}
           </h1>
         </div>
-        <span className="flex gap-1 wide:hidden">
-          <Round label="Style" art="style" onClick={() => go('style')} />
-          <Round label="Settings" art="settings" onClick={() => go('settings')} />
+        <span className="flex gap-2 wide:hidden">
+          <Round label="Style" Icon={Palette} onClick={() => go('style')} />
+          <Round label="Settings" Icon={Settings2} onClick={() => go('settings')} />
         </span>
       </header>
-
-      {!c.level && !mine && !live && <Welcome className="mb-4" />}
 
       <div className="grid gap-4 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
         <section aria-label="Today's puzzle" className={`${card} overflow-hidden p-3 sm:p-4 max-md:order-2`} data-testid="home-daily">
@@ -264,9 +266,9 @@ export function Home() {
   )
 }
 
-const Round = ({ label, art, onClick }: { label: string; art: ArtName; onClick: () => void }) => (
-  <button type="button" aria-label={label} onClick={onClick} className="grid size-11 place-items-center rounded-full hover:bg-raised">
-    <Art name={art} className="size-8" />
+const Round = ({ label, Icon, onClick }: { label: string; Icon: LucideIcon; onClick: () => void }) => (
+  <button type="button" aria-label={label} onClick={onClick} className="grid size-11 place-items-center rounded-full bg-raised text-ink hover:bg-line">
+    <Icon size={21} />
   </button>
 )
 

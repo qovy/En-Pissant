@@ -88,14 +88,6 @@
     0 1px 2px rgb(40 25 0 / 0.07),
     0 14px 28px -20px rgb(40 25 0 / 0.35);
 }
-.bg-gold:is(button, a),
-label:has(:checked).has-checked\:bg-gold,
-[aria-pressed='true'].aria-pressed\:bg-gold,
-[aria-selected='true'].aria-selected\:bg-gold {
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.32),
-    0 1px 2px rgb(0 0 0 / 0.3);
-}
 [data-theme='light'] {
   --color-good: #3c7a1a;
 }
@@ -127,6 +119,105 @@ label:has(:checked).has-checked\:bg-gold,
 }
 button:not(:disabled, .ep-key, .bg-gold, .bg-raised, .bg-danger):active {
   opacity: 0.75;
+}
+/* What is chosen wears a gold ring. Solid gold is kept for the one thing to press next. */
+.ep-pick:is([aria-pressed='true'], :has(:checked)),
+.ep-pick:is([aria-pressed='true'], :has(:checked)):is(button, a):not(.bg-transparent, .rounded-full) {
+  background: color-mix(in srgb, var(--color-gold) 17%, var(--color-panel));
+  color: var(--color-ink);
+  box-shadow: inset 0 0 0 2px var(--color-gold);
+}
+/* Two or more views of the same thing: a groove with a slider in it. */
+.ep-seg {
+  background: color-mix(in srgb, var(--color-ground) 70%, #000);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-line) 55%, transparent);
+}
+.ep-seg > * {
+  color: var(--color-muted);
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.ep-seg > *:is([aria-selected='true'], :has(:checked)) {
+  background: var(--color-line);
+  color: var(--color-ink);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.09),
+    0 1px 3px rgb(0 0 0 / 0.35);
+}
+[data-theme='light'] .ep-seg {
+  background: var(--color-raised);
+}
+[data-theme='light'] .ep-seg > *:is([aria-selected='true'], :has(:checked)) {
+  background: var(--color-panel);
+  box-shadow: 0 1px 3px rgb(40 25 0 / 0.25);
+}
+/* The top bar stays while a page scrolls on phones, with a line under it once something has gone beneath. */
+@media not ((min-width: 1024px) or ((min-width: 560px) and (max-height: 520px) and (orientation: landscape))) {
+  .ep-bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  html:not([data-backdrop]) .ep-bar {
+    background: var(--color-ground);
+  }
+  html[data-backdrop] .ep-bar {
+    position: static;
+  }
+  @supports (animation-timeline: scroll()) {
+    .ep-bar {
+      animation: ep-bar linear both;
+      animation-timeline: scroll();
+      animation-range: 0 24px;
+    }
+  }
+}
+@keyframes ep-bar {
+  to {
+    box-shadow: 0 1px 0 var(--color-line);
+  }
+}
+/* Windows rise out of the bottom edge on phones, where a thumb reaches them. */
+dialog::backdrop {
+  background: rgb(0 0 0 / 0.6);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ep-sheet[open] {
+    animation: ep-sheet 0.2s cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  .ep-sheet[open]::backdrop {
+    animation: ep-fade 0.2s;
+  }
+}
+@media (max-width: 639px) and (min-height: 521px) {
+  .ep-sheet {
+    inset: var(--screen, 100dvh) 0 auto;
+    margin: 0;
+    width: 100%;
+    max-width: none;
+    max-height: calc(var(--room) - 1rem);
+    translate: 0 -100%;
+    border-radius: var(--radius-3xl) var(--radius-3xl) 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+@keyframes ep-sheet {
+  from {
+    opacity: 0;
+    transform: translateY(2.5rem);
+  }
+}
+@keyframes ep-fade {
+  from {
+    opacity: 0;
+  }
+}
+/* A board that fills a phone from edge to edge has square corners, like the screen it lies in. */
+@media (max-width: 559px) {
+  [data-focus] .board-box :is(.ep-frame, .ep-board) {
+    border-radius: 0 !important;
+  }
 }
 /* Every screen arrives with a small lift instead of just being there. */
 @media (prefers-reduced-motion: no-preference) {
@@ -540,9 +631,6 @@ button:not(:disabled, .ep-key, .bg-gold, .bg-raised, .bg-danger):active {
   margin-inline: auto;
 }
 
-dialog::backdrop {
-  background: rgb(10 8 3 / 0.7);
-}
 
 /* ---------- Lessons ---------- */
 

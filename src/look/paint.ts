@@ -104,6 +104,7 @@ export function applyLook(look: Look) {
   root.style.colorScheme = dark ? 'dark' : 'light'
   root.dataset.theme = dark ? 'dark' : 'light'
   root.dataset.panel = look.panel
+  root.toggleAttribute('data-backdrop', !!BACKGROUNDS[look.back]?.draw || isOwnId(look.back))
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', tokens.ground)
   const photo = isOwnId(look.back) && getImage(look.back)
   const pattern = BACKGROUNDS[look.back]?.draw

@@ -110,7 +110,7 @@ export default defineConfig(({ mode }) => {
               // Includes the engine, so playing the computer works offline after the first visit.
               globPatterns: ['**/*.{js,css,html,svg,png,woff2,wasm,txt}'],
               // The app keeps these itself, once it is up and running.
-              globIgnores: ['puzzles/**'],
+              globIgnores: ['puzzles/**', 'launch/**'],
               maximumFileSizeToCacheInBytes: 5_000_000,
             },
             manifest: {

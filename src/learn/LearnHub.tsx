@@ -1,8 +1,7 @@
 import { Check } from 'lucide-react'
 import { useState } from 'react'
 import { go } from '../router'
-import { Art } from '../ui/Art'
-import { Card } from '../ui/ui'
+import { Card, Page } from '../ui/ui'
 import { COURSES } from './courses'
 import { DRILLS } from './drills'
 import { Drop } from './LessonPage'
@@ -21,11 +20,8 @@ export function LearnHub() {
   const here = next && SECTIONS.find((s) => s.lessons.includes(next))!.id
 
   return (
-    <main className="mx-auto w-full max-w-4xl p-4 pb-10 wide:p-6">
-      <h1 className="mb-1 flex items-center gap-3 font-display text-3xl font-semibold">
-        <Art name="learn" className="size-10" /> Learn
-      </h1>
-      <p className="mb-3 text-muted">
+    <Page title="Learn" size="l">
+      <p className="mb-4 text-muted">
         {finished ? `${finished} of ${LESSONS.length} lessons done.` : `${LESSONS.length} short lessons, from the very first move to advanced ideas.`} Start wherever you like.
       </p>
       <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
@@ -91,6 +87,6 @@ export function LearnHub() {
           </details>
         )
       })}
-    </main>
+    </Page>
   )
 }

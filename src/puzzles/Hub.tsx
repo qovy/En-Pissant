@@ -6,8 +6,7 @@ import { useDigests } from '../report/digest'
 import { dueMistakes, ownMistakes } from '../report/stats'
 import { go } from '../router'
 import { useGames } from '../storage/games'
-import { Art } from '../ui/Art'
-import { Card, Dialog } from '../ui/ui'
+import { Card, Dialog, Head, Page } from '../ui/ui'
 import { useKept } from './offline'
 import { dailyStreak, dayKey, dueNow, useProgress } from './progress'
 import { puzzles } from './source'
@@ -62,11 +61,7 @@ export function Hub() {
   const bots = [...ROSTER, ...mine].sort((a, b) => a.elo - b.elo)
 
   return (
-    <main className="mx-auto w-full max-w-5xl p-4 pb-10 wide:p-6">
-      <h1 className="mb-3 flex items-center gap-3 font-display text-3xl font-semibold">
-        <Art name="puzzle" className="size-9" /> Puzzles
-      </h1>
-
+    <Page title="Puzzles" size="l">
       <section aria-label="Your progress" className="mb-3 rounded-2xl bg-panel p-4">
         <div className="flex items-end justify-between gap-4">
           <div>
@@ -132,7 +127,7 @@ export function Hub() {
         return (
           !!themes.length && (
             <section key={g.title}>
-              <h2 className="mt-6 mb-2 font-display text-xl font-semibold">{g.title}</h2>
+              <Head>{g.title}</Head>
               <ul className="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
                 {themes.map(([k, t]) => {
                   const mine = p.themes[k]
@@ -180,6 +175,6 @@ export function Hub() {
           ))}
         </ul>
       </Dialog>
-    </main>
+    </Page>
   )
 }

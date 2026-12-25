@@ -40,7 +40,7 @@ export function FacePicker({ value, onChange }: { value: AvatarSpec; onChange: (
   const part = PARTS.find((p) => p.key === tab)
   return (
     <section className="min-w-0 rounded-2xl bg-panel p-3">
-      <div className="mb-3 flex gap-1 overflow-x-auto [scrollbar-width:none]" role="tablist" aria-label="Avatar parts">
+      <div className="mb-3 ep-seg flex gap-1 overflow-x-auto rounded-xl p-1 [scrollbar-width:none]" role="tablist" aria-label="Avatar parts">
         {[...PARTS, { key: 'colours' as const, label: 'Colours' }].map((p) => (
           <button
             key={p.key}
@@ -48,7 +48,7 @@ export function FacePicker({ value, onChange }: { value: AvatarSpec; onChange: (
             role="tab"
             aria-selected={tab === p.key}
             onClick={() => setTab(p.key)}
-            className="min-h-11 shrink-0 rounded-xl px-3 font-semibold text-muted hover:text-ink aria-selected:bg-gold aria-selected:text-ground"
+            className="min-h-11 shrink-0 grow rounded-lg px-3 font-semibold text-muted hover:text-ink"
           >
             {p.label}
           </button>

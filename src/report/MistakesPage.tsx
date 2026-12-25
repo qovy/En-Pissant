@@ -7,7 +7,7 @@ import { useLiveEngine } from '../review/live'
 import { RetryMistakes, type Case, type Outcome } from '../review/RetryMistakes'
 import { go } from '../router'
 import { getGames } from '../storage/games'
-import { Button } from '../ui/ui'
+import { Button, Page } from '../ui/ui'
 import { CheckGames } from './CheckGames'
 import { getDigests, practised, updateDigests, useDigests } from './digest'
 import { dueMistakes, ownMistakes, type OwnMistake } from './stats'
@@ -59,11 +59,13 @@ export function MistakesPage() {
   const learnt = all.filter((m) => m.mistake.learnt).length
   const later = all.filter((m) => !m.mistake.learnt && m.mistake.due > now).sort((a, b) => a.mistake.due - b.mistake.due)
   return (
-    <main className="mx-auto w-full max-w-xl space-y-4 p-4 pb-10">
-      <h1 className="font-display text-3xl font-semibold">Your mistakes</h1>
-      <p className="text-muted">
-        Positions from your own games where you went wrong. Find a better move, and each one comes back after a few days, then after weeks, until it sticks.
-      </p>
+    <Page
+      title="Your mistakes"
+      size="s"
+      up={{ label: 'Back to Games', to: () => go('import') }}
+      lead="Positions from your own games where you went wrong. Find a better move, and each one comes back after a few days, then after weeks, until it sticks."
+      className="space-y-4"
+    >
       {all.length ? (
         <>
           <dl className="grid grid-cols-3 gap-2 text-center" data-testid="mistake-counts">
@@ -74,7 +76,7 @@ export function MistakesPage() {
             ].map(([n, label]) => (
               <div key={label} className="flex flex-col-reverse rounded-2xl bg-panel p-3">
                 <dt className="text-sm text-muted">{label}</dt>
-                <dd className="text-3xl font-extrabold text-gold tabular-nums">{n}</dd>
+                <dd className="text-3xl font-extrabold tabular-nums">{n}</dd>
               </div>
             ))}
           </dl>
@@ -104,6 +106,6 @@ export function MistakesPage() {
       <Button className="w-full bg-transparent text-muted" onClick={() => go('report')}>
         See your report
       </Button>
-    </main>
+    </Page>
   )
 }

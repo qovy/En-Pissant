@@ -40,13 +40,13 @@ export function CheckGames() {
       </div>
     )
   return (
-    <div className="rounded-2xl bg-panel p-4">
-      <p className="mb-3">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl bg-panel p-3 pl-4">
+      <p className="min-w-44 flex-1 leading-snug">
         {s.broken && 'The chess engine stopped working. '}
         {left === 1 ? 'One of your games has' : `${left} of your games have`} not been checked yet.
       </p>
-      <div className="flex gap-2">
-        <Button look="gold" className="flex-1" onClick={() => checker.start(left > SOME * 2 ? SOME : undefined)}>
+      <div className={`flex gap-2 ${left > SOME * 2 ? 'w-full sm:w-auto' : ''}`}>
+        <Button className="flex-1" onClick={() => checker.start(left > SOME * 2 ? SOME : undefined)}>
           <Search size={18} /> {left > SOME * 2 ? `Check the newest ${SOME}` : left === 1 ? 'Check it' : `Check all ${left}`}
         </Button>
         {left > SOME * 2 && (

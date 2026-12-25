@@ -1,8 +1,10 @@
-import { Paintbrush } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { playSound } from '../sound/sound'
 import { setSetting, useSettings, type Settings as S } from '../storage/settings'
 import { install, isInstalled, usePwa } from '../pwa'
-import { Button, Toggle } from '../ui/ui'
+import { go } from '../router'
+import { Art } from '../ui/Art'
+import { Button, Page, Toggle } from '../ui/ui'
 import { BackupCard } from './Backup'
 
 type Flag = { [K in keyof S]: S[K] extends boolean ? K : never }[keyof S]
@@ -15,15 +17,14 @@ export function Settings() {
   )
   const onDisk = location.protocol === 'file:'
   return (
-    <main className="mx-auto w-full max-w-xl p-4 pb-10">
-      <h1 className="mb-4 font-display text-3xl font-semibold">Settings</h1>
-
-      <a href="#/style" className="mb-5 flex min-h-16 items-center gap-3 rounded-2xl bg-gold p-3 text-ground hover:bg-gold-lit">
-        <Paintbrush size={30} />
-        <span>
-          <span className="block font-display text-xl leading-tight font-semibold">Make it yours</span>
-          <span className="text-sm font-medium">Pieces, boards, colours, effects, sounds and layout</span>
+    <Page title="Settings" size="s" up={{ label: 'Back to Home', to: () => go('home'), phone: true }}>
+      <a href="#/style" className="mb-6 flex min-h-17 items-center gap-3.5 rounded-2xl bg-panel px-4 py-3 hover:bg-raised">
+        <Art name="style" className="size-10" />
+        <span className="flex-1">
+          <span className="block leading-tight font-semibold">Make it yours</span>
+          <span className="text-sm text-muted">Pieces, boards, colours, effects, sounds and layout</span>
         </span>
+        <ArrowRight size={19} className="shrink-0 text-muted" />
       </a>
 
       <Group title="Playing">
@@ -88,15 +89,15 @@ export function Settings() {
           Credits and licences
         </a>
       </p>
-    </main>
+    </Page>
   )
 }
 
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="mb-5">
-      <h2 className="mb-1 font-display text-lg font-semibold text-gold">{title}</h2>
-      <div className="divide-y divide-line rounded-2xl bg-panel px-4">{children}</div>
+    <section className="mb-6">
+      <h2 className="mb-2 ml-1 text-sm font-semibold text-muted">{title}</h2>
+      <div className="divide-y divide-line/60 rounded-2xl bg-panel px-4">{children}</div>
     </section>
   )
 }

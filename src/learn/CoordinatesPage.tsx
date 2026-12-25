@@ -221,7 +221,7 @@ function Keys(props: { label: string; keys: string[]; picked: string | null; dis
           disabled={props.disabled}
           aria-pressed={props.picked === k}
           onClick={() => props.onPick(k)}
-          className="min-h-12 rounded-lg bg-raised text-lg font-semibold hover:bg-line disabled:opacity-45 aria-pressed:bg-gold aria-pressed:text-ground"
+          className="min-h-12 rounded-lg bg-raised text-lg font-semibold hover:bg-line disabled:opacity-45 ep-pick"
         >
           {k}
         </button>

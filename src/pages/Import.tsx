@@ -8,9 +8,8 @@ import { go } from '../router'
 import { dropGame, useGames, type SavedGame } from '../storage/games'
 import { useDigests } from '../report/digest'
 import { dueMistakes, outcomeOf, ownMistakes } from '../report/stats'
-import { Art } from '../ui/Art'
 import { Outcome } from '../ui/Outcome'
-import { Button, Card, field } from '../ui/ui'
+import { Button, Card, field, Head, Page } from '../ui/ui'
 import { AddGames } from './AddGames'
 import { openReplay } from './replayState'
 import { startPosition } from './startPosition'
@@ -29,7 +28,7 @@ export function Import() {
   const saved = useGames()
   const digests = useDigests()
   const slips = dueMistakes(ownMistakes(saved, digests), Date.now()).length
-  const [listed, setListed] = useState(50)
+  const [listed, setListed] = useState(12)
   const [text, setText] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [games, setGames] = useState<string[]>([])
@@ -68,11 +67,8 @@ export function Import() {
   const tag = (pgn: string, name: string) => new RegExp(`\\[\\s*${name}\\s+"([^"]*)"`).exec(pgn)?.[1] || '?'
 
   return (
-    <main className="mx-auto w-full max-w-2xl p-4">
-      <h1 className="flex items-center gap-3 font-display text-3xl font-semibold">
-        <Art name="games" className="size-9" /> Games
-      </h1>
-      <div className="mt-3 grid gap-2 sm:grid-cols-3">
+    <Page title="Games">
+      <div className="grid gap-2 sm:grid-cols-3">
         <Card art="report" title="Your report" onClick={() => go('report')}>
           What you do well, and what to work on
         </Card>
@@ -83,17 +79,18 @@ export function Import() {
           Any position, with Stockfish
         </Card>
       </div>
-      <section aria-label="Your games" className="mt-3 mb-8">
+      <section aria-label="Your games" className="mb-8">
+        <Head>Your games</Head>
         {saved.length ? (
-          <ul data-testid="your-games" className="max-h-96 space-y-1.5 overflow-y-auto">
+          <ul data-testid="your-games" className="divide-y divide-line/60 overflow-hidden rounded-2xl bg-panel">
             {saved.slice(0, listed).map((g) => {
               const o = outcome(g)
               return (
-                <li key={g.id} className="flex rounded-xl bg-panel">
+                <li key={g.id} className="flex">
                   <button
                     type="button"
                     onClick={() => openGame(g.pgn, 'review', g.you)}
-                    className="flex min-h-17 min-w-0 flex-1 items-center gap-4 rounded-xl px-3 py-2 text-left hover:bg-raised"
+                    className="flex min-h-17 min-w-0 flex-1 items-center gap-4 px-3 py-2 text-left hover:bg-raised sm:px-4"
                   >
                     <Outcome name={g.you === 'w' ? g.black : g.you ? g.white : ''} how={outcomeOf(g)} />
                     <span className="min-w-0 flex-1">
@@ -110,7 +107,7 @@ export function Import() {
                     type="button"
                     aria-label={`Remove the game ${g.white} vs ${g.black} from this list`}
                     onClick={() => dropGame(g.id)}
-                    className="grid w-12 shrink-0 place-items-center rounded-xl text-muted hover:bg-raised hover:text-ink"
+                    className="grid w-12 shrink-0 place-items-center text-muted hover:bg-raised hover:text-ink"
                   >
                     <Trash2 size={18} />
                   </button>
@@ -118,8 +115,8 @@ export function Import() {
               )
             })}
             {saved.length > listed && (
-              <li>
-                <Button className="w-full" onClick={() => setListed(listed + 100)}>
+              <li className="p-2">
+                <Button className="w-full bg-transparent text-gold" onClick={() => setListed(listed + 50)}>
                   Show more of your {saved.length} games
                 </Button>
               </li>
@@ -130,7 +127,7 @@ export function Import() {
         )}
       </section>
 
-      <h2 className="font-display text-2xl font-semibold">Import a game or position</h2>
+      <Head>Import a game or position</Head>
       <p className="mt-1 mb-4 text-muted">
         Paste a game (PGN) to replay and review it, or a position (FEN) to play on from it. A file with many games, such as your history from chess.com or Lichess, can be added to your games in one go.
       </p>
@@ -198,6 +195,6 @@ export function Import() {
       )}
 
       {leaveDialog}
-    </main>
+    </Page>
   )
 }

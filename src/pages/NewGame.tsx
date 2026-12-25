@@ -82,7 +82,7 @@ export function NewGame() {
       type="button"
       aria-pressed={time === value}
       onClick={() => set({ time: value })}
-      className="min-h-11 rounded-xl bg-raised px-2 font-semibold tabular-nums hover:bg-line aria-pressed:bg-gold aria-pressed:text-ground"
+      className="min-h-11 rounded-xl bg-raised px-2 font-semibold tabular-nums hover:bg-line ep-pick"
     >
       {label}
     </button>
@@ -104,10 +104,8 @@ export function NewGame() {
             start()
           }}
         >
-          <div className="space-y-5 p-4 wide:flex-1 wide:overflow-y-auto">
-            <h1 className="flex items-center gap-3 font-display text-3xl leading-none font-semibold">
-              <Art name="play" className="size-9" /> New game
-            </h1>
+          <div className="space-y-5 px-4 pt-2 pb-4 wide:flex-1 wide:overflow-y-auto">
+            <h1 className="flex min-h-11 items-center font-display text-[1.75rem] leading-none">New game</h1>
             {custom && (
               <div className="flex items-center justify-between gap-2 rounded-xl bg-raised py-1 pr-1 pl-3 text-sm">
                 Starting from your imported position
@@ -152,12 +150,12 @@ export function NewGame() {
             {opponent === 'coach' && (
               <>
                 <fieldset>
-                  <legend className="mb-2 font-semibold">Your coach</legend>
+                  <legend className="mb-2 text-sm font-semibold text-muted">Your coach</legend>
                   <div className="grid grid-cols-4 gap-1.5">
                     {COACHES.map((c) => (
                       <label
                         key={c.id}
-                        className="flex flex-col items-center rounded-2xl bg-raised p-1.5 text-center text-xs leading-tight font-semibold hover:bg-line has-checked:bg-gold has-checked:text-ground has-focus-visible:outline-3 has-focus-visible:outline-gold-lit"
+                        className="flex flex-col items-center rounded-2xl bg-raised p-1.5 text-center text-xs leading-tight font-semibold hover:bg-line ep-pick has-focus-visible:outline-3 has-focus-visible:outline-gold-lit"
                       >
                         <input
                           type="radio"
@@ -200,7 +198,7 @@ export function NewGame() {
               />
             ) : (
               <fieldset>
-                <legend className="mb-2 font-semibold">Names (optional)</legend>
+                <legend className="mb-2 text-sm font-semibold text-muted">Names (optional)</legend>
                 <div className="grid grid-cols-2 gap-2">
                   {(['w', 'b'] as const).map((c) => (
                     <input
@@ -218,7 +216,7 @@ export function NewGame() {
               </fieldset>
             )}
             <fieldset>
-              <legend className="mb-2 font-semibold">Time for each player</legend>
+              <legend className="mb-2 text-sm font-semibold text-muted">Time for each player</legend>
               <div className="space-y-2">
                 {PRESETS.map(({ speed, label, options }) => (
                   <div key={speed} className="grid grid-cols-[4.75rem_repeat(3,1fr)] items-center gap-1.5">

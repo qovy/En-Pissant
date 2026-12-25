@@ -25,6 +25,10 @@ const open = async (page: Page) => {
 test('saying how well you play picks an opponent of your strength', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'I play a lot' }).click()
+  // Then a look. It is put on straight away, so the page turns light here.
+  await page.getByRole('button', { name: 'Clean paper' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  await page.getByRole('button', { name: 'Let’s play' }).click()
   await expect(page.getByTestId('welcome')).toHaveCount(0)
   await expect(page.getByTestId('home-play')).toContainText(/1[34]00/)
   await expect(page.getByTestId('home-stats')).toContainText('1400?')

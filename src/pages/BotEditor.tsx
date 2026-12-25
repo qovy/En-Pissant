@@ -8,7 +8,7 @@ import { OPENINGS } from '../bots/openings'
 import { STYLE_INFO, STYLES, type Bot, type Style } from '../bots/types'
 import { useLeaveGame } from '../game/LeaveGame'
 import { go } from '../router'
-import { Button, field } from '../ui/ui'
+import { Button, field, Page } from '../ui/ui'
 import { readPrefs, writePrefs } from './newGamePrefs'
 
 const talk = (c: number) =>
@@ -63,9 +63,7 @@ function Form({ existing }: { existing?: Bot }) {
   }
 
   return (
-    <main className="mx-auto w-full max-w-3xl p-4 pb-0">
-      <h1 className="mb-4 font-display text-3xl font-semibold">{existing ? `Edit ${existing.name}` : 'Create a bot'}</h1>
-
+    <Page title={existing ? `Edit ${existing.name}` : 'Create a bot'} up={{ label: 'Back to Bots', to: () => go('bots') }} className="pb-0!">
       <div className="grid gap-5 md:grid-cols-[15rem_1fr]">
         <div className="flex items-center gap-4 md:block">
           <Avatar spec={bot.avatar} className="w-32 shrink-0 md:w-full" />
@@ -99,7 +97,7 @@ function Form({ existing }: { existing?: Bot }) {
             {STYLES.map((s: Style) => (
               <label
                 key={s}
-                className="block rounded-xl bg-panel px-4 py-2.5 has-checked:bg-gold has-checked:text-ground has-focus-visible:outline-3 has-focus-visible:outline-gold-lit"
+                className="block rounded-xl bg-panel px-4 py-2.5 ep-pick has-focus-visible:outline-3 has-focus-visible:outline-gold-lit"
               >
                 <input type="radio" name="style" className="peer sr-only" checked={bot.style === s} onChange={() => set({ style: s })} />
                 <span className="block font-semibold">{STYLE_INFO[s].name}</span>
@@ -124,7 +122,7 @@ function Form({ existing }: { existing?: Bot }) {
                       type="button"
                       aria-pressed={on}
                       onClick={() => set({ openings: on ? bot.openings.filter((x) => x !== o.id) : [...bot.openings, o.id] })}
-                      className="min-h-11 rounded-xl bg-raised px-3 text-sm font-medium hover:bg-line aria-pressed:bg-gold aria-pressed:text-ground"
+                      className="min-h-11 rounded-xl bg-raised px-3 text-sm font-medium hover:bg-line ep-pick"
                     >
                       {o.name}
                     </button>
@@ -170,6 +168,6 @@ function Form({ existing }: { existing?: Bot }) {
         </div>
       </div>
       {leaveDialog}
-    </main>
+    </Page>
   )
 }

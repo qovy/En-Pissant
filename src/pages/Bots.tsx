@@ -9,7 +9,7 @@ import { beaten, rosterStars, starsOf, useCareer } from '../career/career'
 import { Stars, STAR_TEXT } from '../career/Stars'
 import { useLeaveGame } from '../game/LeaveGame'
 import { go } from '../router'
-import { Button, Dialog } from '../ui/ui'
+import { Button, Dialog, Page } from '../ui/ui'
 import { readPrefs, writePrefs } from './newGamePrefs'
 
 const GROUPS: { title: string; from: number; to: number }[] = [
@@ -85,22 +85,25 @@ export function Bots() {
   )
 
   return (
-    <main className="mx-auto w-full max-w-6xl p-4 pb-10 wide:p-6">
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <h1 className="font-display text-3xl font-semibold">Bots</h1>
-        <p className="flex items-center gap-4 font-semibold" data-testid="bots-progress">
-          <span>
-            <b className="text-gold tabular-nums">{beaten(career)}</b> of {ROSTER.length} beaten
+    <Page
+      title="Bots"
+      size="l"
+      up={{ label: 'Back to Home', to: () => go('home'), phone: true }}
+      aside={
+        <p className="flex shrink-0 items-center gap-3 text-sm font-semibold sm:gap-4 sm:text-base" data-testid="bots-progress">
+          <span className="text-muted">
+            <span className="text-ink tabular-nums">{beaten(career)}</span> of {ROSTER.length} beaten
           </span>
           <span className="flex items-center gap-1.5">
             <Star size={17} fill="currentColor" className="text-gold" />
             <span className="tabular-nums">
-              {rosterStars(career)} of {ROSTER.length * 3}
+              {rosterStars(career)}
+              <span className="max-[400px]:sr-only"> of {ROSTER.length * 3}</span>
             </span>
           </span>
         </p>
-      </div>
-
+      }
+    >
       {!!mine.length && yours}
       {GROUPS.map((g) => (
         <section key={g.title}>
@@ -171,6 +174,6 @@ export function Bots() {
         )}
       </Dialog>
       {leaveDialog}
-    </main>
+    </Page>
   )
 }

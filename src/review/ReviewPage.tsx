@@ -213,7 +213,7 @@ function Screen({ game, pgn, you }: { game: ImportedGame; pgn: string; you: Colo
           <h2 className="sr-only">
             Review of {game.white} against {game.black}
           </h2>
-          <div role="tablist" aria-label="Review" className="-order-2 grid shrink-0 grid-cols-2 gap-1 rounded-xl bg-raised p-1">
+          <div role="tablist" aria-label="Review" className="ep-seg -order-2 grid shrink-0 grid-cols-2 gap-1 rounded-xl p-1">
             {(['report', 'moves'] as const).map((t) => (
               <button
                 key={t}
@@ -221,7 +221,7 @@ function Screen({ game, pgn, you }: { game: ImportedGame; pgn: string; you: Colo
                 role="tab"
                 aria-selected={tab === t}
                 onClick={() => setTab(t)}
-                className="min-h-10 rounded-lg font-semibold aria-selected:bg-gold aria-selected:text-ground"
+                className="min-h-10 rounded-lg font-semibold"
               >
                 {t === 'report' ? 'Report' : 'Move by move'}
               </button>

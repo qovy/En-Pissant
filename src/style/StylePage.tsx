@@ -5,6 +5,7 @@ import { DEFAULT_POSITION } from '../core/rules'
 import type { Square } from '../core/types'
 import { canUndo, undoLook, useLook } from '../look/look'
 import { go } from '../router'
+import { PanelHead } from '../ui/ui'
 import { playSound } from '../sound/sound'
 import { useSettings } from '../storage/settings'
 import { BoardTab } from './BoardTab'
@@ -53,6 +54,9 @@ export function StylePage({ tab }: { tab: string | null }) {
 
   return (
     <div className="mx-auto flex w-full max-w-[1400px] flex-col wide:h-full wide:flex-row wide:in-data-[panel=left]:flex-row-reverse wide:justify-center wide:gap-6 wide:px-6 wide:py-4 short:gap-3 short:px-3 short:py-1">
+      <div className="px-4 wide:hidden">
+        <PanelHead back="Back to Home" onBack={() => go('home')} title="Style" />
+      </div>
       <div className="sticky top-0 z-20 w-full bg-ground pb-2 max-wide:shadow-[0_6px_10px_-6px_rgb(0_0_0/0.5)] [--board-max:min(100vw,calc(var(--room)*0.4))] wide:static wide:w-auto wide:flex-[0_1_calc(var(--room)-8.5rem)] wide:bg-transparent wide:pb-0 wide:[--board-max:calc(var(--room)-8.5rem)] short:flex-[0_1_calc(var(--room)-7rem)] short:[--board-max:calc(var(--room)-7rem)]">
         <div className="board-box">
           <Board fen={shot.fen} orientation="w" lastMove={shot.last} />
@@ -91,7 +95,7 @@ export function StylePage({ tab }: { tab: string | null }) {
           ))}
         </nav>
         <div key={now.id} className="space-y-5 p-3 pb-10 wide:min-h-0 wide:flex-1 wide:overflow-y-auto wide:p-4" data-testid={`tab-${now.id}`}>
-          <h1 className="sr-only">Style: {now.label}</h1>
+          <h2 className="sr-only">{now.label}</h2>
           <now.Tab />
         </div>
       </aside>
@@ -164,7 +168,7 @@ export function Chips<T extends string>(props: { label: string; options: Record<
           type="button"
           aria-pressed={props.value === id}
           onClick={() => props.onPick(id)}
-          className="min-h-11 rounded-xl bg-raised px-3.5 font-medium hover:bg-line aria-pressed:bg-gold aria-pressed:text-ground"
+          className="min-h-11 rounded-xl bg-raised px-3.5 font-medium hover:bg-line ep-pick"
         >
           {name}
         </button>

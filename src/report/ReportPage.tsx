@@ -5,7 +5,7 @@ import { colorName, type Color } from '../core/types'
 import { openReplay } from '../pages/replayState'
 import { go } from '../router'
 import { useGames, type SavedGame } from '../storage/games'
-import { Button, Choices } from '../ui/ui'
+import { Button, Choices, Page } from '../ui/ui'
 import { CheckGames } from './CheckGames'
 import { KINDS, PHASES, useDigests } from './digest'
 import { dueMistakes, ownMistakes, report, weakest, type Report, type Tally } from './stats'
@@ -31,8 +31,7 @@ export function ReportPage() {
   const weak = weakest(r.phases)
 
   return (
-    <main className="mx-auto w-full max-w-6xl space-y-4 p-4 pb-10 wide:p-6">
-      <h1 className="font-display text-3xl font-semibold">Your report</h1>
+    <Page title="Your report" size="l" up={{ label: 'Back to Games', to: () => go('import') }} className="space-y-4">
       {!own ? (
         <>
           <p className="rounded-2xl bg-panel p-4">
@@ -132,7 +131,7 @@ export function ReportPage() {
           </div>
         </>
       )}
-    </main>
+    </Page>
   )
 }
 

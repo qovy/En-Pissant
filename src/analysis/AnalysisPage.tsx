@@ -227,7 +227,7 @@ function Setup(props: { fen: string; side: Color; onClose: () => void; onDone: (
             )}
           </div>
           <div className="grid grid-cols-3 gap-2">
-            <Button aria-pressed={!hand} className="aria-pressed:bg-gold aria-pressed:text-ground" onClick={() => setHand(null)}>
+            <Button aria-pressed={!hand} className="ep-pick" onClick={() => setHand(null)}>
               <Eraser size={18} /> Remove
             </Button>
             <Button onClick={() => load(`${EMPTY} w - - 0 1`)}>Empty</Button>

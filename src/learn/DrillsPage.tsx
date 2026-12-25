@@ -8,7 +8,8 @@ import type { MoveInput, Square } from '../core/types'
 import { Layout } from '../game/Layout'
 import { go } from '../router'
 import { playSound } from '../sound/sound'
-import { Button, PanelHead } from '../ui/ui'
+import { MiniBoard } from '../board/MiniBoard'
+import { Button, Head, Page, PanelHead } from '../ui/ui'
 import { DRILL_GROUPS, DRILLS, HOLD, sideOf, type Drill } from './drills'
 import { Drop } from './LessonPage'
 import { judge, played, put, putMove, start, takeBack, yourTurn } from './practice'
@@ -17,22 +18,21 @@ import { mark, updateLearnt, useLearnt } from './progress'
 export function DrillsPage() {
   const { endgames } = useLearnt()
   return (
-    <main className="mx-auto w-full max-w-3xl p-4 pb-10">
-      <PanelHead back="Back to Learn" onBack={() => go('learn')} title="Endgame practice" />
-      <p className="mt-1 text-muted">Play them out against Stockfish at full strength. If a move lets the goal slip away, you are told at once.</p>
+    <Page title="Endgame practice" size="l" up={{ label: 'Back to Learn', to: () => go('learn') }} lead="Play them out against Stockfish at full strength. If a move lets the goal slip away, you are told at once.">
       {DRILL_GROUPS.map((g) => (
         <section key={g.title}>
-          <h2 className="mt-5 mb-2 font-display text-xl font-semibold">{g.title}</h2>
-          <ul className="grid gap-1.5 sm:grid-cols-2">
+          <Head>{g.title}</Head>
+          <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
             {g.drills.map((d) => (
               <li key={d.id}>
-                <button type="button" onClick={() => go('learn', `endgame-${d.id}`)} className="flex h-full min-h-15 w-full items-center gap-3 rounded-xl bg-panel px-3 py-2 text-left hover:bg-raised">
+                <button type="button" onClick={() => go('learn', `endgame-${d.id}`)} className="flex h-full w-full items-center gap-3.5 rounded-2xl bg-panel p-2.5 text-left hover:bg-raised">
+                  <MiniBoard fen={d.fen} side={sideOf(d)} className="w-24" />
                   <span className="min-w-0 flex-1">
-                    <span className="block font-medium">
+                    <span className="flex flex-wrap items-center gap-x-2 leading-tight font-semibold">
                       {d.title}
-                      <span className={`ml-2 rounded-full px-2 py-0.5 text-xs font-semibold ${d.goal === 'win' ? 'bg-gold text-ground' : 'bg-line'}`}>{d.goal === 'win' ? 'Win' : 'Draw'}</span>
+                      <span className={`rounded-md px-1.5 py-0.5 text-xs font-semibold ${d.goal === 'win' ? 'bg-gold/18 text-gold' : 'bg-line text-ink'}`}>{d.goal === 'win' ? 'Win' : 'Draw'}</span>
                     </span>
-                    <span className="block text-sm leading-tight text-muted">{d.about}</span>
+                    <span className="mt-1 block text-sm leading-snug text-muted">{d.about}</span>
                   </span>
                   {endgames[d.id] && (
                     <>
@@ -46,7 +46,7 @@ export function DrillsPage() {
           </ul>
         </section>
       ))}
-    </main>
+    </Page>
   )
 }
 
@@ -160,7 +160,7 @@ export function DrillPage({ drill }: { drill: Drill }) {
     <Layout
         head={
           <PanelHead back="All endgames" onBack={() => go('learn', 'drills')} title={drill.title}>
-            <span className={`shrink-0 rounded-full px-3 py-1 text-sm font-semibold ${drill.goal === 'win' ? 'bg-gold text-ground' : 'bg-line'}`}>{drill.goal === 'win' ? 'Win' : 'Draw'}</span>
+            <span className={`shrink-0 rounded-md px-2 py-1 text-sm font-semibold ${drill.goal === 'win' ? 'bg-gold/18 text-gold' : 'bg-line'}`}>{drill.goal === 'win' ? 'Win' : 'Draw'}</span>
           </PanelHead>
         }
       roomy

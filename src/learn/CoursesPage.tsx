@@ -4,7 +4,8 @@ import { Chess } from 'chess.js'
 import { colorName } from '../core/types'
 import { STEPS } from '../puzzles/progress'
 import { go } from '../router'
-import { Button, Card, Dialog, PanelHead } from '../ui/ui'
+import { MiniBoard } from '../board/MiniBoard'
+import { Button, Card, Dialog, Head, Page } from '../ui/ui'
 import { COURSES, type Course, type Line } from './courses'
 import { explorerAt } from './explorerState'
 import { dueLines, removeOwn, updateLearnt, useLearnt, type OwnLine } from './progress'
@@ -13,6 +14,24 @@ export const ownLine = (o: OwnLine): Line => ({ id: o.id, title: o.title, side: 
 
 /** "1. e4 e5 2. Nf3". */
 export const lineText = (sans: string[]) => sans.map((san, i) => (i % 2 ? san : `${i / 2 + 1}. ${san}`)).join(' ')
+
+/** The moves that all lines of an opening have in common. */
+function shared(course: Course): string[] {
+  const first = course.lines[0].plies.map((x) => x.san)
+  const end = first.findIndex((san, i) => course.lines.some((l) => l.plies[i]?.san !== san))
+  return first.slice(0, end < 0 ? undefined : end)
+}
+const fens = new Map<string, string>()
+/** The position after some moves from the start. Remembered, because every visit asks for all of them. */
+function fenOf(sans: string[]): string {
+  const key = sans.join(' ')
+  if (!fens.has(key)) {
+    const chess = new Chess()
+    for (const san of sans) chess.move(san)
+    fens.set(key, chess.fen())
+  }
+  return fens.get(key)!
+}
 
 /** How firmly a line sits, as small bars. */
 function Strength({ step }: { step: number | undefined }) {
@@ -31,9 +50,7 @@ export function CoursesPage() {
   const [removing, setRemoving] = useState<OwnLine | null>(null)
   const due = dueLines(p, now).length
   return (
-    <main className="mx-auto w-full max-w-3xl p-4 pb-10">
-      <PanelHead back="Back to Learn" onBack={() => go('learn')} title="Opening trainer" />
-      <p className="mt-1 mb-3 text-muted">First you are shown a line, then you play it from memory. Lines come back after a day, three days, a week and so on, just before you would forget them.</p>
+    <Page title="Opening trainer" size="l" up={{ label: 'Back to Learn', to: () => go('learn') }} lead="See a line once, then play it from memory. It comes back just before you would forget it.">
       <div className="grid gap-2 sm:grid-cols-2">
         <Card big={!!due} art="again" title="Repeat" onClick={() => go('learn', 'repeat')}>
           {due ? `${due} ${due === 1 ? 'line is' : 'lines are'} waiting` : 'Nothing is waiting today'}
@@ -44,7 +61,7 @@ export function CoursesPage() {
       </div>
       {!!p.own.length && (
         <section>
-          <h2 className="mt-5 mb-2 font-display text-xl font-semibold">Your own lines</h2>
+          <Head>Your own lines</Head>
           <ul className="grid gap-1.5">
             {p.own.map((o) => (
               <li key={o.id} className="flex items-center gap-1 rounded-xl bg-panel pr-1">
@@ -67,19 +84,25 @@ export function CoursesPage() {
       )}
       {(['w', 'b'] as const).map((side) => (
         <section key={side}>
-          <h2 className="mt-5 mb-2 font-display text-xl font-semibold">With {colorName(side)}</h2>
-          <ul className="grid gap-1.5 sm:grid-cols-2">
+          <Head>With {colorName(side)}</Head>
+          <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
             {COURSES.filter((c) => c.side === side).map((c) => {
               const known = c.lines.filter((l) => p.lines[l.id]).length
               return (
                 <li key={c.id}>
-                  <button type="button" onClick={() => go('learn', `opening-${c.id}`)} className="flex h-full min-h-15 w-full items-center gap-3 rounded-xl bg-panel px-3 py-2 text-left hover:bg-raised">
+                  <button type="button" onClick={() => go('learn', `opening-${c.id}`)} className="flex h-full w-full items-center gap-3.5 rounded-2xl bg-panel p-2.5 text-left hover:bg-raised">
+                    <MiniBoard fen={fenOf(shared(c))} side={side} className="w-24" />
                     <span className="min-w-0 flex-1">
-                      <span className="block font-medium">{c.title}</span>
-                      <span className="block text-sm leading-tight text-muted">{c.about}</span>
-                    </span>
-                    <span className="shrink-0 text-sm text-muted tabular-nums">
-                      {known} of {c.lines.length}
+                      <span className="block leading-tight font-semibold">{c.title}</span>
+                      <span className="mt-0.5 block text-sm leading-snug text-muted">{c.about}</span>
+                      <span className="mt-1.5 flex items-center gap-2 text-xs font-semibold text-muted tabular-nums">
+                        <span className="flex flex-1 gap-1" aria-hidden="true">
+                          {c.lines.map((l, i) => (
+                            <span key={l.id} className={`h-1.5 flex-1 rounded-full ${i < known ? 'bg-gold' : 'bg-line'}`} />
+                          ))}
+                        </span>
+                        {known} of {c.lines.length}
+                      </span>
                     </span>
                   </button>
                 </li>
@@ -97,7 +120,7 @@ export function CoursesPage() {
           </Button>
         </div>
       </Dialog>
-    </main>
+    </Page>
   )
 }
 
@@ -105,24 +128,16 @@ export function CoursePage({ course }: { course: Course }) {
   const p = useLearnt()
   const next = course.lines.find((l) => !p.lines[l.id])
   const explore = () => {
-    // Everything the lines have in common.
-    const first = course.lines[0].plies.map((x) => x.san)
-    const shared = first.findIndex((san, i) => course.lines.some((l) => l.plies[i]?.san !== san))
-    const chess = new Chess()
-    explorerAt.set({ moves: first.slice(0, shared < 0 ? undefined : shared).map((san) => chess.move(san).san), side: course.side })
+    explorerAt.set({ moves: shared(course), side: course.side })
     go('learn', 'explorer')
   }
   return (
-    <main className="mx-auto w-full max-w-xl p-4 pb-10">
-      <PanelHead back="All openings" onBack={() => go('learn', 'courses')} title={course.title} />
-      <p className="mt-1 mb-3 text-muted">
-        {course.about} You play {colorName(course.side)}.
-      </p>
+    <Page title={course.title} up={{ label: 'All openings', to: () => go('learn', 'courses') }} lead={`${course.about} You play ${colorName(course.side)}.`}>
       <ol className="grid gap-2">
-        {course.lines.map((l, i) => (
+        {course.lines.map((l) => (
           <li key={l.id}>
-            <button type="button" onClick={() => go('learn', `line-${l.id}`)} className="flex w-full items-center gap-3 rounded-xl bg-panel p-3 text-left hover:bg-raised">
-              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-raised font-display font-semibold">{i + 1}</span>
+            <button type="button" onClick={() => go('learn', `line-${l.id}`)} className="flex w-full items-center gap-3.5 rounded-2xl bg-panel p-2.5 pr-4 text-left hover:bg-raised">
+              <MiniBoard fen={fenOf(l.plies.map((x) => x.san))} side={course.side} className="w-22" />
               <span className="min-w-0 flex-1">
                 <span className="block font-medium">{l.title}</span>
                 <span className="block text-sm leading-snug text-muted">{lineText(l.plies.map((x) => x.san))}</span>
@@ -140,6 +155,6 @@ export function CoursePage({ course }: { course: Course }) {
           <Compass size={18} /> Open in the explorer
         </Button>
       </div>
-    </main>
+    </Page>
   )
 }
