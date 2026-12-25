@@ -7,7 +7,7 @@ rating slider from 200 to 3200, a bot creator, four coaches that teach while you
 free and unlimited game reviews, 60,000 puzzles with ratings, themes, rushes, survival and battles against bots, your own rating, stars for every bot, daily goals and medals, a report on
 your own play with training made from your own mistakes, an analysis board, import of your whole history from other sites, and a
 learning path of 85 interactive lessons with trainers for openings, endgames and coordinates. Everything about its looks can
-be changed for free: 42 piece sets, 50 boards, 18 colour themes, effects, sounds and layout, plus boards, colours and
+be changed for free: 43 piece sets, 50 boards, 18 colour themes, effects, sounds and layout, plus boards, colours and
 pieces of your own. Playing other people over the internet, accounts and variants are not included.
 
 ## Run it on your computer

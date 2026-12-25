@@ -11,7 +11,8 @@ import { workerPort } from '../engine/port'
 import { Layout } from '../game/Layout'
 import { go } from '../router'
 import { playSound } from '../sound/sound'
-import { Button } from '../ui/ui'
+import { Say } from '../ui/Say'
+import { Button, PanelHead } from '../ui/ui'
 import { sideOf, type Puzzle } from './attempt'
 import { getProgress, record, remember, update, useProgress, type RaceKind } from './progress'
 import { botSolves, botTime, ladder, LIVES, PENALTY, Racer } from './race'
@@ -228,6 +229,7 @@ function Race({ kind, bot, onAgain }: { kind: Kind; bot?: Bot; onAgain: () => vo
 
   return (
     <Layout
+      head={<PanelHead back="Back to puzzles" onBack={() => go('puzzles')} title={TITLE[kind]} />}
       roomy
       board={
         run.view ? (
@@ -254,8 +256,7 @@ function Race({ kind, bot, onAgain }: { kind: Kind; bot?: Bot; onAgain: () => vo
       top={foe && <div className="short:hidden">{score(foe, bot!.name, 'race-bot')}</div>}
       bottom={me ? score(me, 'You', 'race-you') : undefined}
       panel={
-        <div className="flex flex-col gap-3 p-3 wide:p-4">
-          <h1 className="font-display text-xl font-semibold">{TITLE[kind]}</h1>
+        <div className="flex flex-1 flex-col gap-3 p-3 wide:p-4">
           {/* On a phone held sideways there is only room for one row next to the board. */}
           {foe && <div className="hidden short:block">{score(foe, bot!.name, 'race-bot-side')}</div>}
           {trouble ? (
@@ -280,18 +281,20 @@ function Race({ kind, bot, onAgain }: { kind: Kind; bot?: Bot; onAgain: () => vo
               )}
             </div>
           ) : over ? (
-            <p className="text-lg font-semibold">Time! {bot!.name} is still going…</p>
+            <Say title={`Time! ${bot!.name} is still going…`} />
           ) : (
-            <p className="text-lg font-semibold">{puzzle ? `${colorName(side)} to move.` : 'Fetching puzzles…'}</p>
+            <Say side={puzzle ? side : undefined} title={puzzle ? `${colorName(side)} to move.` : 'Fetching puzzles…'} />
           )}
+          <div className="mt-auto flex flex-col gap-2 pb-1 wide:mt-0 wide:pb-0">
           {allOver && !trouble && (
-            <Button look="gold" onClick={onAgain}>
+            <Button look="gold" className="min-h-13 text-lg" onClick={onAgain}>
               Go again
             </Button>
           )}
           <Button onClick={() => (allOver || trouble || !me ? go('puzzles') : setQuit(true))}>
             {allOver || trouble || !me ? 'All puzzles' : foe ? 'Give up' : 'End this run'}
           </Button>
+          </div>
         </div>
       }
     />

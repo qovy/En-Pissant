@@ -256,7 +256,13 @@ export function Board(props: BoardProps) {
     if (!d.moved) {
       if (d.wasSelected) setSelected(null)
     } else if (to && to !== d.from) {
+      const el = pieceEl(d.from)
       if (!tryMove(d.from, to)) setSelected(null)
+      else if (el) {
+        // The hand has already made the move: the piece drops into place at once instead of gliding there.
+        el.dataset.dropped = ''
+        setTimeout(() => delete el.dataset.dropped, 90)
+      }
     }
   }
 

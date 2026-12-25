@@ -31,11 +31,11 @@ export function LineTrainer({ id }: { id?: string }) {
   if (!line)
     return (
       <Layout
+        head={<PanelHead back="All openings" onBack={home} title="Repeat" />}
         roomy
         board={<EmptyBoard />}
         panel={
-          <div className="flex flex-col gap-3 p-3 wide:p-4">
-            <PanelHead back="All openings" onBack={home} title="Repeat" />
+          <div className="flex flex-1 flex-col gap-3 p-3 wide:p-4">
             <p className="text-lg font-semibold">{id ? 'This line is not here any more.' : n ? 'That was the last one. Well done!' : 'Nothing is waiting for you today.'}</p>
             <Button look="gold" onClick={() => go('learn', 'courses')}>
               All openings
@@ -156,6 +156,11 @@ function Drilling(props: { line: Line; counter: string | null; onBack: () => voi
 
   return (
     <Layout
+        head={
+          <PanelHead back="Back to the opening" onBack={onBack} title={course ? `${course.title}: ${line.title}` : line.title}>
+            {counter && <span className="shrink-0 text-sm text-muted tabular-nums">{counter}</span>}
+          </PanelHead>
+        }
       roomy
       board={
         <Board
@@ -169,10 +174,7 @@ function Drilling(props: { line: Line; counter: string | null; onBack: () => voi
         />
       }
       panel={
-        <div className="flex flex-col gap-3 p-3 wide:p-4" data-testid="line">
-          <PanelHead back="Back to the opening" onBack={onBack} title={course ? `${course.title}: ${line.title}` : line.title}>
-            {counter && <span className="shrink-0 text-sm text-muted tabular-nums">{counter}</span>}
-          </PanelHead>
+        <div className="flex flex-1 flex-col gap-3 p-3 wide:p-4" data-testid="line">
           <div aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-raised">
             <div className="h-full rounded-full bg-gold transition-[width] duration-300 motion-reduce:transition-none" style={{ width: `${(sofar / yours) * 100}%` }} />
           </div>

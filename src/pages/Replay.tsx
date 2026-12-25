@@ -2,6 +2,7 @@ import { Chess } from 'chess.js'
 import { ArrowUpDown, Play, Share2, Sparkles } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Board } from '../board/Board'
+import { botNamed } from '../bots/custom'
 import type { ImportedGame } from '../core/pgn'
 import { capturedBy, materialBalance } from '../core/material'
 import { boardMap, resultOnBoard } from '../core/rules'
@@ -61,6 +62,7 @@ function Viewer({ game, pgn }: { game: ImportedGame; pgn: string }) {
       captured={capturedBy(moves.slice(0, at), side)}
       lead={side === 'w' ? balance : -balance}
       active={fen.split(' ')[1] === side}
+      bot={botNamed(side === 'w' ? game.white : game.black)}
     />
   )
 

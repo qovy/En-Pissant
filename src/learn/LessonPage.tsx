@@ -101,6 +101,13 @@ function StepView(props: { lesson: Lesson; step: Step; at: number; onNext: () =>
 
   return (
     <Layout
+        head={
+          <PanelHead back="All lessons" onBack={() => go('learn')} title={lesson.title}>
+            <span className="shrink-0 text-sm text-muted tabular-nums">
+              {at + 1} of {lesson.steps.length}
+            </span>
+          </PanelHead>
+        }
       roomy
       board={
         <Board
@@ -120,12 +127,7 @@ function StepView(props: { lesson: Lesson; step: Step; at: number; onNext: () =>
         />
       }
       panel={
-        <div className="flex flex-col gap-3 p-3 wide:p-4" data-testid="lesson">
-          <PanelHead back="All lessons" onBack={() => go('learn')} title={lesson.title}>
-            <span className="shrink-0 text-sm text-muted tabular-nums">
-              {at + 1} of {lesson.steps.length}
-            </span>
-          </PanelHead>
+        <div className="flex flex-1 flex-col gap-3 p-3 wide:p-4" data-testid="lesson">
           <div aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-raised">
             <div className="h-full rounded-full bg-gold transition-[width] duration-300 motion-reduce:transition-none" style={{ width: `${((at + (run.done ? 1 : 0)) / lesson.steps.length) * 100}%` }} />
           </div>

@@ -1,4 +1,4 @@
-import { Compass, History, Trash2 } from 'lucide-react'
+import { Compass, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Chess } from 'chess.js'
 import { colorName } from '../core/types'
@@ -35,10 +35,10 @@ export function CoursesPage() {
       <PanelHead back="Back to Learn" onBack={() => go('learn')} title="Opening trainer" />
       <p className="mt-1 mb-3 text-muted">First you are shown a line, then you play it from memory. Lines come back after a day, three days, a week and so on, just before you would forget them.</p>
       <div className="grid gap-2 sm:grid-cols-2">
-        <Card big={!!due} Icon={History} title="Repeat" onClick={() => go('learn', 'repeat')}>
+        <Card big={!!due} art="again" title="Repeat" onClick={() => go('learn', 'repeat')}>
           {due ? `${due} ${due === 1 ? 'line is' : 'lines are'} waiting` : 'Nothing is waiting today'}
         </Card>
-        <Card Icon={Compass} title="Opening explorer" onClick={() => go('learn', 'explorer')}>
+        <Card art="explorer" title="Opening explorer" onClick={() => go('learn', 'explorer')}>
           Find lines of your own and save them here
         </Card>
       </div>

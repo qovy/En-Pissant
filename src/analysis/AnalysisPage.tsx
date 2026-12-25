@@ -112,6 +112,7 @@ export function AnalysisPage() {
   }
   return (
     <Layout
+        head={<PanelHead back="Back to Games" onBack={() => go('import')} title="Analysis board" />}
       roomy
       board={
         <div className="wide:flex wide:gap-1.5">
@@ -132,7 +133,6 @@ export function AnalysisPage() {
       }
       panel={
         <div className="flex min-h-0 flex-col gap-2 p-2 wide:flex-1 wide:p-3" data-testid="analysis">
-          <PanelHead back="Back to Games" onBack={() => go('import')} title="Analysis board" />
           <p className="min-h-5 truncate px-1 text-sm text-muted" data-testid="opening">
             {over ? (over.score ? 'Checkmate.' : 'This is a draw.') : opening || 'Move either side.'}
           </p>
@@ -206,10 +206,10 @@ function Setup(props: { fen: string; side: Color; onClose: () => void; onDone: (
   const rights = ([['K', 'White castles short'], ['Q', 'White castles long'], ['k', 'Black castles short'], ['q', 'Black castles long']] as const).filter(([k]) => canCastle(map, k))
   return (
     <Layout
+        head={<PanelHead back="Back without changes" onBack={props.onClose} title="Set up a position" />}
       board={<Board fen={fen} orientation={side} onTap={tap} />}
       panel={
         <div className="space-y-3 p-3 wide:p-4" data-testid="setup">
-          <PanelHead back="Back without changes" onBack={props.onClose} title="Set up a position" />
           <div role="group" aria-label="Piece to place" className="grid grid-cols-6 gap-1 rounded-xl p-1" style={{ background: `color-mix(in srgb, ${look.light} 55%, ${look.dark})` }}>
             {(['w', 'b'] as const).flatMap((c) =>
               (['k', 'q', 'r', 'b', 'n', 'p'] as PieceSymbol[]).map((t) => (

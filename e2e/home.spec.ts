@@ -16,7 +16,8 @@ test('a game that is going on waits on the home page', async ({ page }) => {
   await page.getByRole('button', { name: 'Start game' }).click()
   await play(page, 'e2e4 e7e5')
   const was = await placement(page)
-  await page.getByRole('link', { name: 'Home', exact: true }).click()
+  // Phones have an arrow back in place of the tabs while a game is going on.
+  await page.getByRole('link', { name: 'Home', exact: true }).or(page.getByRole('button', { name: 'Back to the start page' })).filter({ visible: true }).click()
   await expect(page.getByText('Your game is waiting')).toBeVisible()
   await page.reload()
   await page.getByRole('button', { name: 'Continue' }).click()

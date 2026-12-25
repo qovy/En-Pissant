@@ -1,6 +1,7 @@
-import { BookOpen, Check, Compass, Crosshair, Crown, GraduationCap } from 'lucide-react'
+import { Check } from 'lucide-react'
 import { useState } from 'react'
 import { go } from '../router'
+import { Art } from '../ui/Art'
 import { Card } from '../ui/ui'
 import { COURSES } from './courses'
 import { DRILLS } from './drills'
@@ -21,26 +22,28 @@ export function LearnHub() {
 
   return (
     <main className="mx-auto w-full max-w-4xl p-4 pb-10 wide:p-6">
-      <h1 className="mb-1 font-display text-3xl font-semibold">Learn</h1>
+      <h1 className="mb-1 flex items-center gap-3 font-display text-3xl font-semibold">
+        <Art name="learn" className="size-10" /> Learn
+      </h1>
       <p className="mb-3 text-muted">
         {finished ? `${finished} of ${LESSONS.length} lessons done.` : `${LESSONS.length} short lessons, from the very first move to advanced ideas.`} Start wherever you like.
       </p>
-      <div className="grid gap-2 sm:grid-cols-2">
-        <div className="grid sm:col-span-2">
-          <Card big Icon={GraduationCap} title={next ? (finished ? 'Continue' : 'Start here') : 'Every lesson done!'} onClick={() => go('learn', (next ?? LESSONS[0]).id)}>
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+        <div className="col-span-2 grid">
+          <Card big art="learn" title={next ? (finished ? 'Continue' : 'Start here') : 'Every lesson done!'} onClick={() => go('learn', (next ?? LESSONS[0]).id)}>
             {next ? next.title : 'You can always go through them again.'}
           </Card>
         </div>
-        <Card Icon={BookOpen} title="Opening trainer" onClick={() => go('learn', 'courses')}>
+        <Card tile art="openings" title="Opening trainer" onClick={() => go('learn', 'courses')}>
           {due ? `${due} ${due === 1 ? 'line' : 'lines'} to repeat today` : known ? `${known} ${known === 1 ? 'line' : 'lines'} learnt` : `${COURSES.length} openings to learn by heart`}
         </Card>
-        <Card Icon={Compass} title="Opening explorer" onClick={() => go('learn', 'explorer')}>
+        <Card tile art="explorer" title="Opening explorer" onClick={() => go('learn', 'explorer')}>
           What people really play, and how it ends
         </Card>
-        <Card Icon={Crown} title="Endgame practice" onClick={() => go('learn', 'drills')}>
+        <Card tile art="endgames" title="Endgame practice" onClick={() => go('learn', 'drills')}>
           {ends ? `${ends} of ${DRILLS.length} done` : `${DRILLS.length} endings against the engine`}
         </Card>
-        <Card Icon={Crosshair} title="Coordinates" onClick={() => go('learn', 'coordinates')}>
+        <Card tile art="coordinates" title="Coordinates" onClick={() => go('learn', 'coordinates')}>
           {best ? `Your best is ${best}` : 'Know every square by name'}
         </Card>
       </div>

@@ -45,7 +45,7 @@ for (let part = 0; part < PARTS; part++)
       await test.step(l.id, async () => {
         await page.goto(`/#/learn/${l.id}`)
         for (const [i, step] of l.steps.entries()) {
-          await expect(page.getByTestId('lesson')).toContainText(`${i + 1} of ${l.steps.length}`)
+          await expect(page.locator('#page')).toContainText(`${i + 1} of ${l.steps.length}`)
           await doStep(page, step)
           await page.getByRole('button', { name: i + 1 === l.steps.length ? 'Finish' : 'Next', exact: true }).click()
         }
@@ -94,17 +94,17 @@ test('the hub leads to the next lesson and remembers what is done', async ({ pag
   await page.goto('/')
   await page.getByRole('link', { name: 'Learn', exact: true }).click()
   await page.getByRole('button', { name: /^Start here/ }).click()
-  await expect(page.getByTestId('lesson')).toContainText(LESSONS[0].title)
+  await expect(page.locator('#page')).toContainText(LESSONS[0].title)
   await page.evaluate((id) => localStorage.setItem('enpissant:learn', JSON.stringify({ lessons: { [id]: 'done' } })), LESSONS[0].id)
   await go(page, '')
   await expect(page.getByText(`1 of ${LESSONS.length} lessons done.`)).toBeVisible()
   await page.getByRole('button', { name: /^Continue/ }).click()
-  await expect(page.getByTestId('lesson')).toContainText(LESSONS[1].title)
+  await expect(page.locator('#page')).toContainText(LESSONS[1].title)
   // Any lesson can be opened, also far ahead.
   await go(page, '')
   await page.getByTestId('section-advanced').locator('summary').click()
   await page.getByTestId('section-advanced').getByRole('button').last().click()
-  await expect(page.getByTestId('lesson')).toContainText(LESSONS.at(-1)!.title)
+  await expect(page.locator('#page')).toContainText(LESSONS.at(-1)!.title)
 })
 
 const ITALIAN = LINES.find((l) => l.id === 'italian-1')!
@@ -140,7 +140,7 @@ test('opening trainer: shown first, then from memory, then again another day', a
   await go(page, '')
   await page.getByRole('button', { name: /^Opening trainer/ }).click()
   await page.getByRole('button', { name: /^Repeat/ }).click()
-  await expect(page.getByTestId('line')).toContainText('1 of 1')
+  await expect(page.locator('#page')).toContainText('1 of 1')
   await tapMove(page, 'a2', 'a3')
   await expect(page.getByTestId('say')).toHaveText('That is not the move of this line.')
   await expect(board(page)).toHaveAttribute('data-playable', 'true')
@@ -183,7 +183,7 @@ test('explorer: numbers, names, stepping, and saving a line of your own', async 
   await page.getByRole('button', { name: 'Practise this' }).click()
   await page.getByLabel('Name').fill('My Sicilian')
   await page.getByRole('button', { name: 'Save and practise' }).click()
-  await expect(page.getByTestId('line')).toContainText('My Sicilian')
+  await expect(page.locator('#page')).toContainText('My Sicilian')
   await playLine(page, { id: '', title: '', side: 'w', plies: ['e4', 'c5', 'Nf3'].map((san) => ({ san })) })
   await expect(page.getByTestId('say')).toContainText('Now play it on your own.')
   await go(page, 'courses')

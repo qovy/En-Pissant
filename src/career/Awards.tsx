@@ -8,8 +8,8 @@ import { updateCareer, useCareer } from './career'
 import { MedalArt } from './Medal'
 import { earnedNow, type Medal } from './medals'
 
-/** Hands out medals as soon as they are earned, whatever page you are on, and shows them one after the other. */
-export function Awards() {
+/** Hands out medals as soon as they are earned, whatever page you are on, and shows them one after the other. `hold` keeps them back while a game is going on. */
+export function Awards({ hold }: { hold: boolean }) {
   const career = useCareer()
   const puzzles = useProgress()
   const learnt = useLearnt()
@@ -25,7 +25,7 @@ export function Awards() {
     setQueue((q) => [...q, ...(got.length > 3 ? [got] : got.map((m) => [m]))])
   }, [career, puzzles, learnt, digests])
 
-  const shown = queue[0]
+  const shown = hold ? undefined : queue[0]
   useEffect(() => {
     if (!shown) return
     const sound = setTimeout(() => playSound('solved'), 500)

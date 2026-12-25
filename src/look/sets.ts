@@ -1,6 +1,6 @@
 import type { Color, PieceSymbol } from '../core/types'
-import { chunky, faces, flat, folded, glass, ink, liquid, marble, metal, neon, outline, pixel, sketch, soft, sticker, stitched, striped, wood, type Painter, type Palette } from './render'
-import { block, club, court, house, letters, robot, solids, throne } from './shapes'
+import { chunky, faces, flat, folded, glass, ink, liquid, marble, metal, neon, outline, pixel, sculpt, sketch, soft, sticker, stitched, striped, wood, type Painter, type Palette } from './render'
+import { block, bold, club, court, house, letters, robot, solids, throne } from './shapes'
 
 export interface PieceSet {
   id: string
@@ -23,7 +23,8 @@ const set = (group: string, id: string, name: string, paint: Painter, w: Palette
 const EYES: Record<PieceSymbol, [number, number]> = { p: [50, 45], r: [50, 54], n: [51, 38], b: [50, 42], q: [50, 53], k: [50, 47] }
 
 export const SETS: PieceSet[] = [
-  set('Classic', 'signature', 'Ivory and ebony', soft(club, 0.75), p('#fbf3e2', '#cdb894', '#33261a', '#7d6748'), p('#4d4640', '#1c1815', '#060504', '#e3d2b4')),
+  set('Classic', 'signature', 'Signature', sculpt(bold), p('#fffaf0', '#d3c2a6', '#43331f', '#43331f'), p('#5d5650', '#332d29', '#120e0c', '#f1e4cc')),
+  set('Classic', 'ivory', 'Ivory and ebony', soft(club, 0.75), p('#fbf3e2', '#cdb894', '#33261a', '#7d6748'), p('#4d4640', '#1c1815', '#060504', '#e3d2b4')),
   set('Classic', 'house', 'House', ink(house), IVORY, COCOA),
   set('Classic', 'club', 'Club', ink(club, 6, 2.2, 2.6), IVORY, COCOA),
   set('Classic', 'tournament', 'Tournament', soft(club), p('#f4e3bd', '#c9a86c', '#3a2508', '#5b3d12'), p('#4a3b34', '#1f1613', '#0a0605', '#dcc7a5')),

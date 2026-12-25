@@ -1,4 +1,3 @@
-import { CalendarCheck, Check, HeartPulse, History, Puzzle as Piece, Swords, Target, Timer, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Avatar } from '../bots/Avatar'
 import { useMyBots } from '../bots/custom'
@@ -7,6 +6,7 @@ import { useDigests } from '../report/digest'
 import { dueMistakes, ownMistakes } from '../report/stats'
 import { go } from '../router'
 import { useGames } from '../storage/games'
+import { Art } from '../ui/Art'
 import { Card, Dialog } from '../ui/ui'
 import { useKept } from './offline'
 import { dailyStreak, dayKey, dueNow, useProgress } from './progress'
@@ -63,7 +63,9 @@ export function Hub() {
 
   return (
     <main className="mx-auto w-full max-w-5xl p-4 pb-10 wide:p-6">
-      <h1 className="mb-3 font-display text-3xl font-semibold">Puzzles</h1>
+      <h1 className="mb-3 flex items-center gap-3 font-display text-3xl font-semibold">
+        <Art name="puzzle" className="size-9" /> Puzzles
+      </h1>
 
       <section aria-label="Your progress" className="mb-3 rounded-2xl bg-panel p-4">
         <div className="flex items-end justify-between gap-4">
@@ -86,7 +88,7 @@ export function Hub() {
               <dt className="text-muted">Solved</dt>
               <dd className="font-semibold tabular-nums">{p.solved.toLocaleString('en')}</dd>
             </div>
-            <div>
+            <div className="max-[359px]:hidden">
               <dt className="text-muted">Best run</dt>
               <dd className="font-semibold tabular-nums">{p.bestStreak} in a row</dd>
             </div>
@@ -96,31 +98,31 @@ export function Hub() {
         {!tried && <p className="mt-2 text-sm text-muted">Solve a few and your rating will quickly find your level.</p>}
       </section>
 
-      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-        <Card big onClick={() => go('puzzles', 'rated')} Icon={Piece} title="Solve puzzles">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
+        <Card big className="col-span-2 lg:col-span-1" onClick={() => go('puzzles', 'rated')} art="puzzle" title="Solve puzzles">
           Rated, and matched to your level
         </Card>
-        <Card onClick={() => go('puzzles', 'daily')} Icon={today === 'missed' ? X : today ? Check : CalendarCheck} title="Today's puzzle">
+        <Card onClick={() => go('puzzles', 'daily')} tile art="daily" title="Today's puzzle">
           {today === 'solved' ? 'Solved' : today ? 'Tried' : 'Not tried yet'}
           {days > 0 && `, ${plural(days, 'day')} in a row`}
         </Card>
-        <Card onClick={() => go('puzzles', 'rush-3')} Icon={Timer} title="3-minute rush">
+        <Card onClick={() => go('puzzles', 'rush-3')} tile art="rush3" title="3-minute rush">
           {p.best['rush-3'] ? `Your best is ${p.best['rush-3']}` : 'As many as you can'}
         </Card>
-        <Card onClick={() => go('puzzles', 'rush-5')} Icon={Timer} title="5-minute rush">
+        <Card onClick={() => go('puzzles', 'rush-5')} tile art="rush5" title="5-minute rush">
           {p.best['rush-5'] ? `Your best is ${p.best['rush-5']}` : 'Same rush, longer legs'}
         </Card>
-        <Card onClick={() => go('puzzles', 'survival')} Icon={HeartPulse} title="Survival">
+        <Card onClick={() => go('puzzles', 'survival')} tile art="survival" title="Survival">
           {p.best.survival ? `Your best is ${p.best.survival}` : 'No clock, three lives'}
         </Card>
-        <Card Icon={Swords} title="Battle a bot" onClick={() => setPicking(true)}>
+        <Card tile art="battle" title="Battle a bot" onClick={() => setPicking(true)}>
           {won + drawn + lost ? `${won} won, ${drawn} drawn, ${lost} lost` : 'Same puzzles, same clock'}
         </Card>
-        <Card onClick={() => go('puzzles', due ? 'again' : 'practise')} Icon={History} title="Second chances">
+        <Card onClick={() => go('puzzles', due ? 'again' : 'practise')} tile art="again" title="Second chances">
           {due ? `${due} ready now` : waiting ? `${waiting} waiting. Practise early` : 'Puzzles you miss come back here'}
           {p.learnt > 0 && `, ${p.learnt} learnt`}
         </Card>
-        <Card onClick={() => go('mistakes')} Icon={Target} title="Your own mistakes">
+        <Card onClick={() => go('mistakes')} art="mistakes" className="max-lg:col-span-2" title="Your own mistakes">
           {slips ? `${slips} ready now` : own.length ? 'Nothing due right now' : 'Made from the games you play'}
         </Card>
       </div>

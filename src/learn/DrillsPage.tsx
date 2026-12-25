@@ -158,6 +158,11 @@ export function DrillPage({ drill }: { drill: Drill }) {
 
   return (
     <Layout
+        head={
+          <PanelHead back="All endgames" onBack={() => go('learn', 'drills')} title={drill.title}>
+            <span className={`shrink-0 rounded-full px-3 py-1 text-sm font-semibold ${drill.goal === 'win' ? 'bg-gold text-ground' : 'bg-line'}`}>{drill.goal === 'win' ? 'Win' : 'Draw'}</span>
+          </PanelHead>
+        }
       roomy
       board={
         <Board
@@ -172,10 +177,7 @@ export function DrillPage({ drill }: { drill: Drill }) {
         />
       }
       panel={
-        <div className="flex flex-col gap-3 p-3 wide:p-4" data-testid="drill">
-          <PanelHead back="All endgames" onBack={() => go('learn', 'drills')} title={drill.title}>
-            <span className={`shrink-0 rounded-full px-3 py-1 text-sm font-semibold ${drill.goal === 'win' ? 'bg-gold text-ground' : 'bg-line'}`}>{drill.goal === 'win' ? 'Win' : 'Draw'}</span>
-          </PanelHead>
+        <div className="flex flex-1 flex-col gap-3 p-3 wide:p-4" data-testid="drill">
           <p className="leading-relaxed">{drill.about}</p>
           <p aria-live="polite" className="min-h-7 text-lg font-semibold" data-testid="status">
             {broken

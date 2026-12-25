@@ -113,6 +113,15 @@ export function CoordinatesPage() {
 
   return (
     <Layout
+        head={
+          <PanelHead back="Back to Learn" onBack={() => go('learn')} title="Coordinates">
+            {on && ends !== null && (
+              <span className={`shrink-0 text-xl font-semibold tabular-nums ${left < 5 ? 'text-danger' : ''}`} aria-label={`${Math.ceil(left)} seconds left`}>
+                {left.toFixed(left < 10 ? 1 : 0)}
+              </span>
+            )}
+          </PanelHead>
+        }
       roomy
       board={
         <Board
@@ -126,13 +135,6 @@ export function CoordinatesPage() {
       }
       panel={
         <div className="flex flex-col gap-3 p-3 wide:p-4" data-testid="coordinates">
-          <PanelHead back="Back to Learn" onBack={() => go('learn')} title="Coordinates">
-            {on && ends !== null && (
-              <span className={`shrink-0 text-xl font-semibold tabular-nums ${left < 5 ? 'text-danger' : ''}`} aria-label={`${Math.ceil(left)} seconds left`}>
-                {left.toFixed(left < 10 ? 1 : 0)}
-              </span>
-            )}
-          </PanelHead>
 
           {on ? (
             <>

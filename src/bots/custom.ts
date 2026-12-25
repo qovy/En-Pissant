@@ -3,7 +3,7 @@ import { load, save } from '../storage/local'
 import { portraitOf } from './cast'
 import { AGES, BACKDROPS, BEARDS, CLOTHES, EXTRAS, EYES, FACES, HAIR, HAIR_COLOURS, HATS, MOUTHS, NOSES, OUTFITS, SKINS, type AvatarSpec } from './portrait'
 import { OPENINGS, openingById } from './openings'
-import { rosterBot } from './roster'
+import { ROSTER, rosterBot } from './roster'
 import { ELO_MAX, ELO_MIN, STYLES, type Bot, type Style } from './types'
 
 export const NAME_MAX = 24
@@ -104,6 +104,9 @@ export const keepBot = (bot: Bot) =>
   commit(mine.some((b) => b.id === bot.id) ? mine.map((b) => (b.id === bot.id ? bot : b)) : [...mine, bot])
 export const dropBot = (id: string) => commit(mine.filter((b) => b.id !== id))
 export const findBot = (id: string): Bot | undefined => rosterBot(id) ?? mine.find((b) => b.id === id)
+
+/** For saved games, which only know names. */
+export const botNamed = (name: string): Bot | undefined => ROSTER.find((b) => b.name === name) ?? mine.find((b) => b.name === name)
 
 export const useMyBots = () =>
   useSyncExternalStore((fn) => {

@@ -1,7 +1,8 @@
 import licences from 'virtual:licences'
 
 const OURS = [
-  ['The logo and all 42 piece sets', 'Drawn for En Pissant'],
+  ['The logo and all 43 piece sets', 'Drawn for En Pissant'],
+  ['The colourful pictures in the menus', 'Drawn for En Pissant'],
   ['Bots, coaches, their portraits and their lines', 'Drawn and written for En Pissant'],
   ['Lessons, opening courses and endgame practice', 'Written for En Pissant, checked with Stockfish'],
   ['All 50 boards, the textures, themes and backgrounds', 'Drawn for En Pissant by its own code'],
@@ -15,7 +16,7 @@ const LIBRARIES: { name: string; what: string; licence: string; by: string; url:
   { name: 'Lichess puzzle database', what: 'The puzzles, and many positions in the lessons', licence: 'CC0 (public domain)', by: 'Lichess and its players', url: 'https://database.lichess.org/#puzzles' },
   { name: 'Lichess game database', what: 'The numbers in the opening explorer', licence: 'CC0 (public domain)', by: 'Lichess and its players', url: 'https://database.lichess.org/#standard_games' },
   { name: 'React 19', what: 'User interface', licence: 'MIT', by: 'Meta and contributors', url: 'https://github.com/facebook/react' },
-  { name: 'Lucide', what: 'Button icons', licence: 'ISC', by: 'Lucide contributors', url: 'https://github.com/lucide-icons/lucide' },
+  { name: 'Lucide', what: 'Small icons on buttons', licence: 'ISC', by: 'Lucide contributors', url: 'https://github.com/lucide-icons/lucide' },
   { name: 'Tailwind CSS 4', what: 'Styling', licence: 'MIT', by: 'Tailwind Labs', url: 'https://github.com/tailwindlabs/tailwindcss' },
   { name: 'Workbox', what: 'Offline support', licence: 'MIT', by: 'Google', url: 'https://github.com/GoogleChrome/workbox' },
   { name: 'Vite and vite-plugin-pwa', what: 'Build tools', licence: 'MIT', by: 'Their contributors', url: 'https://github.com/vite-pwa/vite-plugin-pwa' },

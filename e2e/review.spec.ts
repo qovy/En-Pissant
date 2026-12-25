@@ -33,13 +33,18 @@ test('a finished game can be reviewed, now and later', async ({ page }) => {
   await expect(page.getByTestId('eval')).toHaveAccessibleName(/0-1/)
   await expect(comment).toContainText('It is checkmate.')
 
+  // Phones have an arrow back in place of the tabs here.
+  const games = async () => {
+    const back = page.getByRole('button', { name: 'Back to Games' })
+    await ((await back.isVisible()) ? back : page.getByRole('link', { name: 'Games' })).click()
+  }
   // The game waits on the Games page, and opens again without another wait.
-  await page.getByRole('link', { name: 'Games' }).click()
+  await games()
   await page.reload()
   await page.getByTestId('your-games').getByRole('button', { name: /White vs Black Black won, 2 moves/ }).click()
   await expect(page.getByRole('progressbar')).toHaveCount(0)
   await expect(page.getByTestId('accuracy-w')).not.toHaveText('–')
-  await page.getByRole('link', { name: 'Games' }).click()
+  await games()
   await page.getByRole('button', { name: /^Remove the game/ }).click()
   await expect(page.getByText('Games you finish are kept here')).toBeVisible()
 })

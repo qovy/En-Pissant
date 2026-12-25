@@ -76,6 +76,19 @@ export const soft = (f: Family, shine = 0.6): Painter => (t, c) => {
   )
 }
 
+/** Broad planes of light and shade, with one bright edge at the top left. The house style. */
+export const sculpt = (f: Family): Painter => (t, c) => {
+  const p = parts(f, t)
+  return svg(
+    `<defs>${gradient('g', [[0, lighter(c.fill, 0.22)], [0.45, c.fill], [1, mix(c.fill, c.shade, 0.55)]], DOWN)}</defs>${path(p.all, `fill="${c.line}" stroke="${c.line}" stroke-width="6" stroke-linejoin="round"`)}${p.body
+      .map((b, i) => {
+        const id = `p${i}`
+        return `<clipPath id="${id}"><path d="${b.d}"/></clipPath><g clip-path="url(#${id})">${path(b.d, `fill="${b.tone === 'fill' ? c.shade : darker(c.shade, 0.12)}"`)}${path(b.d, `fill="${b.tone === 'fill' ? 'url(#g)' : c.shade}" transform="translate(-6 -2.4)"`)}${path(b.d, `fill="none" stroke="#fff" stroke-opacity="${b.tone === 'fill' ? 0.34 : 0}" stroke-width="2.6"`)}</g>${path(b.d, `fill="none" stroke="${c.line}" stroke-width="2.2" stroke-linejoin="round"`)}`
+      })
+      .join('')}${p.lines(c.detail, 5)}${p.dots(c.detail)}`,
+  )
+}
+
 /** Thick and glossy, like a button pressed out of plastic. */
 export const chunky = (f: Family): Painter => (t, c) => {
   const p = parts(f, t)

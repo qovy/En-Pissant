@@ -1,5 +1,6 @@
 import { ArrowLeft, X } from 'lucide-react'
-import { useEffect, useId, useRef, type ButtonHTMLAttributes, type ComponentType, type ReactNode, type Ref } from 'react'
+import { useEffect, useId, useRef, type ButtonHTMLAttributes, type ReactNode, type Ref } from 'react'
+import { Art, type ArtName } from './Art'
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { look?: 'gold' | 'plain' | 'danger'; ref?: Ref<HTMLButtonElement> }
 
@@ -19,19 +20,25 @@ export function Button({ look = 'plain', className = '', ...rest }: ButtonProps)
   )
 }
 
-/** A large way in to another part of the app. */
-export function Card(props: { Icon: ComponentType<{ size?: number; className?: string }>; title: string; children: ReactNode; big?: boolean; onClick: () => void }) {
-  const { Icon, title, children, big, onClick } = props
+/** A large way in to another part of the app. As a `tile` the picture sits on top on phones, so two fit side by side. */
+export function Card(props: { art: ArtName; title: string; children: ReactNode; big?: boolean; tile?: boolean; className?: string; onClick: () => void }) {
+  const { art, title, children, big, tile, className = '', onClick } = props
   return (
     <button
       type="button"
       onClick={onClick}
-      className={`flex items-center gap-3 rounded-2xl p-3 text-left ${big ? 'bg-gold text-ground hover:bg-gold-lit sm:p-4' : 'bg-panel hover:bg-raised'}`}
+      className={`flex items-center gap-3.5 rounded-2xl p-3.5 text-left ${big ? 'bg-gold text-ground hover:bg-gold-lit sm:p-4' : 'ep-key bg-panel hover:bg-raised'} ${tile ? 'max-sm:flex-col max-sm:items-start max-sm:gap-2.5 max-sm:pb-4' : ''} ${className}`}
     >
-      <Icon size={big ? 36 : 28} className={`shrink-0 ${big ? '' : 'text-gold'}`} />
+      {big ? (
+        <span className="shrink-0 rounded-2xl bg-ground/90 p-2">
+          <Art name={art} className="size-11" />
+        </span>
+      ) : (
+        <Art name={art} className="size-11" />
+      )}
       <span className="min-w-0">
         <span className={`block font-display leading-tight font-semibold ${big ? 'text-2xl' : 'text-lg'}`}>{title}</span>
-        <span className={`block text-sm ${big ? 'font-medium' : 'text-muted'}`}>{children}</span>
+        <span className={`block text-sm leading-snug ${big ? 'font-medium' : 'text-muted'}`}>{children}</span>
       </span>
     </button>
   )
@@ -40,7 +47,7 @@ export function Card(props: { Icon: ComponentType<{ size?: number; className?: s
 /** The top line of a panel: a way back, a title, and room for something on the right. */
 export function PanelHead(props: { back: string; onBack: () => void; title: string; children?: ReactNode }) {
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex min-h-12 items-center gap-2">
       <button type="button" aria-label={props.back} onClick={props.onBack} className="-ml-2 grid size-11 shrink-0 place-items-center rounded-xl text-muted hover:bg-raised hover:text-ink">
         <ArrowLeft size={22} />
       </button>
@@ -118,6 +125,8 @@ export function Choices<T extends string>(props: {
   label: string
   value: T
   options: { value: T; label: ReactNode }[]
+  /** Pictures above the words. */
+  tall?: boolean
   onChange: (v: T) => void
 }) {
   const name = useId()
@@ -133,7 +142,7 @@ export function Choices<T extends string>(props: {
         {props.options.map((o) => (
           <label
             key={o.value}
-            className="flex min-h-11 items-center justify-center gap-2 rounded-lg px-2 text-center leading-tight font-medium has-checked:bg-gold has-checked:text-ground has-focus-visible:outline-3 has-focus-visible:outline-gold-lit"
+            className={`flex min-h-11 items-center justify-center rounded-lg px-1.5 ${props.tall ? 'flex-col gap-1.5 py-2.5 text-sm' : 'gap-2'} text-center leading-tight font-medium has-checked:bg-gold has-checked:text-ground has-focus-visible:outline-3 has-focus-visible:outline-gold-lit`}
           >
             <input
               type="radio"

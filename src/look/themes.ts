@@ -48,7 +48,7 @@ export function tokensOf({ dark, base, accent }: ThemeSeed): Tokens {
     muted: readable(mix(ground, '#ffffff', 0.62), on, 5),
     gold,
     'gold-lit': lighter(gold, 0.28),
-    danger: readable('#ff7a66', on, 4.6),
+    danger: readable('#ff8a77', on, 4.6),
   }
 }
 
@@ -62,7 +62,7 @@ const t = (id: string, name: string, dark: boolean, base: Hex, accent: Hex, own?
 }
 
 export const THEMES: Theme[] = [
-  t('gold', 'Gold', true, '#12100d', '#f3bb3c', { ground: '#12100d', panel: '#1c1916', raised: '#292520', line: '#3d3730', ink: '#f6f2ea', muted: '#aea698', gold: '#f3bb3c', 'gold-lit': '#ffd36b', danger: '#ff7a66' }),
+  t('gold', 'Gold', true, '#211f1c', '#f5bf42', { ground: '#211f1c', panel: '#2d2a26', raised: '#3a3631', line: '#4d4841', ink: '#fbf8f2', muted: '#c2baac', gold: '#f5bf42', 'gold-lit': '#ffd672', danger: '#ff8a77' }),
   t('midnight', 'Midnight', true, '#0e1426', '#6db3ff'),
   t('forest', 'Forest', true, '#0f1a12', '#8fd45a'),
   t('plum', 'Plum', true, '#1b1022', '#e08cff'),

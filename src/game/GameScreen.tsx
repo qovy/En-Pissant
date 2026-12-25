@@ -1,4 +1,4 @@
-import { ArrowUpDown, Flag, Handshake, Pause, Play, Share2, Undo2 } from 'lucide-react'
+import { ArrowUpDown, Flag, Handshake, Pause, Play, Share2, SquarePlus, Undo2 } from 'lucide-react'
 import { useEffect, useState, type ComponentType } from 'react'
 import { Board } from '../board/Board'
 import { showRating, useCareer, whyNot } from '../career/career'
@@ -13,7 +13,7 @@ import { readPrefs, writePrefs } from '../pages/newGamePrefs'
 import { openReplay } from '../pages/replayState'
 import { go } from '../router'
 import { useSettings } from '../storage/settings'
-import { Button, Dialog } from '../ui/ui'
+import { Button, Dialog, PanelHead } from '../ui/ui'
 import { CoachPanel } from './CoachPanel'
 import { ExportDialog } from './ExportDialog'
 import { Layout } from './Layout'
@@ -32,9 +32,9 @@ function Action(props: { label: string; Icon: ComponentType<{ size?: number }>; 
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="flex min-h-13 flex-col items-center justify-center gap-0.5 rounded-xl bg-raised px-1 text-xs font-medium hover:bg-line disabled:opacity-40"
+      className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-1 text-xs font-semibold text-muted hover:bg-raised hover:text-ink disabled:opacity-40"
     >
-      <Icon size={20} />
+      <Icon size={23} />
       {label}
     </button>
   )
@@ -135,6 +135,22 @@ export function GameScreen({ game }: { game: Game }) {
 
   return (
     <Layout
+      head={
+        wide ? undefined : (
+          <PanelHead back="Back to the start page" onBack={() => go('home')} title={result ? 'Game over' : describe(config.timeControl)}>
+            {!result && (
+              <button
+                type="button"
+                aria-label="Leave and set up a new game"
+                className="-mr-2 grid size-11 place-items-center rounded-xl text-muted hover:bg-raised hover:text-ink"
+                onClick={() => (plies.length ? setDialog('new') : s.close())}
+              >
+                <SquarePlus size={23} />
+              </button>
+            )}
+          </PanelHead>
+        )
+      }
       roomy={!!coach}
       tall={talks}
       board={
@@ -219,7 +235,7 @@ export function GameScreen({ game }: { game: Game }) {
               </div>
             </div>
           )}
-          <div className="space-y-2 p-2 wide:p-3">
+          <div className="mt-auto space-y-2 px-2 py-1 wide:mt-0 wide:p-3">
             <p role="status" className={notice || s.premoves.length ? 'flex items-center justify-between gap-2 rounded-xl bg-raised px-3 py-1.5 text-sm' : 'sr-only'}>
               {notice ? (
                 notice.text
@@ -274,7 +290,7 @@ export function GameScreen({ game }: { game: Game }) {
               )}
               <Action label="Share" Icon={Share2} onClick={() => setDialog('export')} />
             </div>
-            {!result && (
+            {!result && wide && (
               <button
                 type="button"
                 className="min-h-11 w-full rounded-xl text-sm font-medium text-muted hover:text-ink"

@@ -3,6 +3,7 @@ import { ArrowUpDown, MoveUpRight, Play, RotateCcw, Share2, Undo2 } from 'lucide
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { Arrow } from '../board/Arrows'
 import { Board } from '../board/Board'
+import { botNamed } from '../bots/custom'
 import { playUci } from '../coach/exchange'
 import { capturedBy, materialBalance } from '../core/material'
 import type { ImportedGame } from '../core/pgn'
@@ -21,7 +22,8 @@ import { keepDigest } from '../report/checker'
 import { go } from '../router'
 import { getGames } from '../storage/games'
 import { setSetting, useSettings } from '../storage/settings'
-import { Button } from '../ui/ui'
+import { useWide } from '../ui/useWide'
+import { Button, PanelHead } from '../ui/ui'
 import { comment, numbered } from './comment'
 import { EngineLines } from './EngineLines'
 import { EvalBar } from './EvalBar'
@@ -69,6 +71,7 @@ const square = (uci: string) => ({ from: uci.slice(0, 2) as Square, to: uci.slic
 function Screen({ game, pgn, you }: { game: ImportedGame; pgn: string; you: Color | null }) {
   const [review, again] = useReview(game)
   const settings = useSettings()
+  const wide = useWide()
   const lineCount = Math.min(5, Math.max(1, Math.round(settings.reviewLines)))
   const [at, setAt] = useState(0)
   /** Moves tried out from here that were not in the game. */
@@ -177,12 +180,14 @@ function Screen({ game, pgn, you }: { game: ImportedGame; pgn: string; you: Colo
       captured={capturedBy([...moves.slice(0, at), ...tried], side)}
       lead={side === 'w' ? balance : -balance}
       active={!over && white === (side === 'w')}
+      bot={botNamed(side === 'w' ? game.white : game.black)}
     />
   )
   const sides: Color[] = you ? [you] : ['w', 'b']
 
   return (
     <Layout
+      head={wide ? undefined : <PanelHead back="Back to Games" onBack={() => go('import')} title="Review" />}
       roomy
       board={
         <div className="wide:flex wide:gap-1.5">
@@ -205,9 +210,9 @@ function Screen({ game, pgn, you }: { game: ImportedGame; pgn: string; you: Colo
       bottom={bar(orientation)}
       panel={
         <div className="flex min-h-0 flex-col gap-2 p-2 wide:flex-1 wide:p-3">
-          <h1 className="sr-only">
+          <h2 className="sr-only">
             Review of {game.white} against {game.black}
-          </h1>
+          </h2>
           <div role="tablist" aria-label="Review" className="-order-2 grid shrink-0 grid-cols-2 gap-1 rounded-xl bg-raised p-1">
             {(['report', 'moves'] as const).map((t) => (
               <button

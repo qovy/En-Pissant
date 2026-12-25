@@ -1,4 +1,4 @@
-import { ArrowRight, Check, GraduationCap, Microscope, Paintbrush, Play, Puzzle as Piece, Settings, Medal, Target, Timer, UserRound, X } from 'lucide-react'
+import { ArrowRight, Check, Play } from 'lucide-react'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Board } from '../board/Board'
 import { Avatar } from '../bots/Avatar'
@@ -22,6 +22,8 @@ import { useDigests } from '../report/digest'
 import { dueMistakes, outcomeOf, ownMistakes, report } from '../report/stats'
 import { go } from '../router'
 import { useGames, type SavedGame } from '../storage/games'
+import { Art, type ArtName } from '../ui/Art'
+import { Outcome } from '../ui/Outcome'
 import { Button } from '../ui/ui'
 import { readPrefs, writePrefs } from './newGamePrefs'
 import { openReplay } from './replayState'
@@ -35,7 +37,7 @@ export function Home() {
   const digests = useDigests()
   const p = useProgress()
   const learnt = useLearnt()
-  const { game } = useSession()
+  const { game, bot: rival } = useSession()
   const [now] = useState(() => Date.now())
   const [daily, setDaily] = useState<Attempt | null>(null)
   // The lessons are only read here for their names, so they never hold up the page.
@@ -89,20 +91,20 @@ export function Home() {
           {c.face ? (
             <Avatar spec={c.face} close className="w-13" />
           ) : (
-            <span className="grid size-13 place-items-center rounded-[18%] bg-raised text-gold">
-              <UserRound size={28} />
+            <span className="grid size-13 place-items-center rounded-[18%] bg-raised">
+              <Art name="you" className="size-9" />
             </span>
           )}
         </button>
         <div className="min-w-0 flex-1">
-          <h1 className="truncate font-display text-[1.7rem] leading-tight wide:text-4xl">
+          <h1 className="truncate font-display text-[1.7rem] leading-tight max-[359px]:text-[1.3rem] wide:text-4xl">
             {c.name && <span className="block text-base leading-tight font-medium tracking-normal text-muted wide:text-lg">{greeting(new Date(now).getHours())}</span>}
             {c.name || greeting(new Date(now).getHours())}
           </h1>
         </div>
         <span className="flex gap-1 wide:hidden">
-          <Round label="Style" Icon={Paintbrush} onClick={() => go('style')} />
-          <Round label="Settings" Icon={Settings} onClick={() => go('settings')} />
+          <Round label="Style" art="style" onClick={() => go('style')} />
+          <Round label="Settings" art="settings" onClick={() => go('settings')} />
         </span>
       </header>
 
@@ -132,10 +134,15 @@ export function Home() {
           <section aria-label="Play" className={`${card} p-4 sm:p-5 max-md:order-1`} data-testid="home-play">
             {live ? (
               <>
-                <h2 className="font-display text-2xl leading-tight">Your game is waiting</h2>
-                <p className="mt-1 mb-4 text-muted">
-                  {live.state.config.players.w.name} against {live.state.config.players.b.name}, move {Math.ceil(live.state.plies.length / 2)}
-                </p>
+                <div className="mb-4 flex items-center gap-4">
+                  {rival ? <Avatar spec={rival.avatar} className="w-20 shrink-0 sm:w-24" /> : <Art name="play" className="size-16" />}
+                  <div className="min-w-0">
+                    <h2 className="font-display text-2xl leading-tight">Your game is waiting</h2>
+                    <p className="mt-1 text-muted">
+                      {rival ? `Against ${rival.name}` : `${live.state.config.players.w.name} against ${live.state.config.players.b.name}`}, move {Math.ceil(live.state.plies.length / 2)}
+                    </p>
+                  </div>
+                </div>
                 <Button look="gold" className="min-h-14 w-full text-lg" onClick={() => go('play')}>
                   <Play size={20} fill="currentColor" /> Continue
                 </Button>
@@ -196,22 +203,22 @@ export function Home() {
       )}
 
       <section aria-label="Get better" className={`${card} mt-4 grid divide-line/60 overflow-hidden max-md:divide-y md:grid-cols-3 md:divide-x`}>
-        <Row Icon={Target} title={slips ? `${slips} of your own mistakes to put right` : 'Learn from your own mistakes'} onClick={() => go('mistakes')}>
+        <Row art="mistakes" title={slips ? `${slips} of your own mistakes to put right` : 'Learn from your own mistakes'} onClick={() => go('mistakes')}>
           {slips ? 'Positions from your games, ready now' : 'Your games become your training'}
         </Row>
-        <Row Icon={GraduationCap} title={lesson ? lesson.title : lessons.length ? 'Every lesson done' : 'Lessons'} onClick={() => go('learn', lesson?.id)}>
+        <Row art="learn" title={lesson ? lesson.title : lessons.length ? 'Every lesson done' : 'Lessons'} onClick={() => go('learn', lesson?.id)}>
           {finished ? `Next lesson, ${finished} of ${lessons.length} done` : 'Your first lesson'}
         </Row>
-        <Row Icon={Piece} title="Rated puzzles" onClick={() => go('puzzles', 'rated')}>
+        <Row art="puzzle" title="Rated puzzles" onClick={() => go('puzzles', 'rated')}>
           Always matched to your level
         </Row>
       </section>
 
       <div className="mt-4 grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4">
-        <Small Icon={Medal} title="Medals" text={`${medals} of ${MEDALS.length} earned`} onClick={() => go('you')} />
-        <Small Icon={Timer} title="Puzzle rush" text={p.best['rush-3'] ? `Best ${p.best['rush-3']}` : 'Three minutes'} onClick={() => go('puzzles', 'rush-3')} />
-        <Small Icon={Microscope} title="Analysis" text="Any position" onClick={() => go('analysis')} />
-        <Small Icon={Paintbrush} title="Make it yours" text="42 piece sets, 50 boards" onClick={() => go('style')} />
+        <Small art="medals" title="Medals" text={`${medals} of ${MEDALS.length} earned`} onClick={() => go('you')} />
+        <Small art="rush3" title="Puzzle rush" text={p.best['rush-3'] ? `Best ${p.best['rush-3']}` : 'Three minutes'} onClick={() => go('puzzles', 'rush-3')} />
+        <Small art="analysis" title="Analysis" text="Any position" onClick={() => go('analysis')} />
+        <Small art="style" title="Make it yours" text="43 piece sets, 50 boards" onClick={() => go('style')} />
       </div>
 
       {!!games.length && (
@@ -228,10 +235,8 @@ export function Home() {
               const d = digests[g.id]
               return (
                 <li key={g.id}>
-                  <button type="button" onClick={() => review(g)} className="flex min-h-15 w-full items-center gap-3 px-3 py-2 text-left hover:bg-raised sm:px-4">
-                    <span className={`grid size-8 shrink-0 place-items-center rounded-lg ${o === 'won' ? 'bg-gold text-ground' : 'bg-raised text-muted'}`} aria-hidden="true">
-                      {o === 'won' ? <Check size={18} strokeWidth={3} /> : o === 'lost' ? <X size={18} strokeWidth={3} /> : '='}
-                    </span>
+                  <button type="button" onClick={() => review(g)} className="flex min-h-17 w-full items-center gap-4 px-3 py-2 text-left hover:bg-raised sm:px-4">
+                    <Outcome name={g.you === 'w' ? g.black : g.you ? g.white : ''} how={o} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-semibold">{g.you ? (g.you === 'w' ? g.black : g.white) : `${g.white} against ${g.black}`}</span>
                       <span className="block truncate text-sm text-muted">
@@ -259,24 +264,22 @@ export function Home() {
   )
 }
 
-const Round = ({ label, Icon, onClick }: { label: string; Icon: typeof X; onClick: () => void }) => (
-  <button type="button" aria-label={label} onClick={onClick} className="grid size-11 place-items-center rounded-full bg-raised text-ink hover:bg-line">
-    <Icon size={20} />
+const Round = ({ label, art, onClick }: { label: string; art: ArtName; onClick: () => void }) => (
+  <button type="button" aria-label={label} onClick={onClick} className="grid size-11 place-items-center rounded-full hover:bg-raised">
+    <Art name={art} className="size-8" />
   </button>
 )
 
 const Stat = ({ label, value, onClick }: { label: string; value: string; onClick: () => void }) => (
-  <button type="button" onClick={onClick} className={`${card} flex flex-col-reverse justify-end px-1.5 py-3 text-center hover:bg-raised`}>
+  <button type="button" onClick={onClick} className={`${card} ep-key flex flex-col-reverse justify-end px-1.5 pt-3 pb-3.5 text-center hover:bg-raised`}>
     <span className="text-[13px] leading-tight text-muted">{label}</span>
     <span className="font-display text-2xl leading-tight tabular-nums">{value}</span>
   </button>
 )
 
-const Row = ({ Icon, title, children, onClick }: { Icon: typeof X; title: string; children: ReactNode; onClick: () => void }) => (
+const Row = ({ art, title, children, onClick }: { art: ArtName; title: string; children: ReactNode; onClick: () => void }) => (
   <button type="button" onClick={onClick} className="flex min-h-17 w-full flex-1 items-center gap-3.5 px-4 py-2.5 text-left hover:bg-raised">
-    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-raised text-gold">
-      <Icon size={21} />
-    </span>
+    <Art name={art} className="size-10" />
     <span className="min-w-0 flex-1">
       <span className="block leading-tight font-semibold">{title}</span>
       <span className="block text-sm text-muted">{children}</span>
@@ -285,9 +288,9 @@ const Row = ({ Icon, title, children, onClick }: { Icon: typeof X; title: string
   </button>
 )
 
-const Small = ({ Icon, title, text, onClick }: { Icon: typeof X; title: string; text: string; onClick: () => void }) => (
-  <button type="button" onClick={onClick} className={`${card} flex flex-col gap-2.5 p-3.5 text-left hover:bg-raised`}>
-    <Icon size={22} className="text-gold" />
+const Small = ({ art, title, text, onClick }: { art: ArtName; title: string; text: string; onClick: () => void }) => (
+  <button type="button" onClick={onClick} className={`${card} ep-key flex flex-col gap-2.5 p-3.5 pb-4 text-left hover:bg-raised`}>
+    <Art name={art} className="size-11" />
     <span>
       <span className="block leading-tight font-semibold">{title}</span>
       <span className="block text-sm text-muted">{text}</span>

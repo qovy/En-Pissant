@@ -1,6 +1,7 @@
 import { Check, Flame } from 'lucide-react'
 import { dayKey } from '../puzzles/progress'
 import { go } from '../router'
+import { Art } from '../ui/Art'
 import { activeStreak, goalsMet, goalsOf, useCareer, week, type Deed } from './career'
 
 const WHERE: Record<Deed, () => void> = { games: () => go('play'), wins: () => go('play'), puzzles: () => go('puzzles', 'rated'), learn: () => go('learn') }
@@ -15,10 +16,10 @@ export function Goals({ now, className = '' }: { now: number; className?: string
   const met = goalsMet(c, key)
   return (
     <section aria-label="Today's goals" className={`rounded-2xl bg-panel p-4 sm:p-5 ${className}`} data-testid="goals">
-      <div className="flex items-baseline justify-between gap-3">
+      <div className="flex items-center justify-between gap-3">
         <h2 className="font-display text-xl leading-tight">{met === goals.length ? 'All done for today' : "Today's goals"}</h2>
         <p className={`flex shrink-0 items-center gap-1.5 font-semibold ${days ? 'text-gold' : 'text-muted'}`}>
-          <Flame size={18} fill={days ? 'currentColor' : 'none'} className="translate-y-0.5 self-start" />
+          <Art name="flame" className={`size-6 self-center ${days ? '' : 'opacity-50 grayscale'}`} />
           {days ? `${days} ${days === 1 ? 'day' : 'days'}` : 'No streak yet'}
         </p>
       </div>

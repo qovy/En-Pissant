@@ -98,11 +98,28 @@ test('as an iPhone home screen app it fills the screen, also when the height is 
   const bottom = () => page.getByRole('navigation', { name: 'Main' }).evaluate((nav) => Math.round(nav.getBoundingClientRect().bottom))
   // Drawn under the status bar, with its height missing.
   await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 47, bottom: 34 } })
-  await page.goto('/#/puzzles/rated')
+  await page.goto('/#/puzzles')
   await expect.poll(bottom).toBe(844)
+  // An exercise takes the whole screen, without the tabs: its buttons must stay clear of the bar at the bottom.
+  await page.goto('/#/puzzles/rated')
+  const hint = await page.getByRole('button', { name: 'Hint' }).boundingBox()
+  expect(hint!.y + hint!.height).toBeLessThanOrEqual(844 - 34)
+  expect(hint!.y).toBeGreaterThan(700)
   expect((await board(page).boundingBox())!.y).toBeGreaterThanOrEqual(47)
   // Below the status bar: the height is right, and must be left alone.
   await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 0, bottom: 34 } })
+  await page.goto('/#/puzzles')
   await page.reload()
   await expect.poll(bottom).toBe(797)
+})
+
+test('a game takes the whole screen, and the way back keeps it waiting', async ({ page }) => {
+  await start(page)
+  await expect(page.getByRole('navigation', { name: 'Main' })).toBeHidden()
+  await tap(page, 'e2')
+  await tap(page, 'e4')
+  await expect(pieceOn(page, 'e4')).toBeAttached()
+  await page.getByRole('button', { name: 'Back to the start page' }).tap()
+  await expect(page.getByText('Your game is waiting')).toBeVisible()
+  await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible()
 })

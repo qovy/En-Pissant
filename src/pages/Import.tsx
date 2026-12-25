@@ -1,4 +1,4 @@
-import { ChartNoAxesCombined, FolderOpen, Microscope, Target, Trash2 } from 'lucide-react'
+import { FolderOpen, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { importPgn, looksLikeFen, splitPgn, type ImportedGame } from '../core/pgn'
 import { checkFen } from '../core/rules'
@@ -7,7 +7,9 @@ import { useLeaveGame } from '../game/LeaveGame'
 import { go } from '../router'
 import { dropGame, useGames, type SavedGame } from '../storage/games'
 import { useDigests } from '../report/digest'
-import { dueMistakes, ownMistakes } from '../report/stats'
+import { dueMistakes, outcomeOf, ownMistakes } from '../report/stats'
+import { Art } from '../ui/Art'
+import { Outcome } from '../ui/Outcome'
 import { Button, Card, field } from '../ui/ui'
 import { AddGames } from './AddGames'
 import { openReplay } from './replayState'
@@ -67,15 +69,17 @@ export function Import() {
 
   return (
     <main className="mx-auto w-full max-w-2xl p-4">
-      <h1 className="font-display text-3xl font-semibold">Games</h1>
+      <h1 className="flex items-center gap-3 font-display text-3xl font-semibold">
+        <Art name="games" className="size-9" /> Games
+      </h1>
       <div className="mt-3 grid gap-2 sm:grid-cols-3">
-        <Card Icon={ChartNoAxesCombined} title="Your report" onClick={() => go('report')}>
+        <Card art="report" title="Your report" onClick={() => go('report')}>
           What you do well, and what to work on
         </Card>
-        <Card Icon={Target} title="Your mistakes" onClick={() => go('mistakes')}>
+        <Card art="mistakes" title="Your mistakes" onClick={() => go('mistakes')}>
           {slips ? `${slips} ready to practise` : 'Practise the ones you made'}
         </Card>
-        <Card Icon={Microscope} title="Analysis board" onClick={() => go('analysis')}>
+        <Card art="analysis" title="Analysis board" onClick={() => go('analysis')}>
           Any position, with Stockfish
         </Card>
       </div>
@@ -89,10 +93,11 @@ export function Import() {
                   <button
                     type="button"
                     onClick={() => openGame(g.pgn, 'review', g.you)}
-                    className="flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-xl px-4 py-2 text-left hover:bg-raised"
+                    className="flex min-h-17 min-w-0 flex-1 items-center gap-4 rounded-xl px-3 py-2 text-left hover:bg-raised"
                   >
+                    <Outcome name={g.you === 'w' ? g.black : g.you ? g.white : ''} how={outcomeOf(g)} />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate font-medium">
+                      <span className="block truncate font-semibold">
                         {g.you ? `Against ${g.you === 'w' ? g.black : g.white}` : `${g.white} vs ${g.black}`}
                       </span>
                       <span className="block text-sm text-muted">

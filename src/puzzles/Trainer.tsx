@@ -7,6 +7,7 @@ import { colorName, type Square } from '../core/types'
 import { Layout } from '../game/Layout'
 import { openReplay } from '../pages/replayState'
 import { go } from '../router'
+import { Say } from '../ui/Say'
 import { Button, PanelHead } from '../ui/ui'
 import { puzzlePgn, sideOf, wanted, type Puzzle } from './attempt'
 import { dayKey, dueNow, getProgress, record, recordDaily, remember, reviewed, update, useProgress } from './progress'
@@ -109,32 +110,7 @@ export function Trainer({ mode, theme }: { mode: Mode; theme?: string }) {
 
   return (
     <Layout
-      roomy
-      board={
-        run.view ? (
-          <Board
-            key={puzzle?.id}
-            fen={run.view.fen}
-            orientation={side}
-            lastMove={run.view.lastMove}
-            controls={run.yourTurn ? [side] : undefined}
-            onMove={run.play}
-            askPromotion
-            guide={
-              run.yourTurn && move && hint
-                ? hint > 1
-                  ? { arrow: { from: move.slice(0, 2) as Square, to: move.slice(2, 4) as Square }, tone: 'third' }
-                  : { piece: move.slice(0, 2) as Square, tone: 'third' }
-                : null
-            }
-            badge={run.wrong ? { square: run.view.lastMove!.to, sign: '✕', colour: '#e8435f' } : null}
-          />
-        ) : (
-          <EmptyBoard />
-        )
-      }
-      panel={
-        <div className="flex flex-col gap-3 p-3 wide:p-4" data-testid="trainer">
+        head={
           <PanelHead back="All puzzles" onBack={() => go('puzzles')} title={title}>
             {queue && !!list.length && (
               <span className="shrink-0 text-sm text-muted tabular-nums">
@@ -155,6 +131,39 @@ export function Trainer({ mode, theme }: { mode: Mode; theme?: string }) {
               </span>
             )}
           </PanelHead>
+        }
+      roomy
+      board={
+        run.view ? (
+          <Board
+            key={puzzle?.id}
+            fen={run.view.fen}
+            orientation={side}
+            lastMove={run.view.lastMove}
+            controls={run.yourTurn ? [side] : undefined}
+            onMove={run.play}
+            askPromotion
+            guide={
+              run.yourTurn && move && hint
+                ? hint > 1
+                  ? { arrow: { from: move.slice(0, 2) as Square, to: move.slice(2, 4) as Square }, tone: 'third' }
+                  : { piece: move.slice(0, 2) as Square, tone: 'third' }
+                : null
+            }
+            badge={
+              run.wrong
+                ? { square: run.view.lastMove!.to, sign: '✕', colour: '#ff6b5e' }
+                : solved && !run.revealing && run.view.lastMove
+                  ? { square: run.view.lastMove.to, sign: '✓', colour: '#8ccf52' }
+                  : null
+            }
+          />
+        ) : (
+          <EmptyBoard />
+        )
+      }
+      panel={
+        <div className="flex flex-1 flex-col gap-3 p-3 wide:p-4" data-testid="trainer">
 
           <div aria-live="polite" className="min-h-12 leading-snug">
             {state === 'loading' && <p className="text-muted">Fetching a puzzle…</p>}
@@ -173,31 +182,39 @@ export function Trainer({ mode, theme }: { mode: Mode; theme?: string }) {
             {state === 'ready' &&
               puzzle &&
               (solved ? (
-                <>
-                  <p className="text-lg font-semibold">
-                    {run.revealing ? 'That was the solution.' : result?.ok ? 'Solved!' : 'Got there in the end.'}
-                    {result?.ok && progress.streak > 1 && <span className="ml-2 text-gold">{progress.streak} in a row</span>}
-                  </p>
-                  <p className="mt-0.5 text-sm text-muted">
+                <Say
+                  tone={run.revealing ? 'plain' : 'good'}
+                  side={side}
+                  title={
+                    <>
+                      {run.revealing ? 'That was the solution.' : result?.ok ? 'Solved!' : 'Got there in the end.'}
+                      {result?.ok && progress.streak > 1 && <span className="ml-2 text-gold">{progress.streak} in a row</span>}
+                    </>
+                  }
+                >
+                  <p>
                     Rated {puzzle.rating}. {themeNames(puzzle.themes).join(', ')}.
                   </p>
-                  {result && !result.ok && mode !== 'daily' && <p className="mt-0.5 text-sm text-muted">This one will come back tomorrow.</p>}
-                </>
+                  {result && !result.ok && mode !== 'daily' && <p>This one will come back tomorrow.</p>}
+                </Say>
               ) : run.revealing ? (
-                <p>Watch closely…</p>
+                <Say side={side} title="Watch closely…" />
               ) : run.wrong ? (
-                <p className="font-semibold">That is not it.</p>
+                <Say tone="bad" title="That is not it." />
               ) : result && !result.ok ? (
-                <p>{hint > 1 ? 'Play the move shown by the arrow.' : hint ? 'Move the marked piece.' : 'Not quite. Try something else.'}</p>
+                <Say side={side} title={hint > 1 ? 'Play the move shown by the arrow.' : hint ? 'Move the marked piece.' : 'Not quite. Try something else.'} />
               ) : dailyDone ? (
-                <p>You have already {dailyDone === 'solved' ? 'solved' : 'tried'} today's puzzle. This time is just for fun.</p>
+                <Say side={side} title={`You have already ${dailyDone === 'solved' ? 'solved' : 'tried'} today's puzzle.`}>
+                  This time is just for fun.
+                </Say>
               ) : (
-                <p className="text-lg font-semibold">
-                  {(attempt?.played ?? 0) > 1 ? 'Yes! Keep going.' : `Find the best move for ${colorName(side)}.`}
-                </p>
+                <Say side={side} title={(attempt?.played ?? 0) > 1 ? 'Yes! Keep going.' : `Find the best move for ${colorName(side)}.`}>
+                  {mode === 'rated' && !result ? 'A hint or the solution counts as a miss.' : theme ? `${THEMES[theme].about} Practice does not change your rating.` : null}
+                </Say>
               ))}
           </div>
 
+          <div className="mt-auto flex flex-col gap-2 pb-1 wide:mt-0 wide:pb-0">
           {state === 'failed' ? (
             <Button look="gold" onClick={() => setRound(round + 1)}>
               <RotateCw size={18} /> Try again
@@ -225,10 +242,9 @@ export function Trainer({ mode, theme }: { mode: Mode; theme?: string }) {
                   <Eye size={18} /> Solution
                 </Button>
               </div>
-              {mode === 'rated' && !result && <p className="text-sm text-muted">A hint or the solution counts as a miss.</p>}
-              {theme && <p className="text-sm text-muted">{THEMES[theme].about} Practice does not change your rating.</p>}
             </>
           )}
+          </div>
         </div>
       }
     />

@@ -79,7 +79,7 @@ test('missed puzzles come back the next day', async ({ page }) => {
   await page.clock.setFixedTime(new Date(2026, 4, 5, 9))
   await page.reload()
   await page.getByRole('button', { name: /^Second chances/ }).click()
-  await expect(page.getByTestId('trainer')).toContainText('1 of 1')
+  await expect(page.locator('#page')).toContainText('1 of 1')
   await page.clock.resume()
   await solve(page)
   await page.getByRole('button', { name: 'Next puzzle' }).click()

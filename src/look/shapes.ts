@@ -120,6 +120,48 @@ export const club: Family = {
   },
 }
 
+/* ---------- Bold: broad and simple, easy to tell apart on a small phone ---------- */
+
+const slab = (half: number) => `M${50 - half + 4} 93 Q${50 - half} 93 ${50 - half} 89 V86 Q${50 - half} 78 ${50 - half + 8} 78 H${50 + half - 8} Q${50 + half} 78 ${50 + half} 86 V89 Q${50 + half} 93 ${50 + half - 4} 93 Z`
+const pill = (y: number, half: number, h: number) => `M${50 - half + h / 2} ${y} H${50 + half - h / 2} A${h / 2} ${h / 2} 0 0 1 ${50 + half - h / 2} ${y + h} H${50 - half + h / 2} A${h / 2} ${h / 2} 0 0 1 ${50 - half + h / 2} ${y} Z`
+export const bold: Family = {
+  p: { body: [turned([9, 50], [10, 64, 19, 68, 22, 80]), slab(29), circle(50, 33, 17.5), pill(48, 20, 8)] },
+  r: {
+    body: [turned([20, 38], [20, 56, 25, 68, 26, 80]), slab(34), 'M22 12 H33 Q35 12 35 14 V22 H43 V14 Q43 12 45 12 H55 Q57 12 57 14 V22 H65 V14 Q65 12 67 12 H78 Q81 12 81 15 V33 Q81 42 72 42 H28 Q19 42 19 33 V15 Q19 12 22 12 Z'],
+  },
+  n: {
+    body: [
+      'M25 81 C25 66 43 61 46 48 C41 52 37 53 34 58 C30 64 22 65 17 60 C12 55 12 49 16 43 L27 28 C28 22 30 18 34 15 L35 7 Q36 3 40 6 L49 13 C72 15 85 36 82 61 C81 70 78 75 77 81 Z',
+      ['M50 13 C72 15 85 36 82 61 C81 70 78 75 77 81 H66 C75 60 71 32 50 13 Z', 'shade'],
+      slab(33),
+    ],
+    dots: [[38, 31, 4], [21, 53, 2.2]],
+  },
+  b: {
+    body: [turned([12, 58], [13, 68, 21, 71, 24, 80]), slab(32), circle(50, 12, 7), 'M50 15 C64 24 74 35 74 46 C74 55 65 59 50 59 C35 59 26 55 26 46 C26 35 36 24 50 15 Z', pill(57, 22, 8)],
+    lines: 'M62 29 L52 44',
+  },
+  q: {
+    body: [
+      turned([24, 58], [22, 68, 26, 72, 28, 80]),
+      slab(34),
+      'M26 63 L14.5 32 L29.5 44 L32 22 L43.5 39 L50 18 L56.5 39 L68 22 L70.5 44 L85.5 32 L74 63 Z',
+      [14, 86].map((x) => circle(x, 30, 5.2)).join(' ') + [32, 68].map((x) => circle(x, 19, 5.2)).join(' ') + circle(50, 14, 5.4),
+      pill(59, 27, 8),
+    ],
+  },
+  k: {
+    body: [
+      turned([24, 60], [22, 68, 26, 72, 28, 80]),
+      slab(34),
+      'M46 5 H54 Q55 5 55 6 V11 H62 Q63 11 63 12 V20 Q63 21 62 21 H55 V36 H45 V21 H38 Q37 21 37 20 V12 Q37 11 38 11 H45 V6 Q45 5 46 5 Z',
+      'M50 37 C56 29 84 28 84 47 C84 55 77 60 74 65 H26 C23 60 16 55 16 47 C16 28 44 29 50 37 Z',
+      pill(60, 27, 8),
+    ],
+    lines: 'M50 41 V54',
+  },
+}
+
 /* ---------- Block: bare geometry ---------- */
 
 export const block: Family = {

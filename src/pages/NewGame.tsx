@@ -11,6 +11,9 @@ import { Layout } from '../game/Layout'
 import { session } from '../game/session'
 import { DEFAULT_POSITION } from '../core/rules'
 import { describe, LIMITS, PRESETS, speedOf, type TimeControl } from '../core/timeControl'
+import { Art } from '../ui/Art'
+import { usePieces } from '../look/paint'
+import type { Color } from '../core/types'
 import { Button, Choices, field } from '../ui/ui'
 import { readPrefs, writePrefs, type Prefs } from './newGamePrefs'
 import { startPosition } from './startPosition'
@@ -28,6 +31,12 @@ function customTime(minutes: string, increment: string): TimeControl {
     inc >= 0 &&
     inc <= LIMITS.maxInc
   return ok ? { baseSec, incSec: inc } : null
+}
+
+/** The king of the side you will play. */
+function King({ of, half }: { of: Color; half?: boolean }) {
+  const piece = usePieces()
+  return <img src={piece(of, 'k')} alt="" className={`size-11 ${half ? '-mt-12.5 [clip-path:inset(0_0_0_50%)]' : ''}`} />
 }
 
 export function NewGame() {
@@ -96,7 +105,9 @@ export function NewGame() {
           }}
         >
           <div className="space-y-5 p-4 wide:flex-1 wide:overflow-y-auto">
-            <h1 className="font-display text-3xl leading-none font-semibold">New game</h1>
+            <h1 className="flex items-center gap-3 font-display text-3xl leading-none font-semibold">
+              <Art name="play" className="size-9" /> New game
+            </h1>
             {custom && (
               <div className="flex items-center justify-between gap-2 rounded-xl bg-raised py-1 pr-1 pl-3 text-sm">
                 Starting from your imported position
@@ -112,13 +123,14 @@ export function NewGame() {
             )}
             <Choices
               label="Opponent"
+              tall
               value={opponent}
               onChange={(v) => set({ opponent: v })}
               options={[
-                { value: 'local', label: 'Friend here' },
-                { value: 'bot', label: 'Bot' },
-                { value: 'rating', label: 'Any rating' },
-                { value: 'coach', label: 'Coach' },
+                { value: 'local', label: <><Art name="you" className="size-9" />Friend here</> },
+                { value: 'bot', label: <><Art name="bots" className="size-9" />Bot</> },
+                { value: 'rating', label: <><Art name="games" className="size-9" />Any rating</> },
+                { value: 'coach', label: <><Art name="learn" className="size-9" />Coach</> },
               ]}
             />
             {opponent === 'bot' && (
@@ -177,12 +189,13 @@ export function NewGame() {
             {opponent !== 'local' ? (
               <Choices
                 label="You play"
+                tall
                 value={color}
                 onChange={(v) => set({ color: v })}
                 options={[
-                  { value: 'w', label: 'White' },
-                  { value: 'random', label: 'Random' },
-                  { value: 'b', label: 'Black' },
+                  { value: 'w', label: <><King of="w" />White</> },
+                  { value: 'random', label: <><King of="w" /><King of="b" half />Random</> },
+                  { value: 'b', label: <><King of="b" />Black</> },
                 ]}
               />
             ) : (

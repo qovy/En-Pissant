@@ -55,15 +55,18 @@ export function PlayerBar(props: {
   const { side, name, captured, lead, active, status, bot, me, speech, game, tall } = props
   const piece = usePieces()
   const { taken } = useLook()
+  const ring = 'ring-3 ring-gold'
   const kinds = [...new Set(captured)]
   return (
-    <div className={`flex items-center gap-2.5 px-2 wide:h-13 wide:px-0 ${tall ? 'h-18 max-[359px]:h-19.5' : 'h-13'}`} data-testid={`player-${side}`}>
-      {bot && <Avatar spec={bot.avatar} close className={`shrink-0 wide:w-11 ${tall ? 'w-15' : 'w-11'} ${active ? 'ring-3 ring-gold' : ''}`} />}
-      {me?.face && <Avatar spec={me.face} close className={`w-11 shrink-0 ${active ? 'ring-3 ring-gold' : ''}`} />}
-      <span
-        aria-hidden="true"
-        className={`size-4 shrink-0 rounded-full border-2 ${side === 'w' ? 'border-[#fffaf0] bg-[#fffaf0]' : 'border-muted bg-[#1d150c]'} ${active && !bot ? 'ring-3 ring-gold' : ''} ${bot || me?.face ? 'hidden' : ''}`}
-      />
+    <div className={`flex items-center gap-2.5 px-3 wide:h-13 wide:px-0 ${tall ? 'h-18 max-[359px]:h-19.5' : 'h-14'}`} data-testid={`player-${side}`}>
+      {bot || me?.face ? (
+        <Avatar spec={bot?.avatar ?? me!.face!} close className={`shrink-0 wide:w-11 ${bot && tall ? 'w-15' : 'w-11'} ${active ? ring : ''}`} />
+      ) : (
+        // Without a face yet: a pawn of your own colour.
+        <span aria-hidden="true" className={`grid size-11 shrink-0 place-items-center rounded-[18%] ${side === 'w' ? 'bg-[#a8764c]' : 'bg-[#ecdfc6]'} ${active ? ring : ''}`}>
+          <img src={piece(side, 'p')} alt="" className="size-10" />
+        </span>
+      )}
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline gap-2">
           <span className="truncate font-semibold">{name}</span>

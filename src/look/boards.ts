@@ -64,7 +64,7 @@ export function boardStyle(name: string, light: Hex, dark: Hex, texture: Texture
 const b = (group: string, id: string, ...rest: Parameters<typeof boardStyle>): Board => ({ id, group, ...boardStyle(...rest) })
 
 export const BOARDS: Board[] = [
-  b('Classic', 'signature', 'Signature', '#ecdcbf', '#a57550', 'none', 0, { last: '#f2bf33', picked: '#e39a00', pre: '#3b7dc4', hint: '#1f1206', arrow: '#0b7d72', check: '#dd2a1b', onLight: '#855a37', onDark: '#fff4dd', round: 8 }),
+  b('Classic', 'signature', 'Signature', '#f0e1c6', '#b27c52', 'none', 0, { last: '#ffd21f', picked: '#f0a800', pre: '#3b7dc4', hint: '#1f1206', arrow: '#0b7d72', check: '#dd2a1b', onLight: '#855a37', onDark: '#fff4dd', round: 8 }),
   b('Classic', 'house', 'House gold', '#f3dfa4', '#b98b2f', 'none', 0, { last: '#769e24', picked: '#568014', pre: '#2e74be', hint: '#261b04', arrow: '#007a6e', check: '#e02414', onLight: '#7a5710', onDark: '#ffffff' }),
   b('Classic', 'club', 'Club green', '#ebecd3', '#6f8f57'),
   b('Classic', 'tournament', 'Tournament blue', '#e4ebf2', '#6d8db3'),

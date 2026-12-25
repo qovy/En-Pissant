@@ -109,6 +109,7 @@ export function ExplorerPage() {
   return (
     <>
       <Layout
+        head={<PanelHead back="Back to Learn" onBack={() => go('learn')} title="Opening explorer" />}
         roomy
         board={
           <div className="flex flex-col gap-1 wide:flex-row">
@@ -128,7 +129,6 @@ export function ExplorerPage() {
         }
         panel={
           <div className="flex flex-col gap-3 p-3 wide:p-4" data-testid="explorer">
-            <PanelHead back="Back to Learn" onBack={() => go('learn')} title="Opening explorer" />
             <div>
               <p className="min-h-6 leading-tight font-semibold" data-testid="opening">
                 {opening ? opening.name : moves.length ? 'No name of its own' : 'The starting position'}

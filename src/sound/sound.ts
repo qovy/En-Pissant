@@ -40,7 +40,7 @@ function kit(ac: AudioContext, volume: number): Kit {
   const envelope = (at: number, peak: number, length: number) => {
     const g = ac.createGain()
     g.gain.setValueAtTime(0.0001, t0 + at)
-    g.gain.exponentialRampToValueAtTime(peak, t0 + at + 0.004)
+    g.gain.exponentialRampToValueAtTime(peak, t0 + at + 0.002)
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + at + length)
     g.connect(master)
     return g
@@ -80,8 +80,13 @@ interface Pack {
   end?: (k: Kit) => void
 }
 
-/** Wood on wood: a short filtered click over a low thump. */
-const tock: Pack['put'] = (k, at, pitch, peak) => (k.hiss(at, 1500 * pitch, 0.05, peak), k.tone(at, 240 * pitch, 130 * pitch, 0.09, peak * 0.7))
+/** Wood on wood: a tiny click, the ring of the wood, and a low thump under it. */
+const tock: Pack['put'] = (k, at, pitch, peak) => (
+  k.hiss(at, 2300 * pitch, 0.018, peak * 0.8, 0.8),
+  k.tone(at, 1180 * pitch, 1120 * pitch, 0.032, peak * 0.22),
+  k.tone(at, 540 * pitch, 500 * pitch, 0.06, peak * 0.5),
+  k.tone(at, 215 * pitch, 160 * pitch, 0.085, peak * 0.6)
+)
 const drip = (k: Kit, at: number, pitch = 1, peak = 0.35) => k.tone(at, 420 * pitch, 1250 * pitch, 0.09, peak)
 
 const PACKS: Record<Look['sounds'], Pack> = {
