@@ -22,7 +22,7 @@ export function EvalBar({ white, orientation }: { white: number | null; orientat
       />
       {white !== null && (
         <span
-          className={`absolute px-1.5 wide:inset-x-0 wide:px-0 wide:text-center ${up ? 'text-[#2a1c0a]' : 'text-ink'} ${
+          className={`absolute px-1.5 wide:inset-x-0 wide:px-0 wide:text-center ${up ? 'text-[#2a1c0a]' : 'text-[#f8f0da]'} ${
             // The number sits on the leading side's own end.
             up !== flipped ? 'max-wide:left-0 wide:bottom-0' : 'max-wide:right-0 wide:top-0'
           }`}

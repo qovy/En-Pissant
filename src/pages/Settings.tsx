@@ -1,3 +1,4 @@
+import { Paintbrush } from 'lucide-react'
 import { playSound } from '../sound/sound'
 import { setSetting, useSettings, type Settings as S } from '../storage/settings'
 import { install, isInstalled, usePwa } from '../pwa'
@@ -16,6 +17,14 @@ export function Settings() {
     <main className="mx-auto w-full max-w-xl p-4 pb-10">
       <h1 className="mb-4 font-display text-3xl font-semibold">Settings</h1>
 
+      <a href="#/style" className="mb-5 flex min-h-16 items-center gap-3 rounded-2xl bg-gold p-3 text-ground hover:bg-gold-lit">
+        <Paintbrush size={30} />
+        <span>
+          <span className="block font-display text-xl leading-tight font-semibold">Make it yours</span>
+          <span className="text-sm font-medium">Pieces, boards, colours, effects, sounds and layout</span>
+        </span>
+      </a>
+
       <Group title="Playing">
         {toggle('showLegal', 'Show legal moves', 'Dots on the squares a piece can go to')}
         {toggle('autoQueen', 'Always promote to a queen', 'Skips the piece picker')}
@@ -24,7 +33,7 @@ export function Settings() {
         {toggle('botChat', 'Bots can talk')}
       </Group>
 
-      <Group title="Look">
+      <Group title="Easier to see">
         {toggle('coordinates', 'Show coordinates', 'Letters and numbers on the edge squares')}
         {toggle('safeColours', 'Colourblind-safe board', 'Blue and orange highlights on a neutral board')}
         {toggle('reduceMotion', 'Reduce motion', 'Pieces jump instead of slide')}

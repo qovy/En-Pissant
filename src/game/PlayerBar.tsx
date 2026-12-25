@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Avatar } from '../bots/Avatar'
 import type { Bot } from '../bots/types'
-import { PIECE_NAME, pieceUrl } from '../board/pieces'
+import { PIECE_NAME } from '../board/pieces'
+import { useLook } from '../look/look'
+import { usePieces } from '../look/paint'
 import { formatClock } from '../core/clock'
 import type { Game } from '../core/game'
 import { colorName, other, type Color, type PieceSymbol } from '../core/types'
@@ -45,6 +47,8 @@ export function PlayerBar(props: {
   game?: Game
 }) {
   const { side, name, captured, lead, active, status, bot, speech, game } = props
+  const piece = usePieces()
+  const { taken } = useLook()
   const kinds = [...new Set(captured)]
   return (
     <div className="flex h-13 items-center gap-3 px-2 wide:px-0" data-testid={`player-${side}`}>
@@ -80,12 +84,12 @@ export function PlayerBar(props: {
           }
           role={captured.length ? 'img' : undefined}
         >
-          {kinds.map((k) => (
+          {taken && kinds.map((k) => (
             <span key={k} className="flex">
               {captured
                 .filter((c) => c === k)
                 .map((c, i) => (
-                  <img key={i} src={pieceUrl(other(side), c, true)} alt="" className={`size-5 ${i ? '-ml-3' : ''}`} />
+                  <img key={i} src={piece(other(side), c)} alt="" className={`size-5 ${side === 'w' ? 'ep-rim' : ''} ${i ? '-ml-3' : ''}`} />
                 ))}
             </span>
           ))}

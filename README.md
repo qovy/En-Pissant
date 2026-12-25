@@ -2,10 +2,12 @@
 
 A chess web app: free, no account needed, works offline once loaded, and installable on phones and computers.
 
-Phases 1 to 6 of 8 are done: a full game of chess for two players on one device, 28 bots with their own characters, a
+This is the whole app as planned, without the online part: a full game of chess for two players on one device, 28 bots with their own characters, a
 rating slider from 200 to 3200, a bot creator, four coaches that teach while you play,
 free and unlimited game reviews, 60,000 puzzles with ratings, themes, rushes, survival and battles against bots, and a
-learning path of 85 interactive lessons with trainers for openings, endgames and coordinates.
+learning path of 85 interactive lessons with trainers for openings, endgames and coordinates. Everything about its looks can
+be changed for free: 41 piece sets, 49 boards, 18 colour themes, effects, sounds and layout, plus boards, colours and
+pieces of your own. Playing other people over the internet, accounts and variants are not included.
 
 ## Run it on your computer
 
@@ -43,11 +45,21 @@ npm run dev
 | `src/puzzles` | Puzzles: choosing, solving, ratings, second chances, rushes, survival and battles |
 | `src/learn` | The lessons, the opening trainer and explorer, endgame practice and the coordinate trainer |
 | `src/board` | The board, pieces, arrows and promotion picker |
+| `src/look` | Everything drawn by code: piece sets, boards, textures, themes and effects, and how a style is saved and shared |
+| `src/style` | The Style page |
 | `src/game` | The game screen, and the session that keeps a game running |
 | `src/pages` | New game, games and import, replay, settings, credits |
 | `public/puzzles` | The puzzles, in files of about 500 that the app fetches when it needs them |
 | `data`, `scripts` | The list of opening names, and the scripts that make the opening, explorer and puzzle files |
 | `tests`, `e2e` | Automated tests |
+
+## How styles work
+
+A style is one small object, `Look` in `src/look/look.ts`: which pieces, board, colours, effects, sounds and layout.
+Pieces are drawn by combining a family of shapes (`shapes.ts`) with a way of painting them (`render.ts`); a new set is one
+line in `sets.ts`, and a new board one line in `boards.ts`. A share code is the same object as text. Codes and files from
+other people go through `readLook`, which only lets known names, plain colours and numbers in a sensible range through.
+Uploaded pictures are redrawn as plain images and stay in the browser's own database (IndexedDB).
 
 ## How bots play
 

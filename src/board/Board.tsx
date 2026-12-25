@@ -1,10 +1,15 @@
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { applyPremoves, castlingAfter, premoveDests } from '../core/premove'
 import { boardMap, isPromotion, kingInCheck, legalDests } from '../core/rules'
 import { fileOf, rankOf, toSquare, type Color, type MoveInput, type PromotionPiece, type Square } from '../core/types'
 import { useSettings } from '../storage/settings'
+import { playCapture, playMate } from '../look/effects'
+import { getLook, setOf } from '../look/look'
+import { useBoardLook, usePieces } from '../look/paint'
+import { paletteOf } from '../look/render'
+import { findSet, SETS } from '../look/sets'
 import { Arrows, type Arrow, type ArrowColour } from './Arrows'
-import { PIECE_NAME, pieceUrl } from './pieces'
+import { PIECE_NAME } from './pieces'
 import { PromotionPicker } from './PromotionPicker'
 import { trackPieces } from './track'
 
@@ -53,16 +58,30 @@ interface Drag {
 /** Holds the board's place while there is no position to show. */
 export function EmptyBoard() {
   const { safeColours } = useSettings()
+  const look = useBoardLook()
   return (
-    <div className="ep-board" data-safe={safeColours || undefined}>
-      <div className="ep-squares" />
+    <div className="ep-frame" style={look.frame}>
+      <div className="ep-board" data-safe={safeColours || undefined} style={look.vars}>
+        <div className="ep-squares" style={look.squares} />
+      </div>
     </div>
   )
+}
+
+/** The colours that fly about when this piece is taken. */
+function coloursOf(color: Color, type: string): string[] {
+  const look = getLook()
+  const tint = color === 'w' ? look.tintWhite : look.tintBlack
+  const p = tint ? paletteOf(tint) : (findSet(setOf(look, color, type)) ?? SETS[0])[color]
+  return [p.fill, p.fill, p.shade, p.line]
 }
 
 export function Board(props: BoardProps) {
   const { fen, orientation, lastMove, controls = [], onMove, premoves = NONE, onPremove, onClearPremoves, guide, arrowsBelow, badge, onTap, drops, spots } = props
   const settings = useSettings()
+  const look = useBoardLook()
+  const piece = usePieces()
+  const canvas = useRef<HTMLCanvasElement>(null)
   const root = useRef<HTMLDivElement>(null)
   const drag = useRef<Drag | null>(null)
   const drawing = useRef<{ from: Square; colour: ArrowColour; pointer: number } | null>(null)
@@ -81,11 +100,12 @@ export function Board(props: BoardProps) {
   const check = useMemo(() => kingInCheck(fen), [fen])
 
   // Keep each piece's identity across positions, so it slides instead of jumping.
-  const [tracked, setTracked] = useState(() => ({ board, list: trackPieces([], board) }))
+  const [tracked, setTracked] = useState(() => ({ board, list: trackPieces([], board), moved: new Set<number>(), n: 0 }))
   let pieces = tracked.list
   if (tracked.board !== board) {
     pieces = trackPieces(tracked.list, board)
-    setTracked({ board, list: pieces })
+    const before = new Map(tracked.list.map((p) => [p.id, p.square]))
+    setTracked({ board, list: pieces, moved: new Set(pieces.filter((p) => before.has(p.id) && before.get(p.id) !== p.square).map((p) => p.id)), n: tracked.n + 1 })
   }
 
   // Drawings and half-made choices belong to one position only.
@@ -300,16 +320,55 @@ export function Board(props: BoardProps) {
     return `${sq}, ${what}${picked === sq ? ', picked up' : picked && targets(picked).includes(sq) ? ', can move here' : ''}`
   }
 
+  // Something flies off when a piece is taken, and more when a king falls. Only for a move made now, not when jumping around.
+  const calm = settings.reduceMotion
+  const mated = useMemo(() => (check && ![...dests.values()].some((d) => d.length) ? check : null), [check, dests])
+  const shownFen = useRef(fen)
+  const [fallen, setFallen] = useState<Square | null>(null)
+  useEffect(() => {
+    if (shownFen.current === fen) return
+    const old = boardMap(shownFen.current)
+    shownFen.current = fen
+    setFallen(null)
+    if (!lastMove) return
+    const now = boardMap(fen)
+    const mover = now[lastMove.to]
+    const from = old[lastMove.from]
+    if (!mover || from?.color !== mover.color || (from.type !== mover.type && from.type !== 'p')) return
+    if (calm || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const passing = from.type === 'p' && lastMove.from[0] !== lastMove.to[0] && !old[lastMove.to]
+    const victim = passing ? ((lastMove.to[0] + lastMove.from[1]) as Square) : lastMove.to
+    const taken = old[victim]
+    const at = (sq: Square) => (orientation === 'w' ? [fileOf(sq) + 0.5, 7.5 - rankOf(sq)] : [7.5 - fileOf(sq), rankOf(sq) + 0.5])
+    const wait = look.move === 'jump' ? 0 : look.speed * 0.6
+    const timers: ReturnType<typeof setTimeout>[] = []
+    if (taken && taken.color !== mover.color) timers.push(setTimeout(() => canvas.current && playCapture(canvas.current, look.capture, at(victim)[0], at(victim)[1], coloursOf(taken.color, taken.type)), wait))
+    if (mated)
+      timers.push(
+        setTimeout(() => {
+          if (canvas.current) playMate(canvas.current, look.mate, at(mated)[0], at(mated)[1])
+          if (look.mate === 'topple') setFallen(mated)
+        }, wait + 120),
+      )
+    return () => timers.forEach(clearTimeout)
+    // Only a new position sets anything off.
+  }, [fen])
+
   const premoveSquares = new Set(premoves.flatMap((m) => [m.from, m.to]))
   const ring = (sq: Square) =>
     !!board[sq] || (picked && board[picked]?.type === 'p' && fileOf(picked) !== fileOf(sq) && !canPremove)
   const files = orientation === 'w' ? 'abcdefgh' : 'hgfedcba'
   const ranks = orientation === 'w' ? '87654321' : '12345678'
 
+  const coords = props.hideCoords === undefined ? settings.coordinates : !props.hideCoords
   return (
+    <div className="ep-frame" style={look.frame}>
     <div
       ref={root}
       className="ep-board"
+      style={look.vars}
+      data-rim={look.rim || undefined}
+      data-move={look.move}
       data-testid="board"
       data-fen={fen}
       data-hint={guide?.arrow ? guide.arrow.from + guide.arrow.to : undefined}
@@ -330,7 +389,7 @@ export function Board(props: BoardProps) {
       onPointerCancel={onPointerCancel}
       onContextMenu={(e) => e.preventDefault()}
     >
-      <div className="ep-squares" />
+      <div className="ep-squares" style={look.squares} />
       {lastMove && !premoves.length && (
         <>
           <div className="ep-sq ep-last" data-last={lastMove.from} style={place(lastMove.from)} />
@@ -351,7 +410,18 @@ export function Board(props: BoardProps) {
       {check && !premoves.length && <div className="ep-sq ep-check" data-check={check} style={place(check)} />}
       {hover && dragging && <div className="ep-sq ep-hover" style={place(hover)} />}
 
-      {(props.hideCoords === undefined ? settings.coordinates : !props.hideCoords) && (
+      {coords && look.coords === 'every' && (
+        <div className="ep-coords" aria-hidden="true">
+          {[...ranks].flatMap((r, y) =>
+            [...files].map((f, x) => (
+              <span key={f + r} data-dark={(x + y) % 2 === 1 || undefined} style={{ left: `${x * 12.5}%`, top: `${y * 12.5}%` }}>
+                {f + r}
+              </span>
+            )),
+          )}
+        </div>
+      )}
+      {coords && look.coords === 'corner' && (
         <div className="ep-coords" aria-hidden="true">
           {[...ranks].map((r, i) => (
             <span key={r} data-dark={i % 2 === 1 || undefined} style={{ top: `${i * 12.5}%`, left: 0 }}>
@@ -377,9 +447,11 @@ export function Board(props: BoardProps) {
             data-piece={p.square}
             data-type={p.color + p.type}
             data-drag={dragging === p.square || undefined}
+            data-go={tracked.moved.has(p.id) ? (tracked.n % 2 ? 'a' : 'b') : undefined}
+            data-fallen={fallen === p.square || undefined}
             style={{ ...place(at), visibility: covered ? 'hidden' : undefined }}
           >
-            <img src={pieceUrl(p.color, p.type)} alt="" draggable={false} />
+            <img src={piece(p.color, p.type)} alt="" draggable={false} />
           </div>
         )
       })}
@@ -406,6 +478,8 @@ export function Board(props: BoardProps) {
       {guide?.arrow && <Arrows arrows={[{ ...guide.arrow, colour: guide.tone }]} orientation={orientation} />}
       {arrows.length > 0 && <Arrows arrows={arrows} orientation={orientation} />}
 
+      <canvas ref={canvas} className="ep-effects" aria-hidden="true" />
+
       {promo && (
         <PromotionPicker
           square={promo.to}
@@ -421,6 +495,13 @@ export function Board(props: BoardProps) {
       <span className="sr-only" aria-live="polite">
         {cursor && say(cursor)}
       </span>
+    </div>
+      {coords && look.coords === 'frame' && (
+        <div className="ep-rulers" aria-hidden="true" style={{ '--pad': look.frame.padding } as React.CSSProperties}>
+          <div>{[...ranks].map((r) => <span key={r}>{r}</span>)}</div>
+          <div>{[...files].map((f) => <span key={f}>{f}</span>)}</div>
+        </div>
+      )}
     </div>
   )
 }

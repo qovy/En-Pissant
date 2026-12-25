@@ -59,15 +59,11 @@
 
 /* ---------- Board ---------- */
 
+.ep-frame {
+  position: relative;
+  overflow: hidden;
+}
 .ep-board {
-  --light: #f3dfa4;
-  --dark: #b98b2f;
-  --last: rgb(118 158 36 / 0.62);
-  --picked: rgb(86 128 20 / 0.8);
-  --pre: rgb(46 116 190 / 0.62);
-  --hint: rgb(38 27 4 / 0.3);
-  --danger: 224 36 20;
-  --speed: 170ms;
   position: relative;
   width: 100%;
   aspect-ratio: 1;
@@ -82,26 +78,17 @@
 .ep-board[data-playable] {
   touch-action: none;
 }
-.ep-board[data-safe] {
-  --light: #ece7dc;
-  --dark: #8f8a80;
-  --last: rgb(0 114 178 / 0.55);
-  --picked: rgb(0 84 150 / 0.85);
-  --pre: rgb(204 121 167 / 0.75);
-  --danger: 213 94 0;
-}
 .ep-board[data-motion='off'] {
-  --speed: 0ms;
+  --speed: 0ms !important;
 }
 @media (prefers-reduced-motion: reduce) {
   .ep-board {
-    --speed: 0ms;
+    --speed: 0ms !important;
   }
 }
 .ep-squares {
   position: absolute;
   inset: 0;
-  background: conic-gradient(var(--dark) 25%, var(--light) 0 50%, var(--dark) 0 75%, var(--light) 0) 0 0 / 25% 25%;
 }
 .ep-sq,
 .ep-piece {
@@ -122,10 +109,10 @@
   background: var(--pre);
 }
 .ep-check {
-  background: radial-gradient(circle, rgb(var(--danger)) 25%, rgb(var(--danger) / 0.55) 55%, transparent 78%);
+  background: radial-gradient(circle, var(--check) 25%, var(--check-soft) 55%, transparent 78%);
 }
 .ep-board[data-safe] .ep-check {
-  box-shadow: inset 0 0 0 4px rgb(var(--danger));
+  box-shadow: inset 0 0 0 4px var(--check);
 }
 .ep-hover {
   box-shadow: inset 0 0 0 4px rgb(255 255 255 / 0.85);
@@ -148,13 +135,13 @@
     inset 0 0 0 6px #fff;
 }
 .ep-mark-main {
-  background: rgb(0 128 116 / 0.72);
+  background: var(--mark);
 }
 .ep-mark-alt {
-  background: rgb(214 46 30 / 0.72);
+  background: var(--mark2);
 }
 .ep-mark-third {
-  background: rgb(52 96 214 / 0.72);
+  background: var(--mark3);
 }
 .ep-piece {
   transition:
@@ -166,8 +153,11 @@
   transition: none;
 }
 .ep-piece img {
-  width: 100%;
-  height: 100%;
+  width: var(--piece);
+  height: var(--piece);
+  max-width: none;
+  margin: calc((100% - var(--piece)) / 2);
+  object-fit: contain;
   display: block;
   transition: scale 90ms ease-out;
 }
@@ -194,17 +184,11 @@
   height: 12.5%;
   padding: 0.12em 0.25em;
   font: 700 clamp(9px, 1.5cqi, 14px) / 1 var(--font-sans);
-  color: #7a5710;
+  color: var(--on-light);
   pointer-events: none;
 }
 .ep-coords span[data-dark] {
-  color: #ffeec0;
-}
-.ep-board[data-safe] .ep-coords span {
-  color: #55514a;
-}
-.ep-board[data-safe] .ep-coords span[data-dark] {
-  color: #fff;
+  color: var(--on-dark);
 }
 .ep-coords .ep-file {
   display: flex;
@@ -223,16 +207,16 @@
   opacity: 0.82;
 }
 .ep-arrow-main {
-  fill: #007a6e;
+  fill: var(--arrow);
 }
 .ep-arrow-alt {
-  fill: #cf2a18;
+  fill: var(--arrow2);
 }
 .ep-arrow-third {
-  fill: #2f5fd6;
+  fill: var(--arrow3);
 }
 .ep-arrows .ep-arrow-faint {
-  fill: #007a6e;
+  fill: var(--arrow);
   opacity: 0.4;
 }
 .ep-badge {
@@ -289,10 +273,76 @@
   color: #33240c;
 }
 
+/* How a move looks. Two names for the same animation, taken in turns, so it starts afresh every time. */
+.ep-board[data-move='spring'] .ep-piece {
+  transition-timing-function: cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+.ep-board:is([data-move='fade'], [data-move='zoom']) .ep-piece {
+  transition: none;
+}
+.ep-board[data-move='hop'] .ep-piece[data-go='a'] img { animation: ep-hop-a var(--speed) ease-out; }
+.ep-board[data-move='hop'] .ep-piece[data-go='b'] img { animation: ep-hop-b var(--speed) ease-out; }
+.ep-board[data-move='fade'] .ep-piece[data-go='a'] img { animation: ep-fade-a var(--speed) ease-out; }
+.ep-board[data-move='fade'] .ep-piece[data-go='b'] img { animation: ep-fade-b var(--speed) ease-out; }
+.ep-board[data-move='zoom'] .ep-piece[data-go='a'] img { animation: ep-zoom-a var(--speed) ease-out; }
+.ep-board[data-move='zoom'] .ep-piece[data-go='b'] img { animation: ep-zoom-b var(--speed) ease-out; }
+@keyframes ep-hop-a { 45% { translate: 0 -42%; scale: 1.14; } }
+@keyframes ep-hop-b { 45% { translate: 0 -42%; scale: 1.14; } }
+@keyframes ep-fade-a { from { opacity: 0; } }
+@keyframes ep-fade-b { from { opacity: 0; } }
+@keyframes ep-zoom-a { from { scale: 0.2; } 70% { scale: 1.18; } }
+@keyframes ep-zoom-b { from { scale: 0.2; } 70% { scale: 1.18; } }
+.ep-board[data-still] .ep-piece img {
+  animation: none !important;
+}
+.ep-piece[data-fallen] img {
+  transform-origin: 70% 88%;
+  rotate: 84deg;
+  transition: rotate 700ms cubic-bezier(0.5, 0, 0.7, 1.35);
+}
+.ep-effects {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 6;
+}
+/* Dark pieces on dark ground need a light edge. */
+.ep-board[data-rim] [data-type^='b'] img,
+[data-theme='dark'] .ep-rim {
+  filter: drop-shadow(0 0 1px #fff4d6) drop-shadow(0 0 1px #fff4d6);
+}
+.ep-rulers {
+  position: absolute;
+  inset: 0;
+  color: var(--on-frame);
+  font: 700 clamp(9px, 1.7cqi, 15px) / 1 var(--font-sans);
+  pointer-events: none;
+}
+.ep-rulers > div {
+  position: absolute;
+  display: flex;
+}
+.ep-rulers > div:first-child {
+  flex-direction: column;
+  inset: var(--pad) auto var(--pad) 0;
+  width: var(--pad);
+}
+.ep-rulers > div:last-child {
+  inset: auto var(--pad) 0;
+  height: var(--pad);
+}
+.ep-rulers span {
+  flex: 1;
+  display: grid;
+  place-items: center;
+}
+
 /* The board is as large as the screen allows, leaving room for the bars around it. */
 .board-box {
   container-type: inline-size;
-  width: min(100%, var(--board-max));
+  width: calc(min(100%, var(--board-max)) * var(--board-scale, 1));
   margin-inline: auto;
 }
 
@@ -306,7 +356,7 @@ dialog::backdrop {
   content: '';
   position: absolute;
   inset: 24% 30%;
-  background: var(--color-gold);
+  background: #ffc61a;
   border: 2.5px solid #33240c;
   border-radius: 0 62% 62% 62%;
   aspect-ratio: 1;

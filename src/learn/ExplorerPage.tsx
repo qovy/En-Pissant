@@ -240,7 +240,7 @@ function Share({ won, drawn, lost, games }: { won: number; drawn: number; lost: 
     <span className="flex h-6 gap-px overflow-hidden rounded-md text-xs font-semibold tabular-nums">
       {part(won, 'bg-[#fff6e0] text-[#2a1c0a]')}
       {part(drawn, 'bg-[#94876a] text-[#17130b]')}
-      {part(lost, 'bg-[#4b4334] text-ink')}
+      {part(lost, 'bg-[#4b4334] text-[#f8f0da]')}
     </span>
   )
 }

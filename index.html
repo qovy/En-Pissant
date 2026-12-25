@@ -11,6 +11,13 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <script>
+      // The last background colour, so a light theme does not flash dark while the app loads.
+      try {
+        var p = JSON.parse(localStorage.getItem('enpissant:paint')).split(' ')
+        if (/^#[0-9a-f]{6}$/i.test(p[0])) document.documentElement.style.background = p[0]
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

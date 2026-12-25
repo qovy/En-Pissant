@@ -157,7 +157,7 @@ export function Logo({ size = 30 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true">
       <path
-        fill="#ffc61a"
+        fill="var(--color-gold)"
         d="M50 4 C54 16 76 24 76 46 A26 24 0 0 1 61 67 C62 75 74 77 77 84 Q82 84 82 90 V96 H18 V90 Q18 84 23 84 C26 77 38 75 39 67 A26 24 0 0 1 24 46 C24 24 46 16 50 4 Z"
       />
       <path fill="none" stroke="#fff3c4" strokeWidth="6" strokeLinecap="round" d="M36 46 C36 39 40 35 44 31" />
