@@ -207,6 +207,45 @@ export const week = (c: Career, now: number) =>
     return { key: dayKey(at), at, met: goalsMet(c, dayKey(at)) }
   })
 
+export interface WeekDay {
+  key: string
+  at: number
+  games: number
+  wins: number
+  puzzles: number
+  learn: number
+  /** How many of the day's goals were reached. */
+  met: number
+}
+
+/** What the last seven days added up to, for the summary on the You page. */
+export interface WeekSummary {
+  /** Oldest first, today last. */
+  days: WeekDay[]
+  games: number
+  wins: number
+  puzzles: number
+  learn: number
+  /** Days with at least one game, puzzle or lesson. */
+  activeDays: number
+}
+
+export function weekSummary(c: Career, now: number): WeekSummary {
+  const days: WeekDay[] = week(c, now).map(({ key, at, met }) => {
+    const d = c.days[key]
+    return { key, at, met, games: d?.games ?? 0, wins: d?.wins ?? 0, puzzles: d?.puzzles ?? 0, learn: d?.learn ?? 0 }
+  })
+  const sum = (pick: (d: WeekDay) => number) => days.reduce((n, d) => n + pick(d), 0)
+  return {
+    days,
+    games: sum((d) => d.games),
+    wins: sum((d) => d.wins),
+    puzzles: sum((d) => d.puzzles),
+    learn: sum((d) => d.learn),
+    activeDays: days.filter((d) => d.games + d.puzzles + d.learn > 0).length,
+  }
+}
+
 /** People who played before there was a career keep the bots they beat. How they did it is not known, so that is one star each. */
 export function fromGames(games: SavedGame[]): Career {
   const c: Career = { ...EMPTY, total: { ...EMPTY.total }, versus: {} }
