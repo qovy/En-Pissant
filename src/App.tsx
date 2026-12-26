@@ -2,16 +2,10 @@ import { lazy, Suspense, useEffect, useLayoutEffect } from 'react'
 import { Awards } from './career/Awards'
 import { useSession } from './game/session'
 import { GameScreen } from './game/GameScreen'
-import { BotEditor } from './pages/BotEditor'
 import { Bots } from './pages/Bots'
-import { Credits } from './pages/Credits'
 import { Home } from './pages/Home'
-import { Import } from './pages/Import'
 import { NewGame } from './pages/NewGame'
-import { Replay } from './pages/Replay'
-import { ReviewPage } from './review/ReviewPage'
 import { keepPuzzles } from './puzzles/offline'
-import { PuzzlesPage } from './puzzles/PuzzlesPage'
 import { Settings } from './pages/Settings'
 import { applyUpdate, usePwa } from './pwa'
 import { useRoute, type Page, toTop } from './router'
@@ -27,6 +21,19 @@ const YouPage = lazy(() => import('./career/YouPage').then((m) => ({ default: m.
 const ReportPage = lazy(() => import('./report/ReportPage').then((m) => ({ default: m.ReportPage })))
 const MistakesPage = lazy(() => import('./report/MistakesPage').then((m) => ({ default: m.MistakesPage })))
 const AnalysisPage = lazy(() => import('./analysis/AnalysisPage').then((m) => ({ default: m.AnalysisPage })))
+const PuzzlesPage = lazy(() => import('./puzzles/PuzzlesPage').then((m) => ({ default: m.PuzzlesPage })))
+const ReviewPage = lazy(() => import('./review/ReviewPage').then((m) => ({ default: m.ReviewPage })))
+const BotEditor = lazy(() => import('./pages/BotEditor').then((m) => ({ default: m.BotEditor })))
+const Import = lazy(() => import('./pages/Import').then((m) => ({ default: m.Import })))
+const Replay = lazy(() => import('./pages/Replay').then((m) => ({ default: m.Replay })))
+const Credits = lazy(() => import('./pages/Credits').then((m) => ({ default: m.Credits })))
+
+/** Holds the place of a page that is still on its way, so the screen never jumps from blank to full. */
+const Loading = () => (
+  <div role="status" aria-label="Loading" className="grid min-h-48 place-items-center">
+    <span aria-hidden="true" className="size-8 animate-spin rounded-full border-[3px] border-line border-t-gold motion-reduce:animate-none" />
+  </div>
+)
 
 /** Everything that lives under Games. */
 const GAMES: Page[] = ['import', 'replay', 'review', 'report', 'mistakes', 'analysis']
@@ -101,31 +108,55 @@ export function App() {
         {route === 'home' && <Home />}
         {route === 'play' && (game ? <GameScreen key={game.state.config.id} game={game} /> : <NewGame />)}
         {route === 'bots' && <Bots />}
-        {route === 'bot-editor' && <BotEditor id={detail} />}
-        {route === 'puzzles' && <PuzzlesPage key={detail} mode={detail} />}
+        {route === 'bot-editor' && (
+          <Suspense fallback={<Loading />}>
+            <BotEditor id={detail} />
+          </Suspense>
+        )}
+        {route === 'puzzles' && (
+          <Suspense fallback={<Loading />}>
+            <PuzzlesPage key={detail} mode={detail} />
+          </Suspense>
+        )}
         {route === 'learn' && (
-          <Suspense fallback={null}>
+          <Suspense fallback={<Loading />}>
             <LearnPage key={detail} what={detail} />
           </Suspense>
         )}
-        {route === 'import' && <Import />}
-        {route === 'replay' && <Replay />}
-        {route === 'review' && <ReviewPage />}
+        {route === 'import' && (
+          <Suspense fallback={<Loading />}>
+            <Import />
+          </Suspense>
+        )}
+        {route === 'replay' && (
+          <Suspense fallback={<Loading />}>
+            <Replay />
+          </Suspense>
+        )}
+        {route === 'review' && (
+          <Suspense fallback={<Loading />}>
+            <ReviewPage />
+          </Suspense>
+        )}
         {(route === 'report' || route === 'mistakes' || route === 'analysis') && (
-          <Suspense fallback={null}>{route === 'report' ? <ReportPage /> : route === 'mistakes' ? <MistakesPage /> : <AnalysisPage />}</Suspense>
+          <Suspense fallback={<Loading />}>{route === 'report' ? <ReportPage /> : route === 'mistakes' ? <MistakesPage /> : <AnalysisPage />}</Suspense>
         )}
         {route === 'style' && (
-          <Suspense fallback={null}>
+          <Suspense fallback={<Loading />}>
             <StylePage tab={detail} />
           </Suspense>
         )}
         {route === 'you' && (
-          <Suspense fallback={null}>
+          <Suspense fallback={<Loading />}>
             <YouPage key={detail} edit={detail === 'edit'} />
           </Suspense>
         )}
         {route === 'settings' && <Settings />}
-        {route === 'credits' && <Credits />}
+        {route === 'credits' && (
+          <Suspense fallback={<Loading />}>
+            <Credits />
+          </Suspense>
+        )}
       </div>
       </div>
     </div>
