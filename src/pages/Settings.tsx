@@ -2,14 +2,54 @@ import { Paintbrush } from 'lucide-react'
 import { playSound } from '../sound/sound'
 import { setSetting, useSettings, type Settings as S } from '../storage/settings'
 import { install, isInstalled, usePwa } from '../pwa'
+import { useWide } from '../ui/useWide'
 import { Button, Toggle } from '../ui/ui'
 import { BackupCard } from './Backup'
 
 type Flag = { [K in keyof S]: S[K] extends boolean ? K : never }[keyof S]
 
+/** Only the keys that really work. A key is shown in a small box, the way it looks on a keyboard. */
+const Key = ({ children }: { children: React.ReactNode }) => (
+  <kbd className="inline-grid min-w-7 place-items-center rounded-md border border-line bg-ground px-1.5 py-0.5 font-sans text-sm font-semibold text-ink">
+    {children}
+  </kbd>
+)
+
+function Keys() {
+  return (
+    <dl className="space-y-3 py-3 text-sm">
+      <div>
+        <dt className="flex flex-wrap items-center gap-1.5 font-medium">
+          <Key>Tab</Key> to the board, then <Key>←</Key> <Key>↑</Key> <Key>↓</Key> <Key>→</Key> and <Key>Enter</Key>
+        </dt>
+        <dd className="mt-0.5 text-muted">Pick up a piece and put it down. Escape puts it back. A screen reader reads out each square.</dd>
+      </div>
+      <div>
+        <dt className="flex flex-wrap items-center gap-1.5 font-medium">
+          <Key>←</Key> <Key>→</Key> step through the moves, <Key>↑</Key> <Key>↓</Key> jump to the start or the latest move
+        </dt>
+        <dd className="mt-0.5 text-muted">Works in a game, a review and the analysis board.</dd>
+      </div>
+      <div>
+        <dt className="flex flex-wrap items-center gap-1.5 font-medium">
+          <Key>F</Key> turns the board round
+        </dt>
+        <dd className="mt-0.5 text-muted">In a game.</dd>
+      </div>
+      <div>
+        <dt className="flex flex-wrap items-center gap-1.5 font-medium">
+          <Key>U</Key> takes back your last move
+        </dt>
+        <dd className="mt-0.5 text-muted">Against a bot. The same as the Undo button.</dd>
+      </div>
+    </dl>
+  )
+}
+
 export function Settings() {
   const s = useSettings()
   const pwa = usePwa()
+  const wide = useWide()
   const toggle = (key: Flag, label: string, hint?: string) => (
     <Toggle label={label} hint={hint} checked={s[key]} onChange={(v) => setSetting(key, v)} />
   )
@@ -57,6 +97,12 @@ export function Settings() {
           />
         </label>
       </Group>
+
+      {wide && (
+        <Group title="Keys">
+          <Keys />
+        </Group>
+      )}
 
       <Group title="Your data">
         <BackupCard />
