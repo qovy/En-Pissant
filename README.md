@@ -172,4 +172,4 @@ Opening names come from the public domain (CC0) collection at https://github.com
 
 The computer opponent is Stockfish 19 through Stockfish.js 19.0.2, under the GPL version 3. It runs unchanged as a separate
 program in its own worker. Its licence is in `public/engine/COPYING.txt` and its source is at
-https://github.com/nmrugg/stockfish.js/tree/v18.0.2. Everything else is listed on the app's Credits page.
+https://github.com/nmrugg/stockfish.js/tree/v19.0.2. Everything else is listed on the app's Credits page.
