@@ -151,7 +151,7 @@ export function AnalysisPage() {
             <Button look="gold" onClick={() => setSetup(true)}>
               <Grid2x2Plus size={18} /> Set up
             </Button>
-            <Button disabled={!!over} onClick={() => leave(() => (startPosition.set(fen), go('play')))}
+            <Button disabled={!!over} onClick={() => leave(() => (startPosition.set(fen), go('play')))}>
               <Play size={18} /> Play here
             </Button>
             <Button onClick={() => change({ ...state, side: other(side) }, here)}>
