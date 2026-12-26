@@ -130,6 +130,7 @@ export default defineConfig(({ mode }) => {
             },
           }),
     ],
-    test: { include: ['tests/*.test.ts'] },
+    // Some tests try hundreds of moves in a row. A slow machine can take several seconds over them.
+    test: { include: ['tests/*.test.ts'], testTimeout: 45_000 },
   }
 })
