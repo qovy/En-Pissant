@@ -1,11 +1,55 @@
 import { TrendingDown, TrendingUp } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { Bot } from '../bots/types'
+import { useSettings } from '../storage/settings'
 import { Button } from '../ui/ui'
 import { nextBot, settled, useCareer, type Booked } from './career'
 import { Stars, STAR_TEXT } from './Stars'
 
 const TITLE = { won: 'You won!', drawn: 'A draw', lost: 'You lost' }
+
+const CONFETTI_COLOURS = ['#2d2a26', '#fff6e0', '#ff8a77', '#8ccf52', '#ffd672']
+
+/** A handful of paper bits that fall over the card once, when you win. */
+function Confetti() {
+  const bits = Array.from({ length: 24 }, (_, i) => {
+    // Fixed numbers, so every win looks the same and nothing jumps about between draws.
+    const h = (i * 2654435761) % 1000
+    return {
+      left: `${4 + ((h * 37) % 92)}%`,
+      delay: `${(h % 45) / 100}s`,
+      time: `${1.1 + ((h % 7) / 10)}s`,
+      drift: `${((h % 41) - 20) * 2}px`,
+      fall: `${70 + (h % 60)}px`,
+      spin: `${(h % 2 ? 1 : -1) * (240 + (h % 360))}deg`,
+      colour: CONFETTI_COLOURS[i % CONFETTI_COLOURS.length],
+      tall: 8 + (h % 6),
+    }
+  })
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-2xl">
+      {bits.map((b, i) => (
+        <span
+          key={i}
+          className="ep-confetti-bit"
+          style={
+            {
+              left: b.left,
+              width: b.tall,
+              height: b.tall + 5,
+              background: b.colour,
+              '--d': b.delay,
+              '--t': b.time,
+              '--x': b.drift,
+              '--y': b.fall,
+              '--r': b.spin,
+            } as React.CSSProperties
+          }
+        />
+      ))}
+    </span>
+  )
+}
 
 /** Counts from one number to another, unless less movement is asked for. */
 function useCount(from: number, to: number) {
@@ -33,11 +77,13 @@ export function ResultCard(props: { booked: Booked; detail: string; canReview: b
   const [before, after] = b.stars
   const next = won && b.bot ? nextBot(career, b.bot) : null
   const button = won ? 'bg-ground! px-1! text-gold! hover:bg-panel!' : 'px-1!'
+  const calm = useSettings().reduceMotion
   return (
     <div
-      className={`order-first m-2 rounded-2xl px-4 py-3 wide:order-none wide:m-3 wide:mb-0 wide:py-4 ${won ? 'ep-won bg-gold text-ground' : 'border border-line bg-panel wide:bg-raised'}`}
+      className={`relative isolate order-first m-2 overflow-hidden rounded-2xl px-4 py-3 wide:order-none wide:m-3 wide:mb-0 wide:py-4 ${won ? 'ep-won bg-gold text-ground' : 'border border-line bg-panel wide:bg-raised'}`}
       data-testid="result"
     >
+      {won && !calm && <Confetti />}
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="font-display text-[1.7rem] leading-none wide:text-3xl">{TITLE[b.outcome]}</p>
