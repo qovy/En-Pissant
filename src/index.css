@@ -214,6 +214,34 @@ button:not(:disabled, .ep-key, .bg-gold, .bg-raised, .bg-danger):active {
     scale: 0.94;
   }
 }
+/* Paper bits fall over the winning card once. Nothing moves when motion is turned down. */
+@media (prefers-reduced-motion: no-preference) {
+  .ep-confetti-bit {
+    position: absolute;
+    top: -14px;
+    border-radius: 2px;
+    opacity: 0;
+    animation: ep-confetti var(--t, 1.4s) var(--d, 0s) cubic-bezier(0.25, 0.6, 0.5, 1) forwards;
+  }
+  .ep-confetti-bit:nth-child(3n) {
+    border-radius: 50%;
+  }
+}
+@keyframes ep-confetti {
+  0% {
+    opacity: 1;
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: var(--x, 0px) var(--y, 110px);
+    rotate: var(--r, 360deg);
+  }
+}
 @keyframes ep-shake {
   20% {
     translate: -7px;
