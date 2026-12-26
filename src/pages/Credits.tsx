@@ -15,6 +15,7 @@ const LIBRARIES: { name: string; what: string; licence: string; by: string; url:
   { name: 'chess-openings', what: 'Names of openings', licence: 'CC0 (public domain)', by: 'Lichess contributors', url: 'https://github.com/lichess-org/chess-openings' },
   { name: 'Lichess puzzle database', what: 'The puzzles, and many positions in the lessons', licence: 'CC0 (public domain)', by: 'Lichess and its players', url: 'https://database.lichess.org/#puzzles' },
   { name: 'Lichess game database', what: 'The numbers in the opening explorer', licence: 'CC0 (public domain)', by: 'Lichess and its players', url: 'https://database.lichess.org/#standard_games' },
+  { name: 'Lichess tablebase', what: 'Exact results for endgames of up to seven pieces', licence: 'Free service', by: 'Lichess, on the Syzygy tablebases of Ronald de Man and Bojun Guo', url: 'https://tablebase.lichess.ovh' },
   { name: 'React 19', what: 'User interface', licence: 'MIT', by: 'Meta and contributors', url: 'https://github.com/facebook/react' },
   { name: 'Lucide', what: 'Small icons on buttons', licence: 'ISC', by: 'Lucide contributors', url: 'https://github.com/lucide-icons/lucide' },
   { name: 'Tailwind CSS 4', what: 'Styling', licence: 'MIT', by: 'Tailwind Labs', url: 'https://github.com/tailwindlabs/tailwindcss' },
