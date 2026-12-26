@@ -9,7 +9,7 @@ import { useProgress } from '../puzzles/progress'
 import { useDigests } from '../report/digest'
 import { go } from '../router'
 import { Button, field } from '../ui/ui'
-import { beaten, rosterStars, settled, showRating, updateCareer, useCareer } from './career'
+import { beaten, rosterStars, settled, showRating, updateCareer, useCareer, weekSummary, type WeekSummary } from './career'
 import { Goals } from './Goals'
 import { MedalArt } from './Medal'
 import { MEDALS, type Facts, type Medal } from './medals'
@@ -81,6 +81,8 @@ function Overview() {
         <Goals now={now} />
       </div>
 
+      <WeekCard summary={weekSummary(c, now)} />
+
       <section aria-label="Your record" className={card}>
         <div className="grid grid-cols-3 text-center">
           {(
@@ -117,6 +119,53 @@ function Overview() {
         </section>
       ))}
     </main>
+  )
+}
+
+/** The last seven days at a glance: what was done, and on which days. */
+function WeekCard({ summary }: { summary: WeekSummary }) {
+  const { days } = summary
+  const most = Math.max(1, ...days.map((d) => d.games + d.puzzles + d.learn))
+  const parts = [
+    summary.games ? `${summary.games} ${summary.games === 1 ? 'game' : 'games'}${summary.wins ? ` (${summary.wins} won)` : ''}` : '',
+    summary.puzzles ? `${summary.puzzles} ${summary.puzzles === 1 ? 'puzzle' : 'puzzles'}` : '',
+    summary.learn ? `${summary.learn} ${summary.learn === 1 ? 'lesson or drill' : 'lessons or drills'}` : '',
+  ].filter(Boolean)
+  const spoken = days
+    .map((d) => `${new Date(d.at).toLocaleDateString(undefined, { weekday: 'long' })}: ${d.games} games, ${d.puzzles} puzzles, ${d.learn} lessons`)
+    .join('. ')
+  return (
+    <section aria-label="This week" data-testid="week" className={card}>
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+        <div className="min-w-0">
+          <h2 className="text-sm font-medium text-muted">This week</h2>
+          <p className="font-display text-2xl leading-tight">{parts.length ? parts.join(', ') : 'Nothing yet'}</p>
+          <p className="mt-1 text-sm text-muted">
+            {summary.activeDays
+              ? `Active on ${summary.activeDays} of the last 7 days.`
+              : 'Play a game or solve a puzzle and your week shows up here.'}
+          </p>
+        </div>
+        <figure role="img" aria-label={`Activity over the last 7 days. ${spoken}.`} className="flex shrink-0 items-end gap-1.5">
+          {days.map((d, i) => {
+            const n = d.games + d.puzzles + d.learn
+            return (
+              <span key={d.key} className="flex w-6 flex-col items-center gap-1">
+                <span className="flex h-14 w-full items-end overflow-hidden rounded-lg bg-raised" aria-hidden="true">
+                  <span
+                    className={`block w-full rounded-md ${i === days.length - 1 ? 'bg-gold' : 'bg-gold/55'}`}
+                    style={{ height: n ? `${Math.max(16, Math.round((100 * n) / most))}%` : 0 }}
+                  />
+                </span>
+                <span className={`text-[11px] leading-none ${i === days.length - 1 ? 'font-bold text-ink' : 'text-muted'}`} aria-hidden="true">
+                  {new Date(d.at).toLocaleDateString(undefined, { weekday: 'narrow' })}
+                </span>
+              </span>
+            )
+          })}
+        </figure>
+      </div>
+    </section>
   )
 }
 
