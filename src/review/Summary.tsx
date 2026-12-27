@@ -23,7 +23,7 @@ export function Summary({ review, names }: { review: Review; names: Record<Color
     return a === null ? '–' : a.toFixed(1)
   }
   return (
-    <section aria-label="Summary" data-testid="summary" className="rounded-xl bg-panel p-3 wide:bg-raised">
+    <section aria-label="Summary" data-testid="summary" className="rounded-lg bg-panel p-4 wide:bg-raised">
       <table className="w-full table-fixed text-center">
         <thead>
           <tr>
@@ -43,7 +43,7 @@ export function Summary({ review, names }: { review: Review; names: Record<Color
         </thead>
         <tbody>
           {GRADES.filter((g) => !['book', 'forced'].includes(g) || count(g, 'w') + count(g, 'b')).map((g) => (
-            <tr key={g} className="h-8 tabular-nums">
+            <tr key={g} className="h-9 tabular-nums odd:bg-ground/30">
               <td className="font-semibold">{count(g, 'w')}</td>
               <th scope="row" className="font-normal">
                 <span className="flex items-center gap-2 text-left text-sm">
