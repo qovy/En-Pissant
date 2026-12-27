@@ -62,6 +62,7 @@ const t = (id: string, name: string, dark: boolean, base: Hex, accent: Hex, own?
 }
 
 export const THEMES: Theme[] = [
+  t('chess-club', 'Chess club', true, '#302e2b', '#a3cf70', { ground: '#302e2b', panel: '#262522', raised: '#403e3a', line: '#55524d', ink: '#f5f5f2', muted: '#c4c2bd', gold: '#a3cf70', 'gold-lit': '#bce28f', danger: '#ff8a77' }),
   t('gold', 'Gold', true, '#211f1c', '#f5bf42', { ground: '#211f1c', panel: '#2d2a26', raised: '#3a3631', line: '#4d4841', ink: '#fbf8f2', muted: '#c2baac', gold: '#f5bf42', 'gold-lit': '#ffd672', danger: '#ff8a77' }),
   t('midnight', 'Midnight', true, '#0e1426', '#6db3ff'),
   t('forest', 'Forest', true, '#0f1a12', '#8fd45a'),
