@@ -51,7 +51,7 @@ export interface Look {
 export const FIRST: Partial<Look> = { white: 'house', black: 'house', board: 'house' }
 
 export const DEFAULT: Look = {
-  white: 'signature', black: 'signature', mix: {}, tintWhite: '', tintBlack: '', size: 100, board: 'signature', coords: 'corner', theme: 'gold', back: 'none', dim: 75,
+  white: 'signature', black: 'signature', mix: {}, tintWhite: '', tintBlack: '', size: 100, board: 'club', coords: 'corner', theme: 'chess-club', back: 'none', dim: 75,
   move: 'slide', speed: 170, capture: 'splash', mate: 'flood', sounds: 'drip', panel: 'right', boardSize: 100, corners: 100, text: 100, taken: true,
 }
 
