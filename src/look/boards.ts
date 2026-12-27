@@ -123,6 +123,18 @@ export const BOARDS: Board[] = [
   b('Piss yellow', 'snow', 'Yellow snow', '#fbfbf4', '#f2dc6a', 'paper', 0.4),
   b('Piss yellow', 'bathroom', 'Bathroom tiles', '#fffdf0', '#ffd54a', 'bevel', 0.3, { frame: '#d9d6c8', frameWidth: 2 }),
   b('Piss yellow', 'dehydrated', 'Dehydrated', '#f3c64a', '#a86a08', 'drips', 0.5),
+  b('Collector', 'aurora', 'Aurora', '#c7eee4', '#376c85', 'waves', 0.35),
+  b('Collector', 'obsidian', 'Obsidian', '#bfc3cc', '#353944', 'marble', 0.45, { frame: '#17191f', frameWidth: 2 }),
+  b('Collector', 'sakura', 'Sakura', '#fff0e8', '#b66e89', 'leaves', 0.3),
+  b('Collector', 'royal', 'Royal velvet', '#e7d8ef', '#694a85', 'weave', 0.35, { frame: '#b99a55', frameWidth: 2 }),
+  b('Collector', 'glacier', 'Glacier', '#e9f8ff', '#648da9', 'marble', 0.4),
+  b('Collector', 'terracotta', 'Terracotta', '#f4dfc6', '#ad6049', 'paper', 0.4),
+  b('Collector', 'espresso', 'Espresso', '#e5c9a5', '#65483b', 'wood', 0.45),
+  b('Collector', 'blueprint', 'Blueprint', '#b8d8ec', '#365d88', 'circuit', 0.3),
+  b('Collector', 'matcha', 'Matcha', '#e5edce', '#79976a', 'paper', 0.35),
+  b('Collector', 'porcelain', 'Porcelain', '#faf8f2', '#8d9bb8', 'bevel', 0.25),
+  b('Collector', 'carbon', 'Carbon fibre', '#a5adb8', '#444c57', 'weave', 0.5),
+  b('Collector', 'coral', 'Coral reef', '#f9e3d4', '#b66d72', 'waves', 0.3),
 ]
 export const BOARD_GROUPS = [...new Set(BOARDS.map((x) => x.group))]
 const byId = new Map(BOARDS.map((x) => [x.id, x]))
