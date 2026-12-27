@@ -29,7 +29,7 @@ import { readPrefs, writePrefs } from './newGamePrefs'
 import { openReplay } from './replayState'
 
 const greeting = (h: number) => (h >= 5 && h < 12 ? 'Good morning' : h >= 12 && h < 18 ? 'Good afternoon' : 'Good evening')
-const card = 'rounded-2xl bg-panel'
+const card = 'rounded-lg bg-panel'
 const RESULT = { won: 'Won', drawn: 'Draw', lost: 'Lost' }
 
 export function Home() {
@@ -108,6 +108,10 @@ export function Home() {
         </span>
       </header>
 
+      <section aria-label="Quick actions" className="mb-4 grid grid-cols-2 gap-3">
+        <Button look="gold" className="min-h-16 text-lg" onClick={() => live ? go('play') : leave(() => go('play'))}><Art name="play" className="size-8" /> Play chess</Button>
+        <Button className="min-h-16 text-lg" onClick={() => go('bots')}><Art name="bots" className="size-8" /> Play bots</Button>
+      </section>
       {!c.level && !mine && !live && <Welcome className="mb-4" />}
 
       <div className="grid gap-4 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
@@ -218,7 +222,7 @@ export function Home() {
         <Small art="medals" title="Medals" text={`${medals} of ${MEDALS.length} earned`} onClick={() => go('you')} />
         <Small art="rush3" title="Puzzle rush" text={p.best['rush-3'] ? `Best ${p.best['rush-3']}` : 'Three minutes'} onClick={() => go('puzzles', 'rush-3')} />
         <Small art="analysis" title="Analysis" text="Any position" onClick={() => go('analysis')} />
-        <Small art="style" title="Make it yours" text="43 piece sets, 50 boards" onClick={() => go('style')} />
+        <Small art="style" title="Make it yours" text="Boards, pieces and themes" onClick={() => go('style')} />
       </div>
 
       {!!games.length && (
