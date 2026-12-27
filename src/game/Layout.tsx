@@ -24,7 +24,7 @@ export function Layout(props: { board: ReactNode; head?: ReactNode; top?: ReactN
           {bottom}
         </div>
       </div>
-      <aside className="flex min-h-0 w-full flex-col max-wide:flex-1 wide:w-96 wide:shrink-0 wide:overflow-x-hidden wide:overflow-y-auto short:min-w-72 short:shrink wide:rounded-2xl wide:border wide:border-line/60 wide:bg-panel wide:shadow-[inset_0_1px_0_rgb(255_255_255/0.045),0_14px_28px_-18px_rgb(0_0_0/0.5)]">
+      <aside className="flex min-h-0 w-full flex-col max-wide:flex-1 wide:w-96 wide:shrink-0 wide:overflow-x-hidden wide:overflow-y-auto short:min-w-72 short:shrink wide:rounded-lg wide:border wide:border-line/60 wide:bg-panel wide:shadow-[inset_0_1px_0_rgb(255_255_255/0.045),0_14px_28px_-18px_rgb(0_0_0/0.5)]">
         {head && wide && <div className="px-4 pt-3">{head}</div>}
         {panel}
       </aside>
