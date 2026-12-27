@@ -585,3 +585,31 @@ dialog::backdrop {
   rotate: 45deg;
   box-shadow: inset -4px -4px 0 rgb(214 143 0 / 0.55);
 }
+
+
+/* Interaction polish: preserve themes, board geometry and touch controls. */
+@media (hover: hover) and (pointer: fine) {
+  :is(button, a).bg-raised:not(:disabled, [aria-disabled='true'], .bg-transparent):hover {
+    background-color: color-mix(in srgb, var(--color-raised) 88%, var(--color-ink));
+  }
+  :is(button, a).bg-gold:not(:disabled, [aria-disabled='true']):hover {
+    background-color: var(--color-gold-lit);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(button, a):is(.bg-raised, .bg-gold, .ep-key) {
+    transition: background-color 140ms ease, box-shadow 140ms ease, translate 90ms ease;
+  }
+  .ep-board:not([data-move='spring']) .ep-piece {
+    transition-timing-function: cubic-bezier(0.2, 0.75, 0.25, 1);
+  }
+}
+.ep-picked {
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--picked) 70%, var(--on-light));
+}
+.ep-nav {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-line) 45%, transparent);
+}
+dialog::backdrop {
+  backdrop-filter: blur(3px);
+}
