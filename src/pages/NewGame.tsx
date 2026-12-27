@@ -82,7 +82,7 @@ export function NewGame() {
       type="button"
       aria-pressed={time === value}
       onClick={() => set({ time: value })}
-      className="min-h-11 rounded-xl bg-raised px-2 font-semibold tabular-nums hover:bg-line aria-pressed:bg-gold aria-pressed:text-ground"
+      className="min-h-11 rounded-lg bg-raised px-2 font-semibold tabular-nums hover:bg-line aria-pressed:bg-gold aria-pressed:text-ground"
     >
       {label}
     </button>
@@ -106,10 +106,10 @@ export function NewGame() {
         >
           <div className="space-y-5 p-4 wide:flex-1 wide:overflow-y-auto">
             <h1 className="flex items-center gap-3 font-display text-3xl leading-none font-semibold">
-              <Art name="play" className="size-9" /> New game
+              <Art name="play" className="size-9" /> Play chess
             </h1>
             {custom && (
-              <div className="flex items-center justify-between gap-2 rounded-xl bg-raised py-1 pr-1 pl-3 text-sm">
+              <div className="flex items-center justify-between gap-2 rounded-lg bg-raised py-1 pr-1 pl-3 text-sm">
                 Starting from your imported position
                 <button
                   type="button"
@@ -136,7 +136,7 @@ export function NewGame() {
             {opponent === 'bot' && (
               <a
                 href="#/bots"
-                className="flex items-center gap-3 rounded-2xl bg-raised p-2 pr-4 hover:bg-line"
+                className="flex items-center gap-3 rounded-lg bg-raised p-2 pr-4 hover:bg-line"
                 aria-label={`${bot.name}, ${bot.elo}. Choose another bot`}
               >
                 <Avatar spec={bot.avatar} className="w-18 shrink-0" />
@@ -157,7 +157,7 @@ export function NewGame() {
                     {COACHES.map((c) => (
                       <label
                         key={c.id}
-                        className="flex flex-col items-center rounded-2xl bg-raised p-1.5 text-center text-xs leading-tight font-semibold hover:bg-line has-checked:bg-gold has-checked:text-ground has-focus-visible:outline-3 has-focus-visible:outline-gold-lit"
+                        className="flex flex-col items-center rounded-lg bg-raised p-1.5 text-center text-xs leading-tight font-semibold hover:bg-line has-checked:bg-gold has-checked:text-ground has-focus-visible:outline-3 has-focus-visible:outline-gold-lit"
                       >
                         <input
                           type="radio"
@@ -231,7 +231,7 @@ export function NewGame() {
                   {pill('custom', 'Custom')}
                 </div>
                 {time === 'custom' && (
-                  <div className="rounded-xl bg-raised p-3">
+                  <div className="rounded-lg bg-raised p-3">
                     <div className="grid grid-cols-2 gap-3">
                       <label className="text-sm">
                         <span className="mb-1 block">Minutes each</span>
