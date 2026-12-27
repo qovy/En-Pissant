@@ -214,7 +214,7 @@ function Screen({ game, pgn, you }: { game: ImportedGame; pgn: string; you: Colo
           <h2 className="sr-only">
             Review of {game.white} against {game.black}
           </h2>
-          <div role="tablist" aria-label="Review" className="-order-2 grid shrink-0 grid-cols-2 gap-1 rounded-xl bg-raised p-1">
+          <div role="tablist" aria-label="Review" className="-order-2 grid shrink-0 grid-cols-2 gap-1 rounded-lg bg-raised p-1">
             {(['report', 'moves'] as const).map((t) => (
               <button
                 key={t}
@@ -246,7 +246,7 @@ function Screen({ game, pgn, you }: { game: ImportedGame; pgn: string; you: Colo
             </div>
           )}
           {(review?.status === 'error' || live.broken) && (
-            <div role="alert" className="flex shrink-0 items-center justify-between gap-2 rounded-xl bg-raised px-3 py-2 text-sm">
+            <div role="alert" className="flex shrink-0 items-center justify-between gap-2 rounded-lg bg-raised px-3 py-2 text-sm">
               The chess engine stopped working. Check your connection.
               <Button look="gold" onClick={() => (live.retry(), review?.status === 'error' && again())}>
                 Try again
@@ -255,7 +255,7 @@ function Screen({ game, pgn, you }: { game: ImportedGame; pgn: string; you: Colo
           )}
 
           {tab === 'moves' && (
-            <section aria-label="About this move" aria-live="polite" data-testid="comment" className="min-h-24 shrink-0 rounded-xl bg-panel p-3 leading-snug wide:bg-raised">
+            <section aria-label="About this move" aria-live="polite" data-testid="comment" className="min-h-24 shrink-0 rounded-lg border-l-4 border-gold bg-panel p-3 leading-snug wide:bg-raised">
               {off ? (
                 <>
                   <p className="font-semibold">
@@ -360,7 +360,7 @@ function Screen({ game, pgn, you }: { game: ImportedGame; pgn: string; you: Colo
                 key={label}
                 type="button"
                 aria-pressed={pressed}
-                className="flex min-h-13 flex-col items-center justify-center gap-0.5 rounded-xl bg-raised px-1 font-medium wide:min-h-10 wide:flex-row wide:gap-1 hover:bg-line disabled:opacity-40 aria-pressed:text-gold"
+                className="flex min-h-13 flex-col items-center justify-center gap-0.5 rounded-lg bg-raised px-1 font-medium wide:min-h-10 wide:flex-row wide:gap-1 hover:bg-line disabled:opacity-40 aria-pressed:text-gold"
                 {...rest}
               >
                 <Icon size={18} />
