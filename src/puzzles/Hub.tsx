@@ -67,7 +67,7 @@ export function Hub() {
         <Art name="puzzle" className="size-9" /> Puzzles
       </h1>
 
-      <section aria-label="Your progress" className="mb-3 rounded-2xl bg-panel p-4">
+      <section aria-label="Your progress" className="mb-4 rounded-lg border border-line/60 bg-panel p-5">
         <div className="flex items-end justify-between gap-4">
           <div>
             <p className="text-sm text-muted">Your puzzle rating</p>
@@ -141,7 +141,7 @@ export function Hub() {
                       <button
                         type="button"
                         onClick={() => go('puzzles', `theme-${k}`)}
-                        className="flex h-full min-h-15 w-full items-center gap-3 rounded-xl bg-panel px-3 py-2 text-left hover:bg-raised"
+                        className="flex h-full min-h-15 w-full items-center gap-3 rounded-lg bg-panel px-3 py-2 text-left hover:bg-raised"
                       >
                         <span className="min-w-0 flex-1">
                           <span className="block font-medium">{t.name}</span>
@@ -171,7 +171,7 @@ export function Hub() {
         <ul className="grid max-h-[60vh] grid-cols-3 gap-2 overflow-y-auto min-[480px]:grid-cols-4">
           {bots.map((b) => (
             <li key={b.id}>
-              <button type="button" onClick={() => go('puzzles', `battle-${b.id}`)} className="flex h-full w-full flex-col items-center rounded-2xl bg-raised p-2 text-center hover:bg-line">
+              <button type="button" onClick={() => go('puzzles', `battle-${b.id}`)} className="flex h-full w-full flex-col items-center rounded-lg bg-raised p-2 text-center hover:bg-line">
                 <Avatar spec={b.avatar} className="w-full" />
                 <span className="mt-1 line-clamp-2 text-sm leading-tight font-semibold">{b.name}</span>
                 <span className="text-sm font-semibold text-gold tabular-nums">{b.elo}</span>
