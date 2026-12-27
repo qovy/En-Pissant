@@ -48,7 +48,7 @@ export function MedalArt({ medal, earned, className = '' }: { medal: Info; earne
         {earned && <path d="M22 60 A32 32 0 0 1 60 43 A44 44 0 0 0 22 60 Z" fill="#fff" opacity="0.5" />}
       </svg>
       <span className="absolute grid place-items-center" style={{ left: '29%', top: '44.5%', width: '42%', height: '35%' }}>
-        {sym ? <img src={piece('w', sym)} alt="" className={`size-full ${earned ? '' : 'opacity-35 grayscale'}`} /> : <Icon className="size-[88%]" color={ink} strokeWidth={2.4} />}
+        {sym ? <img src={piece('w', sym)} alt="" className={`size-full ${earned ? '' : 'opacity-35 grayscale'}`} /> : <Icon className="size-[88%]" color={ink} strokeWidth={1.9} />}
       </span>
     </span>
   )

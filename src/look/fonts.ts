@@ -13,7 +13,7 @@ const DEVICE = "system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, 
 const own = (font: string, last = DEVICE) => `'${font} Variable', ${last}`
 
 export const FONTS = {
-  classic: { name: 'Classic', about: 'Bold headings, plain text', display: own('Montserrat'), text: DEVICE, weight: 800, tight: -0.02 },
+  classic: { name: 'Classic', about: 'Bold headings, plain text', display: own('Montserrat'), text: DEVICE, weight: 700, tight: -0.018 },
   club: { name: 'Clubhouse', about: 'Sporty and friendly', display: own('Gabarito'), text: own('Onest'), weight: 700, tight: -0.012 },
   clean: { name: 'Clean', about: 'Smooth and quiet', display: own('Figtree'), text: own('Figtree'), weight: 750, tight: -0.022 },
   poster: { name: 'Poster', about: 'Narrow with character', display: own('Bricolage Grotesque'), text: own('Figtree'), weight: 750, tight: -0.025 },

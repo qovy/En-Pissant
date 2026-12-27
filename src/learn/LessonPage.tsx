@@ -236,12 +236,12 @@ function Finished(props: { lesson: Lesson; clean: boolean; titleRef: React.Ref<H
   )
 }
 
-/** The mark of a finished lesson: an outline when it is done, filled with gold when it was perfect. */
+/** The mark of a finished lesson: a ring when it is done, a solid one when it was perfect. */
 export function Drop({ full, className }: { full: boolean; className?: string }) {
   return (
-    <svg viewBox="0 0 24 32" aria-hidden="true" className={className}>
-      <path d="M12 2 C14 8 21.5 13 21.5 20.5 A9.5 9.5 0 0 1 2.5 20.5 C2.5 13 10 8 12 2 Z" fill={full ? 'var(--color-gold)' : 'none'} stroke="var(--color-gold)" strokeWidth="2.5" strokeLinejoin="round" />
-      {full && <path d="M7.5 20.5 C7.5 17.5 9 15.5 10.5 13.5" fill="none" stroke="#fff3c4" strokeWidth="2.2" strokeLinecap="round" />}
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={className}>
+      <circle cx="12" cy="12" r="9.25" fill={full ? 'var(--color-main)' : 'none'} stroke={full ? 'var(--color-main)' : 'var(--color-gold)'} strokeWidth="1.5" />
+      <path d="M7.8 12.4 L10.7 15.200 L16.2 9.2" fill="none" stroke={full ? 'var(--color-on-main)' : 'var(--color-gold)'} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
 }

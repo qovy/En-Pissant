@@ -99,7 +99,7 @@ export function Home() {
             <Avatar spec={c.face} close className="w-11 wide:w-14" />
           ) : (
             <span className="grid size-11 place-items-center rounded-lg bg-raised wide:size-14">
-              <Art name="you" className="size-8 wide:size-10" />
+              <Art name="you" plain className="size-6 text-muted wide:size-7" />
             </span>
           )}
         </button>
@@ -112,7 +112,7 @@ export function Home() {
 
       <div className="mb-4 grid grid-cols-4 gap-3 max-wide:hidden">
         <Button look="gold" className="min-h-18 text-xl" onClick={() => (live ? go('play') : leave(() => go('play')))}>
-          <Art name="play" className="size-9" /> {live ? 'Continue' : 'Play'}
+          <Art name="play" plain className="size-6" /> {live ? 'Continue' : 'Play'}
         </Button>
         {(
           [
@@ -122,7 +122,7 @@ export function Home() {
           ] as const
         ).map(([art, label, to]) => (
           <Button key={label} className="min-h-18 font-display text-lg max-xl:text-base" onClick={to}>
-            <Art name={art} className="size-9" /> {label}
+            <Art name={art} plain className="size-5.5 text-gold" /> {label}
           </Button>
         ))}
       </div>

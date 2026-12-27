@@ -19,7 +19,7 @@ export function Goals({ now, className = '' }: { now: number; className?: string
       <div className="flex items-center justify-between gap-3">
         <h2 className="font-display text-lg leading-tight">{met === goals.length ? 'All done for today' : "Today's goals"}</h2>
         <p className={`flex shrink-0 items-center gap-1.5 font-semibold ${days ? 'text-gold' : 'text-muted'}`}>
-          <Art name="flame" className={`size-6 self-center ${days ? '' : 'opacity-50 grayscale'}`} />
+          <Art name="flame" plain className="size-5 self-center" />
           {days ? `${days} ${days === 1 ? 'day' : 'days'}` : 'No streak yet'}
         </p>
       </div>

@@ -107,6 +107,7 @@ const both = (part: (x: (n: number) => number, s: 1 | -1) => string) => part((n)
 const stroke = (d: string, c: string, w: number, more = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${more}/>`
 const fill = (d: string, c: string, more = '') => `<path d="${d}" fill="${c}" ${more}/>`
 
+const ROLL = 'roll'
 class Paper {
   defs = ''
   private n = 0
@@ -122,8 +123,10 @@ class Paper {
     return `clip-path="url(#${id})"`
   }
   /** A shape with volume: lit, with a soft shadow on its right inside its own outline. */
-  form(d: string, c: Hex, shade = 'M112 -20 H240 V240 H112 C140 160 140 60 112 -20 Z', up?: number, down?: number): string {
-    return `${fill(d, this.lit(c, up, down))}<g ${this.clip(`<path d="${d}"/>`)}>${fill(shade, darker(c, 0.5), 'opacity=".2"')}</g>`
+  form(d: string, c: Hex, shade = ROLL, up?: number, down?: number): string {
+    // The usual shadow rolls in softly. Parts that bring a shape of their own keep it.
+    const soft = shade === ROLL
+    return `${fill(d, this.lit(c, up, down))}<g ${this.clip(`<path d="${d}"/>`)}>${soft ? '<rect x="-20" y="-20" width="260" height="260" fill="url(#roll)"/>' : fill(shade, darker(c, 0.5), 'opacity=".12"')}</g>`
   }
 }
 
@@ -310,6 +313,9 @@ function hatOf(kind: AvatarSpec['hat'], p: Paper, c: Hex, f: Face): { back: stri
 const known = <T extends object>(set: T, key: PropertyKey): keyof T => (Object.hasOwn(set, key) ? (key as keyof T) : (Object.keys(set)[0] as keyof T))
 const hex = (c: unknown, or: Hex): Hex => (typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c) ? c : or)
 
+/** The backdrop as it is painted: the chosen colour, calmed down the way a photographer's wall would be. */
+export const studio = (c: unknown) => mix(hex(c, BACKDROPS[0]), '#34373b', 0.55)
+
 /** `close` shows little more than the face, for places where the picture is small. */
 export function avatarSvg(a: AvatarSpec, close = false): string {
   const p = new Paper()
@@ -324,7 +330,7 @@ export function avatarSvg(a: AvatarSpec, close = false): string {
   const skin = hex(a.skin, SKINS[1])
   const locks = hex(a.hairColour, HAIR_COLOURS[1])
   const cloth = hex(a.colour, CLOTHES[0])
-  const ground = hex(a.backdrop, BACKDROPS[0])
+  const ground = studio(a.backdrop)
   // Shadows on skin are warmer, never grey.
   const shade = mix(darker(skin, 0.3), '#8a2f1c', 0.22)
   const deep = mix(darker(skin, 0.55), '#5a1a10', 0.25)
@@ -340,19 +346,19 @@ export function avatarSvg(a: AvatarSpec, close = false): string {
   const show = !COVERS.includes(hat)
 
   const eye = (x: number, i: number) => {
-    const s = young ? 1.14 : 1
+    const s = young ? 1.02 : 0.94
     const w = 10.5 * s
     const closed = !eyes.open || (a.eyes === 'wink' && i === 1)
     const lid = '#2a1712'
-    if (closed) return stroke(`M${x - w} ${Y + 2} Q${x} ${Y - 7} ${x + w} ${Y + 2}`, lid, 2.8) + stroke(`M${x - w + 2} ${Y + 8} Q${x} ${Y + 5} ${x + w - 2} ${Y + 8}`, shade, 1.3, 'opacity=".6"')
-    const o = eyes.open * s
+    if (closed) return stroke(`M${x - w} ${Y + 2} Q${x} ${Y - 7} ${x + w} ${Y + 2}`, lid, 2) + stroke(`M${x - w + 2} ${Y + 8} Q${x} ${Y + 5} ${x + w - 2} ${Y + 8}`, shade, 1.3, 'opacity=".6"')
+    const o = eyes.open * s * 0.86
     const out = i ? 1 : -1
     const shape = `M${x - w} ${Y + (i ? 1 : -0.5)} C${x - w * 0.5} ${Y - o} ${x + w * 0.5} ${Y - o} ${x + w} ${Y + (i ? -0.5 : 1)} C${x + w * 0.5} ${Y + o * 0.72} ${x - w * 0.5} ${Y + o * 0.72} ${x - w} ${Y + (i ? 1 : -0.5)} Z`
     const ix = x + eyes.dx
     const iris = { '#1d1a1c': '#5b3a22', '#38261d': '#6b4526', '#5f3c25': '#6d5a2c', '#8f5c30': '#4d7a63', '#c08a45': '#3f7ba3', '#e2bd74': '#4a8bb5', '#b14a24': '#4f8a5a', '#a83e5b': '#6d5aa0' }[locks] ?? '#4f6f86'
     return (
-      `<g ${p.clip(`<path d="${shape}"/>`)}>${fill(shape, '#fbf7f2')}<circle cx="${ix}" cy="${Y - 0.5}" r="${6.2 * s}" fill="${darker(iris, 0.35)}"/><circle cx="${ix}" cy="${Y}" r="${5.2 * s}" fill="${iris}"/><path d="M${ix - 4} ${Y + 2} A4.500 4.500 0 0 0 ${ix + 4} ${Y + 2} Z" fill="${lighter(iris, 0.45)}" opacity=".7"/><circle cx="${ix}" cy="${Y - 0.5}" r="${2.8 * s}" fill="#120b0a"/><circle cx="${ix - 2}" cy="${Y - 2.8}" r="${1.7 * s}" fill="#fff"/>${fill(`M${x - w} ${Y - o - 2} H${x + w} V${Y - o * 0.35} Q${x} ${Y - o * 0.95} ${x - w} ${Y - o * 0.2} Z`, '#3a1a12', 'opacity=".22"')}</g>` +
-      stroke(`M${x - w} ${Y + (i ? 1 : -0.5)} C${x - w * 0.5} ${Y - o} ${x + w * 0.5} ${Y - o} ${x + w} ${Y + (i ? -0.5 : 1)}`, lid, a.eyes === 'lashes' ? 3.4 : 2.6) +
+      `<g ${p.clip(`<path d="${shape}"/>`)}>${fill(shape, '#efe9e2')}<circle cx="${ix}" cy="${Y - 0.5}" r="${6.2 * s}" fill="${darker(iris, 0.35)}"/><circle cx="${ix}" cy="${Y}" r="${5.2 * s}" fill="${iris}"/><path d="M${ix - 4} ${Y + 2} A4.500 4.500 0 0 0 ${ix + 4} ${Y + 2} Z" fill="${lighter(iris, 0.45)}" opacity=".7"/><circle cx="${ix}" cy="${Y - 0.5}" r="${2.8 * s}" fill="#120b0a"/><circle cx="${ix - 2}" cy="${Y - 2.8}" r="${1.05 * s}" fill="#fff" opacity=".9"/>${fill(`M${x - w} ${Y - o - 2} H${x + w} V${Y - o * 0.35} Q${x} ${Y - o * 0.95} ${x - w} ${Y - o * 0.2} Z`, '#3a1a12', 'opacity=".22"')}</g>` +
+      stroke(`M${x - w} ${Y + (i ? 1 : -0.5)} C${x - w * 0.5} ${Y - o} ${x + w * 0.5} ${Y - o} ${x + w} ${Y + (i ? -0.5 : 1)}`, lid, a.eyes === 'lashes' ? 2.5 : 1.8) +
       stroke(`M${x - w * 0.8} ${Y - o * 0.8 - 2.5} Q${x} ${Y - o - 4} ${x + w * 0.8} ${Y - o * 0.8 - 2.5}`, shade, 1.4, 'opacity=".7"') +
       stroke(`M${x - w * 0.7} ${Y + o * 0.6 + 1} Q${x} ${Y + o * 0.72 + 1.6} ${x + w * 0.7} ${Y + o * 0.6 + 1}`, shade, 1.1, 'opacity=".6"') +
       (a.eyes === 'lashes' ? stroke(`M${x + out * w} ${Y - 0.5} l${out * 4.5} -4.500 M${x + out * w * 0.75} ${Y - o * 0.55} l${out * 3.5} -4.500 M${x + out * w * 0.4} ${Y - o * 0.75} l${out * 2} -4.500`, lid, 1.9) : '')
@@ -361,22 +367,22 @@ export function avatarSvg(a: AvatarSpec, close = false): string {
   const eyebrow = (s: 1 | -1) => {
     const [inner, outer, arch] = eyes.brow
     const x = (n: number) => 100 + s * n
-    const thick = a.eyes === 'lashes' || young ? 3 : age === 'older' ? 5.4 : 4.6
+    const thick = a.eyes === 'lashes' || young ? 2.6 : age === 'older' ? 4.4 : 3.8
     return fill(`M${x(9)} ${inner - thick / 2} Q${x(20)} ${(inner + outer) / 2 - arch - thick} ${x(31)} ${outer} Q${x(20)} ${(inner + outer) / 2 - arch + thick * 0.35} ${x(9)} ${inner + thick / 2} Z`, brow)
   }
 
   const lip = mouth === 'red' ? '#b3202c' : mix(skin, '#a8423a', 0.42)
   const M = f.end - 19
-  const smileLines = stroke(`M${74} ${M - 9} Q71 ${M - 2} 74 ${M + 4} M126 ${M - 9} Q129 ${M - 2} 126 ${M + 4}`, shade, 1.5, 'opacity=".45"')
-  const teeth = (d: string) => `${fill(d, '#5b1c1c')}<g ${p.clip(`<path d="${d}"/>`)}><rect x="70" y="${M - 8}" width="60" height="10.500" fill="#fdfaf5"/><ellipse cx="100" cy="${M + 14}" rx="13" ry="7" fill="#d4686a"/></g>${stroke(d, darker(lip, 0.25), 1.8)}`
+  const smileLines = stroke(`M${74} ${M - 9} Q71 ${M - 2} 74 ${M + 4} M126 ${M - 9} Q129 ${M - 2} 126 ${M + 4}`, shade, 1.2, 'opacity=".3"')
+  const teeth = (d: string) => `${fill(d, '#4a1a19')}<g ${p.clip(`<path d="${d}"/>`)}><rect x="70" y="${M - 8}" width="60" height="10.500" fill="#fdfaf5"/><ellipse cx="100" cy="${M + 14}" rx="13" ry="7" fill="#d4686a"/></g>${stroke(d, darker(lip, 0.2), 1.1)}`
   const under_ = stroke(`M93 ${M + 9} Q100 ${M + 11.5} 107 ${M + 9}`, shade, 1.8, 'opacity=".5"')
   const lips: Record<keyof typeof MOUTHS, string> = {
-    smile: fill(`M84 ${M - 1} Q92 ${M - 3.5} 100 ${M - 1.5} Q108 ${M - 3.5} 116 ${M - 1} Q100 ${M + 11} 84 ${M - 1} Z`, lip) + stroke(`M82 ${M - 2} Q100 ${M + 6} 118 ${M - 2}`, deep, 2.1) + under_ + smileLines,
+    smile: fill(`M84 ${M - 1} Q92 ${M - 3.5} 100 ${M - 1.5} Q108 ${M - 3.5} 116 ${M - 1} Q100 ${M + 11} 84 ${M - 1} Z`, lip) + stroke(`M82 ${M - 2} Q100 ${M + 6} 118 ${M - 2}`, deep, 1.5) + under_ + smileLines,
     grin: teeth(`M80 ${M - 4} Q100 ${M} 120 ${M - 4} Q116 ${M + 9} 100 ${M + 9} T80 ${M - 4} Z`) + smileLines,
     laugh: teeth(`M78 ${M - 6} Q100 ${M - 2} 122 ${M - 6} Q120 ${M + 14} 100 ${M + 14} T78 ${M - 6} Z`) + smileLines,
-    serious: fill(`M86 ${M} Q94 ${M - 4} 100 ${M - 2} Q106 ${M - 4} 114 ${M} Q100 ${M + 7} 86 ${M} Z`, lip) + stroke(`M85 ${M} H115`, deep, 2) + under_,
-    smirk: fill(`M86 ${M + 1} Q95 ${M - 3} 101 ${M - 2} Q109 ${M - 4} 117 ${M - 4} Q106 ${M + 8} 86 ${M + 1} Z`, lip) + stroke(`M85 ${M + 1} Q102 ${M + 5} 119 ${M - 5}`, deep, 2.2) + stroke(`M124 ${M - 10} Q127 ${M - 4} 122 ${M}`, shade, 1.6, 'opacity=".6"'),
-    frown: fill(`M86 ${M + 4} Q94 ${M - 3} 100 ${M - 1} Q106 ${M - 3} 114 ${M + 4} Q100 ${M + 5} 86 ${M + 4} Z`, lip) + stroke(`M84 ${M + 5} Q100 ${M - 3} 116 ${M + 5}`, deep, 2.2) + under_,
+    serious: fill(`M86 ${M} Q94 ${M - 4} 100 ${M - 2} Q106 ${M - 4} 114 ${M} Q100 ${M + 7} 86 ${M} Z`, lip) + stroke(`M85 ${M} H115`, deep, 1.4) + under_,
+    smirk: fill(`M86 ${M + 1} Q95 ${M - 3} 101 ${M - 2} Q109 ${M - 4} 117 ${M - 4} Q106 ${M + 8} 86 ${M + 1} Z`, lip) + stroke(`M85 ${M + 1} Q102 ${M + 5} 119 ${M - 5}`, deep, 1.5) + stroke(`M124 ${M - 10} Q127 ${M - 4} 122 ${M}`, shade, 1.6, 'opacity=".6"'),
+    frown: fill(`M86 ${M + 4} Q94 ${M - 3} 100 ${M - 1} Q106 ${M - 3} 114 ${M + 4} Q100 ${M + 5} 86 ${M + 4} Z`, lip) + stroke(`M84 ${M + 5} Q100 ${M - 3} 116 ${M + 5}`, deep, 1.5) + under_,
     open: `<ellipse cx="100" cy="${M + 2}" rx="8" ry="9.500" fill="${lip}"/><ellipse cx="100" cy="${M + 2}" rx="5.200" ry="6.600" fill="#4d1515"/>`,
     red: fill(`M83 ${M} Q93 ${M - 7} 100 ${M - 3.5} Q107 ${M - 7} 117 ${M} Q100 ${M + 13} 83 ${M} Z`, lip) + stroke(`M83 ${M} Q100 ${M + 4} 117 ${M}`, darker(lip, 0.5), 1.8) + `<ellipse cx="96" cy="${M + 5}" rx="5" ry="1.600" fill="#fff" opacity=".35"/>`,
   }
@@ -386,7 +392,7 @@ export function avatarSvg(a: AvatarSpec, close = false): string {
   const noseArt =
     fill(`M103 ${Y - 6} C105 ${Y + 6} ${103 + nw * 0.6} ${ny - 6} ${100 + nw} ${ny} Q${102 + nw * 0.4} ${ny + 4} 100 ${ny + 3} C103 ${ny - 6} 102 ${Y + 6} 103 ${Y - 6} Z`, shade, 'opacity=".42"') +
     (a.nose === 'hooked' ? stroke(`M95 ${Y - 1} Q91 ${Y + 8} 94 ${Y + 14}`, shade, 1.5, 'opacity=".55"') : '') +
-    stroke(`M${100 - nw} ${ny - 1} Q${100 - nw + 1} ${ny + 3.5} ${100 - nw * 0.45} ${ny + 2} Q100 ${ny + 5.5} ${100 + nw * 0.45} ${ny + 2} Q${100 + nw - 1} ${ny + 3.5} ${100 + nw} ${ny - 1}`, deep, 1.9, 'opacity=".75"') +
+    stroke(`M${100 - nw} ${ny - 1} Q${100 - nw + 1} ${ny + 3.5} ${100 - nw * 0.45} ${ny + 2} Q100 ${ny + 5.5} ${100 + nw * 0.45} ${ny + 2} Q${100 + nw - 1} ${ny + 3.5} ${100 + nw} ${ny - 1}`, deep, 1.3, 'opacity=".6"') +
     `<ellipse cx="98" cy="${ny - 4}" rx="2.600" ry="3.600" fill="#fff" opacity=".28"/>`
 
   const wrinkles =
@@ -434,7 +440,7 @@ export function avatarSvg(a: AvatarSpec, close = false): string {
 
   const headFill = p.lit(skin, 0.14, 0.12)
   const inHead = p.clip(`<path d="${head}"/>`)
-  p.defs += `<radialGradient id="bg" cx=".36" cy=".26" r=".95"><stop offset="0" stop-color="${lighter(ground, 0.3)}"/><stop offset=".55" stop-color="${ground}"/><stop offset="1" stop-color="${darker(ground, 0.45)}"/></radialGradient><radialGradient id="rose"><stop offset="0" stop-color="${mix(skin, '#e0382c', 0.6)}" stop-opacity="${brightness(skin) > 0.3 ? 0.42 : 0.3}"/><stop offset="1" stop-color="${mix(skin, '#e0382c', 0.6)}" stop-opacity="0"/></radialGradient>`
+  p.defs += `<linearGradient id="roll" gradientUnits="userSpaceOnUse" x1="96" y1="60" x2="168" y2="92"><stop offset="0" stop-color="#120c0a" stop-opacity="0"/><stop offset="1" stop-color="#120c0a" stop-opacity=".38"/></linearGradient><radialGradient id="bg" cx=".36" cy=".26" r=".95"><stop offset="0" stop-color="${lighter(ground, 0.3)}"/><stop offset=".55" stop-color="${ground}"/><stop offset="1" stop-color="${darker(ground, 0.45)}"/></radialGradient><radialGradient id="rose"><stop offset="0" stop-color="${mix(skin, '#e0382c', 0.6)}" stop-opacity="${brightness(skin) > 0.3 ? 0.17 : 0.12}"/><stop offset="1" stop-color="${mix(skin, '#e0382c', 0.6)}" stop-opacity="0"/></radialGradient>`
 
   const art =
     `<rect x="-1" y="-1" width="202" height="202" fill="url(#bg)"/>` +
@@ -447,7 +453,7 @@ export function avatarSvg(a: AvatarSpec, close = false): string {
     (low ? extras[extra] : '') +
     both((x) => `<ellipse cx="${x(L)}" cy="97" rx="8.500" ry="13" fill="${p.lit(darker(skin, 0.05))}"/>${stroke(`M${x(L - 3)} 90 Q${x(L - 5)} 97 ${x(L)} 103`, shade, 2, 'opacity=".7"')}`) +
     fill(head, headFill) +
-    `<g ${inHead}>${fill(`M${R + 4} 40 C${R - 8} 70 ${R - 4} 110 112 ${E + 6} H${R + 20} V40 Z`, shade, 'opacity=".26"')}<ellipse cx="82" cy="56" rx="26" ry="15" fill="#fff" opacity=".13"/><ellipse cx="${L + 16}" cy="109" rx="14" ry="10" fill="url(#rose)"/><ellipse cx="${R - 16}" cy="109" rx="14" ry="10" fill="url(#rose)"/><ellipse cx="82" cy="${Y + 1}" rx="16" ry="11" fill="${shade}" opacity=".13"/><ellipse cx="118" cy="${Y + 1}" rx="16" ry="11" fill="${shade}" opacity=".17"/></g>` +
+    `<g ${inHead}><rect x="0" y="0" width="200" height="200" fill="url(#roll)" opacity=".62"/><ellipse cx="82" cy="56" rx="26" ry="15" fill="#fff" opacity=".13"/><ellipse cx="${L + 16}" cy="109" rx="14" ry="10" fill="url(#rose)"/><ellipse cx="${R - 16}" cy="109" rx="14" ry="10" fill="url(#rose)"/><ellipse cx="82" cy="${Y + 1}" rx="16" ry="11" fill="${shade}" opacity=".13"/><ellipse cx="118" cy="${Y + 1}" rx="16" ry="11" fill="${shade}" opacity=".17"/></g>` +
     wrinkles + beards[beard].under +
     (extra === 'freckles' ? extras.freckles : '') +
     noseArt + lips[mouth] + beards[beard].over +

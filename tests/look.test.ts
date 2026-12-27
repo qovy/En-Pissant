@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { BOARDS } from '../src/look/boards'
 import { contrast, isHex, readable } from '../src/look/colour'
 import { isPicture } from '../src/look/images'
-import { DEFAULT, readBoard, readCloset, readLook, unusedPictures, type Look } from '../src/look/look'
+import { DEFAULT, GREEN, readBoard, readCloset, readLook, unusedPictures, type Look } from '../src/look/look'
 import { READY } from '../src/look/ready'
 import { paletteOf } from '../src/look/render'
 import { PIECE_CODES, SETS } from '../src/look/sets'
@@ -104,6 +104,14 @@ describe('sharing', () => {
     expect(fromFile(JSON.stringify({ enpissant: 'style', theme: 'rose' }))?.look).toMatchObject({ white: 'house', board: 'house' })
     expect(fromFile(toFile(DEFAULT, 'x', {}))?.look).toEqual(DEFAULT)
   })
+  it('of the first green look keep its pieces', () => {
+    expect(fromCode(`EP3-${btoa(JSON.stringify({ name: 'Old' }))}`)?.look).toMatchObject({ white: 'signature', theme: 'chess-club', sounds: 'drip' })
+  })
+  it('that were never changed move on to the new look, and chosen ones stay', () => {
+    expect(readCloset({ look: { ...DEFAULT, ...GREEN } }).look).toEqual(DEFAULT)
+    expect(readCloset({ look: { ...DEFAULT, ...GREEN, theme: 'rose' } }).look).toMatchObject({ theme: 'rose', white: 'signature' })
+    expect(readCloset({ v: 4, look: { ...DEFAULT, ...GREEN } }).look.white).toBe('signature')
+  })
   it('of the gold days keep their colours', () => {
     const old = fromCode(`EP2-${btoa(JSON.stringify({ name: 'Old', white: 'neon' }))}`)
     expect(old?.look).toMatchObject({ white: 'neon', black: 'signature', board: 'signature', theme: 'gold', corners: 100 })
@@ -112,7 +120,7 @@ describe('sharing', () => {
     expect(fromCode(toCode({ ...DEFAULT, font: 'book' }, 'x'))?.look.font).toBe('book')
   })
   it('refuse nonsense', () => {
-    for (const bad of ['', 'hello', 'EP1-', 'EP2-', 'EP3-', 'EP1-!!!!', 'EP1-AAAAAAAA', `EP1-${btoa('[1,2]')}`, `EP1-${btoa('"text"')}`]) expect(fromCode(bad), bad).toBeNull()
+    for (const bad of ['', 'hello', 'EP1-', 'EP2-', 'EP3-', 'EP4-', 'EP1-!!!!', 'EP1-AAAAAAAA', `EP1-${btoa('[1,2]')}`, `EP1-${btoa('"text"')}`]) expect(fromCode(bad), bad).toBeNull()
     for (const bad of ['', '{}', '[]', 'null', '{"enpissant":"game"}']) expect(fromFile(bad), bad).toBeNull()
   })
   it('never let anything but plain values through', () => {

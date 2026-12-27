@@ -89,6 +89,21 @@ export const sculpt = (f: Family): Painter => (t, c) => {
   )
 }
 
+/** The same box, looked at from a little nearer. */
+const closer = (inside: string) => svg(inside).replace('0 0 100 100', '3 2.6 94 94')
+/** Turned and polished: light rolls round every part, and only a hairline marks the edge. */
+export const turnedWood = (f: Family): Painter => (t, c) => {
+  const p = parts(f, t)
+  const dark = brightness(c.fill) < 0.2
+  const round = gradient('g', [[0, mix(c.fill, c.shade, 0.7)], [0.2, lighter(c.fill, dark ? 0.2 : 0.5)], [0.46, c.fill], [0.8, mix(c.fill, c.shade, 0.75)], [1, c.shade]], ACROSS)
+  const fall = gradient('v', [[0, '#ffffff', dark ? 0.12 : 0.25], [0.4, '#ffffff', 0], [1, '#000000', dark ? 0.22 : 0.1]], DOWN)
+  return closer(
+    `<defs>${round}${fall}</defs>${path(p.all, `fill="${c.line}" stroke="${c.line}" stroke-width="2.4" stroke-linejoin="round"`)}${p.body
+      .map((b) => path(b.d, `fill="${b.tone === 'fill' ? 'url(#g)' : c[b.tone]}" stroke="${c.line}" stroke-opacity=".5" stroke-width=".8" stroke-linejoin="round"`))
+      .join('')}${path(p.all, 'fill="url(#v)"')}${p.lines(c.detail, 1.4, ' opacity=".75"')}${p.dots(c.detail)}`,
+  )
+}
+
 /** Thick and glossy, like a button pressed out of plastic. */
 export const chunky = (f: Family): Painter => (t, c) => {
   const p = parts(f, t)

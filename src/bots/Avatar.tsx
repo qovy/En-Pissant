@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { avatarSvg, type AvatarSpec } from './portrait'
+import { avatarSvg, studio, type AvatarSpec } from './portrait'
 
 const cache = new Map<string, string>()
 const keyOf = (spec: AvatarSpec, close: boolean) => `${close}${Object.values(spec).join()}`
@@ -49,5 +49,5 @@ export const Avatar = ({ spec, close = false, className = '' }: { spec: AvatarSp
     if (cache.has(key)) return
     return later(() => (draw(spec, close), drawn(key)))
   }, [key]) // eslint-disable-line react-hooks/exhaustive-deps
-  return <img src={ready ?? NOTHING} alt="" draggable={false} decoding="async" style={{ background: spec.backdrop }} className={`aspect-square rounded-[18%] ${className}`} />
+  return <img src={ready ?? NOTHING} alt="" draggable={false} decoding="async" style={{ background: studio(spec.backdrop) }} className={`aspect-square rounded-[12%] ${className}`} />
 }

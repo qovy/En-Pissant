@@ -30,9 +30,7 @@ export function Card(props: { art: ArtName; title: string; children: ReactNode; 
       className={`flex items-center gap-3.5 rounded-2xl p-3.5 text-left ${big ? 'bg-main text-on-main hover:bg-main-lit sm:p-4' : 'ep-key bg-panel hover:bg-raised'} ${tile ? 'max-sm:flex-col max-sm:items-start max-sm:gap-2.5 max-sm:pb-4' : ''} ${className}`}
     >
       {big ? (
-        <span className="shrink-0 rounded-2xl bg-ground/90 p-2 [html[data-theme=light]_&]:bg-white/90">
-          <Art name={art} className="size-11" />
-        </span>
+        <Art name={art} plain className="mx-1.5 size-8" />
       ) : (
         <Art name={art} className="size-11" />
       )}

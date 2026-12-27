@@ -13,7 +13,7 @@ export function Outcome({ name, how }: { name: string; how: keyof typeof LOOK | 
         <Avatar spec={bot.avatar} close className="w-11" />
       ) : (
         <span className="grid size-11 place-items-center rounded-[18%] bg-line">
-          <Art name="you" className="size-8" />
+          <Art name="you" plain className="size-6" />
         </span>
       )}
       {how && <span className={`absolute -right-1.5 -bottom-1.5 grid size-5.5 place-items-center rounded-full border-2 border-panel text-[15px] leading-none font-black text-[#1b1a17] ${LOOK[how][0]}`}>{LOOK[how][1]}</span>}

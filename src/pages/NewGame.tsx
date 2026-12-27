@@ -125,10 +125,10 @@ export function NewGame() {
               value={opponent}
               onChange={(v) => set({ opponent: v })}
               options={[
-                { value: 'local', label: <><Art name="you" className="size-9" />Friend here</> },
-                { value: 'bot', label: <><Art name="bots" className="size-9" />Bot</> },
-                { value: 'rating', label: <><Art name="games" className="size-9" />Any rating</> },
-                { value: 'coach', label: <><Art name="learn" className="size-9" />Coach</> },
+                { value: 'local', label: <><Art name="you" plain className="size-6" />Friend here</> },
+                { value: 'bot', label: <><Art name="bots" plain className="size-6" />Bot</> },
+                { value: 'rating', label: <><Art name="games" plain className="size-6" />Any rating</> },
+                { value: 'coach', label: <><Art name="learn" plain className="size-6" />Coach</> },
               ]}
             />
             {opponent === 'bot' && (

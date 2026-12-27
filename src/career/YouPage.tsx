@@ -39,7 +39,7 @@ function Overview() {
             <Avatar spec={c.face} className="w-full" />
           ) : (
             <span className="grid aspect-square w-full place-items-center rounded-[18%] bg-raised text-muted">
-              <Art name="you" className="size-3/4" />
+              <Art name="you" plain className="size-1/2 text-muted" />
             </span>
           )}
           <span className="absolute -right-1.5 -bottom-1.5 grid size-9 place-items-center rounded-full bg-main text-on-main ring-4 ring-ground">

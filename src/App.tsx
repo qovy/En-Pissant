@@ -80,9 +80,9 @@ function Nav({ route }: { route: Page }) {
           href={`#/${to}`}
           aria-label={label}
           aria-current={route === to || also?.includes(route) ? 'page' : undefined}
-          className={`group relative flex min-h-14 flex-1 flex-col items-center justify-center gap-1 text-[12px] leading-none font-semibold text-muted transition-colors hover:text-ink aria-[current]:text-ink wide:flex-none wide:rounded-xl wide:hover:bg-raised wide:aria-[current]:bg-raised full:min-h-12 full:flex-row full:justify-start full:gap-3 full:px-2.5 full:text-[17px] full:font-bold full:text-ink short:min-h-11 short:flex-col short:justify-center short:gap-0 short:px-0 ${phone ? '' : 'max-wide:hidden'} ${to === 'style' ? 'wide:mt-auto' : ''}`}
+          className={`group relative flex min-h-14 flex-1 flex-col items-center justify-center gap-1 text-[12px] leading-none font-semibold text-muted transition-colors hover:text-ink aria-[current]:text-ink wide:flex-none wide:rounded-xl wide:hover:bg-raised wide:aria-[current]:bg-raised full:min-h-12 full:flex-row full:justify-start full:gap-3 full:px-2.5 full:text-[16px] full:font-semibold short:min-h-11 short:flex-col short:justify-center short:gap-0 short:px-0 ${phone ? '' : 'max-wide:hidden'} ${to === 'style' ? 'wide:mt-auto' : ''}`}
         >
-          <Art name={art} className="size-8 max-wide:hidden short:size-7" />
+          <Art name={art} plain className="size-6 text-muted group-hover:text-ink group-aria-[current]:text-gold max-wide:hidden" />
           <Icon strokeWidth={2} fill="currentColor" className="size-6.5 wide:hidden [fill-opacity:0] group-aria-[current]:text-gold group-aria-[current]:[fill-opacity:0.28] " aria-hidden="true" />
           <span className="short:hidden">{label}</span>
         </a>

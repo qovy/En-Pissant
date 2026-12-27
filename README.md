@@ -8,7 +8,7 @@ free and unlimited game reviews, 60,000 puzzles with ratings, themes, rushes, su
 your own play with training made from your own mistakes, an analysis board, import of your whole history from other sites, and a
 learning path of 85 interactive lessons with trainers for openings, endgames and coordinates. Endgames of seven pieces or
 fewer show their exact result from the Lichess tablebase, in the analysis board and in every review. Everything about
-its looks can be changed for free: 51 piece sets, 62 boards, 19 colour themes, 9 fonts, effects, sounds and layout, plus boards,
+its looks can be changed for free: 52 piece sets, 62 boards, 19 colour themes, 9 fonts, effects, sounds and layout, plus boards,
 colours and pieces of your own. Playing other people over the internet, accounts and variants are not included.
 
 ## Run it on your computer

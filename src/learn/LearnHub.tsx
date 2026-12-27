@@ -72,7 +72,7 @@ export function LearnHub() {
                       className="flex min-h-14 w-full items-center gap-3 rounded-xl px-2 py-1.5 text-left hover:bg-raised aria-[current]:bg-raised"
                     >
                       <span className="grid w-10 shrink-0 place-items-center">
-                        {how ? <Drop full={how === 'perfect'} className="h-7" /> : <span className={`size-2.5 rounded-full ${l === next ? 'bg-gold' : 'bg-line'}`} />}
+                        {how ? <Drop full={how === 'perfect'} className="h-6" /> : <span className={`size-2.5 rounded-full ${l === next ? 'bg-gold' : 'bg-line'}`} />}
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block leading-tight font-medium">{l.title}</span>

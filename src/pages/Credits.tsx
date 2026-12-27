@@ -3,7 +3,7 @@ import { Page } from '../ui/ui'
 import licences from 'virtual:licences'
 
 const OURS = [
-  ['The logo and all 51 piece sets', 'Drawn for En Pissant'],
+  ['The logo and all 52 piece sets', 'Drawn for En Pissant'],
   ['The colourful pictures in the menus', 'Drawn for En Pissant'],
   ['Bots, coaches, their portraits and their lines', 'Drawn and written for En Pissant'],
   ['Lessons, opening courses and endgame practice', 'Written for En Pissant, checked with Stockfish'],

@@ -39,7 +39,7 @@ test('pieces can be mixed by side and one by one', async ({ page }) => {
   await page.getByText('One piece', { exact: true }).click()
   await pick(page, 'White knight')
   await pick(page, 'Pixel')
-  expect(await look(page)).toMatchObject({ white: 'signature', black: 'throne', mix: { wn: 'pixel' } })
+  expect(await look(page)).toMatchObject({ white: 'staunton', black: 'throne', mix: { wn: 'pixel' } })
   expect(await src(page, 'b1')).not.toBe(await src(page, 'c6'))
   await pick(page, 'Stop mixing single pieces')
   expect((await look(page)).mix).toEqual({})

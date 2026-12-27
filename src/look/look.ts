@@ -52,12 +52,16 @@ export interface Look {
 /** How the app looked at first. Codes made then only say what differs from this. */
 export const FIRST: Partial<Look> = { white: 'house', black: 'house', board: 'house' }
 
+const EARLY: Partial<Look> = { white: 'signature', black: 'signature', capture: 'splash', mate: 'flood', sounds: 'drip' }
 /** And the gold look that came after it. */
-export const GOLD: Partial<Look> = { board: 'signature', theme: 'gold', corners: 100, font: 'clean' }
+export const GOLD: Partial<Look> = { ...EARLY, board: 'signature', theme: 'gold', corners: 100, font: 'clean' }
+
+/** The first green look, still with the drawn pieces. */
+export const GREEN: Partial<Look> = { ...EARLY }
 
 export const DEFAULT: Look = {
-  white: 'signature', black: 'signature', mix: {}, tintWhite: '', tintBlack: '', size: 100, board: 'club', coords: 'corner', theme: 'chess-club', back: 'none', dim: 75,
-  move: 'slide', speed: 170, capture: 'splash', mate: 'flood', sounds: 'drip', panel: 'right', boardSize: 100, corners: 60, text: 100, font: 'classic', taken: true,
+  white: 'staunton', black: 'staunton', mix: {}, tintWhite: '', tintBlack: '', size: 100, board: 'club', coords: 'corner', theme: 'chess-club', back: 'none', dim: 75,
+  move: 'slide', speed: 170, capture: 'none', mate: 'topple', sounds: 'wood', panel: 'right', boardSize: 100, corners: 60, text: 100, font: 'classic', taken: true,
 }
 
 /* Whatever comes in, from storage, a code or a file, goes through these. Values end up in styles and pictures. */
@@ -127,6 +131,8 @@ export interface Picture extends OwnSet {
   use: 'back' | 'board'
 }
 export interface Closet {
+  /** Which usual look this was saved under. */
+  v: 4
   look: Look
   presets: Preset[]
   boards: BoardStyle[]
@@ -135,11 +141,15 @@ export interface Closet {
   pictures: Picture[]
 }
 
+/** Whoever still has the old usual look gets the new one. Anything they chose themselves stays. */
+const renewed = (look: Look): Look => ([GREEN, GOLD].some((old) => JSON.stringify(look) === JSON.stringify({ ...DEFAULT, ...old })) ? DEFAULT : look)
+
 const list = <T>(x: unknown, read: (r: Raw) => T | null): T[] => (Array.isArray(x) ? x.map((r) => read(obj(r))).filter((r): r is T & {} => r !== null) : [])
 export const readCloset = (x: unknown): Closet => {
   const r = obj(x)
   return {
-    look: readLook(r.look),
+    v: 4,
+    look: x && r.v !== 4 ? renewed(readLook(r.look)) : readLook(r.look),
     presets: list(r.presets, (p) => (isOwnId(p.id) ? { id: p.id, name: cleanName(p.name, 'My style'), look: readLook(p.look) } : null)),
     boards: list(r.boards, readBoard),
     themes: list(r.themes, readTheme),
