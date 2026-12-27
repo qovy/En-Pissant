@@ -613,3 +613,23 @@ dialog::backdrop {
 dialog::backdrop {
   backdrop-filter: blur(3px);
 }
+
+
+/* Classic club interface: flatter surfaces and clear, tactile primary actions. */
+[data-theme='dark'] .ep-nav, .ep-nav {
+  background: color-mix(in srgb, var(--color-ground) 88%, #000);
+  box-shadow: none;
+}
+.bg-panel:is(.rounded-2xl, .rounded-xl), .ep-panel {
+  box-shadow: 0 2px 5px rgb(0 0 0 / .12);
+}
+.font-display { letter-spacing: -.012em; }
+.bg-gold:is(button, a) {
+  box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--color-gold) 65%, #000);
+}
+.bg-raised:is(button, a):not(.bg-transparent, .rounded-full) {
+  box-shadow: inset 0 -2px 0 var(--edge);
+}
+.ep-nav a[aria-current='page'] {
+  background: color-mix(in srgb, var(--color-raised) 85%, transparent);
+}
