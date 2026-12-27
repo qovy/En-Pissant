@@ -27,7 +27,7 @@ function Clock({ game, side }: { game: Game; side: Color }) {
       data-testid={`clock-${side}`}
       data-running={running || undefined}
       className={`min-w-24 shrink-0 rounded-lg px-3 py-1 text-right text-2xl max-[359px]:min-w-18 max-[359px]:px-2 max-[359px]:text-lg leading-8 font-extrabold tabular-nums ${
-        running ? (low ? 'bg-danger text-ground' : 'bg-gold text-ground') : low ? 'bg-raised text-danger' : 'bg-raised text-muted'
+        running ? (low ? 'bg-danger text-ground' : 'bg-[#f2f2ed] text-[#262522]') : low ? 'bg-raised text-danger' : 'bg-raised text-muted'
       }`}
     >
       {formatClock(left)}
@@ -55,7 +55,7 @@ export function PlayerBar(props: {
   const { side, name, captured, lead, active, status, bot, me, speech, game, tall } = props
   const piece = usePieces()
   const { taken } = useLook()
-  const ring = 'ring-3 ring-gold'
+  const ring = 'ring-2 ring-gold'
   const kinds = [...new Set(captured)]
   return (
     <div className={`flex items-center gap-2.5 px-3 wide:h-13 wide:px-0 ${tall ? 'h-18 max-[359px]:h-19.5' : 'h-14'}`} data-testid={`player-${side}`}>
