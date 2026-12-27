@@ -45,7 +45,7 @@ export function Bots() {
       <button
         type="button"
         onClick={() => setOpen(bot)}
-        className="flex h-full w-full flex-col items-center rounded-2xl bg-panel p-2 text-center hover:bg-raised"
+        className="flex h-full w-full flex-col items-center rounded-lg border border-line/60 bg-panel p-3 text-center hover:bg-raised"
       >
         <Avatar spec={bot.avatar} className="w-full" />
         <span className="mt-1.5 line-clamp-2 text-sm leading-tight font-semibold [overflow-wrap:anywhere]">{bot.name}</span>
@@ -68,14 +68,14 @@ export function Bots() {
   // Bots you made come first. Until then the ready ones do.
   const yours = (
     <section>
-      <h2 className="mt-6 mb-2 font-display text-xl font-semibold">Made by you</h2>
+      <h2 className="mt-6 mb-3 border-b border-line pb-2 font-display text-xl font-semibold">Made by you</h2>
       <ul className={grid}>
         {mine.map(card)}
         <li>
           <button
             type="button"
             onClick={() => go('bot-editor')}
-            className="flex h-full min-h-32 w-full flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-line p-2 text-center font-semibold text-gold hover:bg-panel"
+            className="flex h-full min-h-32 w-full flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-line p-2 text-center font-semibold text-gold hover:bg-panel"
           >
             <Plus size={28} /> Create a bot
           </button>
@@ -87,7 +87,7 @@ export function Bots() {
   return (
     <main className="mx-auto w-full max-w-6xl p-4 pb-10 wide:p-6">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <h1 className="font-display text-3xl font-semibold">Bots</h1>
+        <h1 className="font-display text-3xl font-semibold">Play Computer</h1>
         <p className="flex items-center gap-4 font-semibold" data-testid="bots-progress">
           <span>
             <b className="text-gold tabular-nums">{beaten(career)}</b> of {ROSTER.length} beaten
@@ -104,7 +104,7 @@ export function Bots() {
       {!!mine.length && yours}
       {GROUPS.map((g) => (
         <section key={g.title}>
-          <h2 className="mt-6 mb-2 font-display text-xl font-semibold">{g.title}</h2>
+          <h2 className="mt-6 mb-3 border-b border-line pb-2 font-display text-xl font-semibold">{g.title}</h2>
           <ul className={grid}>{ROSTER.filter((b) => b.elo >= g.from && b.elo < g.to).map(card)}</ul>
         </section>
       ))}
