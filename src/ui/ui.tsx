@@ -5,7 +5,7 @@ import { Art, type ArtName } from './Art'
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { look?: 'gold' | 'plain' | 'danger'; ref?: Ref<HTMLButtonElement> }
 
 const LOOKS = {
-  gold: 'bg-gold text-ground hover:bg-gold-lit',
+  gold: 'bg-main text-on-main hover:bg-main-lit',
   plain: 'bg-raised text-ink hover:bg-line',
   danger: 'bg-danger text-ground hover:brightness-110',
 }
@@ -27,7 +27,7 @@ export function Card(props: { art: ArtName; title: string; children: ReactNode; 
     <button
       type="button"
       onClick={onClick}
-      className={`flex items-center gap-3.5 rounded-2xl p-3.5 text-left ${big ? 'bg-gold text-ground hover:bg-gold-lit sm:p-4' : 'ep-key bg-panel hover:bg-raised'} ${tile ? 'max-sm:flex-col max-sm:items-start max-sm:gap-2.5 max-sm:pb-4' : ''} ${className}`}
+      className={`flex items-center gap-3.5 rounded-2xl p-3.5 text-left ${big ? 'bg-main text-on-main hover:bg-main-lit sm:p-4' : 'ep-key bg-panel hover:bg-raised'} ${tile ? 'max-sm:flex-col max-sm:items-start max-sm:gap-2.5 max-sm:pb-4' : ''} ${className}`}
     >
       {big ? (
         <span className="shrink-0 rounded-2xl bg-ground/90 p-2 [html[data-theme=light]_&]:bg-white/90">

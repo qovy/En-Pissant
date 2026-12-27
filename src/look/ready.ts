@@ -1,11 +1,12 @@
-import { DEFAULT, type Look } from './look'
+import { DEFAULT, GOLD, type Look } from './look'
 
 /** Whole styles to start from. */
-const make = (id: string, name: string, change: Partial<Look>) => ({ id, name, look: { ...DEFAULT, ...change } })
+const make = (id: string, name: string, change: Partial<Look>) => ({ id, name, look: { ...DEFAULT, ...GOLD, ...change } })
 const both = (set: string) => ({ white: set, black: set })
 
 export const READY: { id: string; name: string; look: Look }[] = [
-  make('signature', 'Signature', {}),
+  { id: 'classic', name: 'Classic green', look: DEFAULT },
+  make('signature', 'Signature gold', {}),
   make('house', 'House gold', { ...both('house'), board: 'house' }),
   make('club', 'Club evening', { ...both('tournament'), board: 'walnut', theme: 'coffee', capture: 'none', mate: 'topple', sounds: 'wood' }),
   make('throne', 'Throne room', { ...both('throne'), board: 'bathroom', theme: 'lemon', back: 'drops', capture: 'splash', mate: 'flood', sounds: 'throne', move: 'hop', speed: 260 }),

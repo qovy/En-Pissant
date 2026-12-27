@@ -1,3 +1,4 @@
+import { FONTS } from './fonts'
 import { useMemo, type CSSProperties } from 'react'
 import type { Color, PieceSymbol } from '../core/types'
 import { load, save } from '../storage/local'
@@ -99,6 +100,11 @@ export function applyLook(look: Look) {
   for (const [k, v] of Object.entries(tokens)) root.style.setProperty(`--color-${k}`, v)
   for (const [k, v] of Object.entries(RADII)) root.style.setProperty(`--radius-${k}`, `${(v * look.corners) / 100}rem`)
   root.style.setProperty('--board-scale', String(look.boardSize / 100))
+  const font = FONTS[look.font]
+  root.style.setProperty('--font-display', font.display)
+  root.style.setProperty('--font-sans', font.text)
+  root.style.setProperty('--display-weight', String(font.weight))
+  root.style.setProperty('--display-tight', `${font.tight}em`)
   root.style.fontSize = look.text === 100 ? '' : `${look.text}%`
   root.style.background = tokens.ground
   root.style.colorScheme = dark ? 'dark' : 'light'

@@ -4,7 +4,7 @@ import { seed } from './seed'
 test('a first visit leads straight to a game', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Skip' }).click()
-  await expect(page.getByTestId('home-daily').locator('[data-piece]').first()).toBeVisible()
+  await expect(page.getByTestId('home-daily').locator('img').first()).toBeVisible()
   await expect(page.getByTestId('home-stats')).toHaveCount(0)
   await page.getByRole('button', { name: /^Play .*, 10 min$/ }).click()
   await expect(page.getByTestId('moves')).toBeVisible()
@@ -21,7 +21,7 @@ test('a game that is going on waits on the home page', async ({ page }) => {
   await page.getByRole('link', { name: 'Home', exact: true }).or(page.getByRole('button', { name: 'Back to the start page' })).filter({ visible: true }).click()
   await expect(page.getByText('Your game is waiting')).toBeVisible()
   await page.reload()
-  await page.getByRole('button', { name: 'Continue' }).click()
+  await page.getByRole('button', { name: 'Continue' }).first().click()
   await expect(page.getByTestId('moves')).toBeVisible()
   await expect.poll(() => placement(page)).toBe(was)
 })

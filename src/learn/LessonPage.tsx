@@ -146,7 +146,7 @@ function StepView(props: { lesson: Lesson; step: Step; at: number; onNext: () =>
                     type="button"
                     disabled={run.done || wrong}
                     onClick={() => choose(i)}
-                    className={`min-h-12 rounded-xl px-4 py-2 text-left font-medium ${right ? 'bg-gold text-ground' : wrong ? 'bg-raised text-muted line-through' : 'bg-raised hover:bg-line disabled:opacity-60'}`}
+                    className={`min-h-12 rounded-xl px-4 py-2 text-left font-medium ${right ? 'bg-main text-on-main' : wrong ? 'bg-raised text-muted line-through' : 'bg-raised hover:bg-line disabled:opacity-60'}`}
                   >
                     {o}
                     {right && <span className="sr-only">, right</span>}

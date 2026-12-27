@@ -27,7 +27,7 @@ function Clock({ game, side }: { game: Game; side: Color }) {
       data-testid={`clock-${side}`}
       data-running={running || undefined}
       className={`min-w-24 shrink-0 rounded-lg px-3 py-1 text-right text-2xl max-[359px]:min-w-18 max-[359px]:px-2 max-[359px]:text-lg leading-8 font-extrabold tabular-nums ${
-        running ? (low ? 'bg-danger text-ground' : 'bg-gold text-ground') : low ? 'bg-raised text-danger' : 'bg-raised text-muted'
+        running ? (low ? 'bg-danger text-ground' : 'bg-ink text-ground') : low ? 'bg-raised text-danger' : 'bg-raised text-muted'
       }`}
     >
       {formatClock(left)}
@@ -63,7 +63,7 @@ export function PlayerBar(props: {
         <Avatar spec={bot?.avatar ?? me!.face!} close className={`shrink-0 wide:w-11 ${bot && tall ? 'w-15' : 'w-11'} ${active ? ring : ''}`} />
       ) : (
         // Without a face yet: a pawn of your own colour.
-        <span aria-hidden="true" className={`grid size-11 shrink-0 place-items-center rounded-[18%] ${side === 'w' ? 'bg-[#a8764c]' : 'bg-[#ecdfc6]'} ${active ? ring : ''}`}>
+        <span aria-hidden="true" className={`grid size-11 shrink-0 place-items-center rounded-[18%] ${side === 'w' ? 'bg-[#739552]' : 'bg-[#ebecd0]'} ${active ? ring : ''}`}>
           <img src={piece(side, 'p')} alt="" className="size-10" />
         </span>
       )}

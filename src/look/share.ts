@@ -1,9 +1,12 @@
 import { getImage, imageIds, isPicture } from './images'
-import { cleanName, DEFAULT, FIRST, isOwnId, newId, readLook, type Look } from './look'
+import { cleanName, DEFAULT, FIRST, GOLD, isOwnId, newId, readLook, type Look } from './look'
 import { BOARDS } from './boards'
 
 /** A style as text, small enough for a chat message. Only what differs from the usual look is written down. */
-const MARK = 'EP2-'
+const MARK = 'EP3-'
+
+/** What a code or file of an older version leaves unsaid. */
+const before = (v: number): Partial<Look> => (v === 1 ? { ...GOLD, ...FIRST } : v === 2 ? GOLD : {})
 
 const plain = (look: Look, name: string) => {
   const out: Record<string, unknown> = { name }
@@ -40,14 +43,14 @@ export interface Shared {
 }
 /** Reads a code, also when it is wrapped in other text or broken over lines. Null when there is none. */
 export function fromCode(text: string): Shared | null {
-  const code = /EP([12])-([A-Za-z0-9_-]{4,20000})/.exec(text.replace(/\s+/g, ''))
+  const code = /EP([123])-([A-Za-z0-9_-]{4,20000})/.exec(text.replace(/\s+/g, ''))
   if (!code) return null
   try {
     const bytes = Uint8Array.from(atob(code[2].replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0))
     const raw: unknown = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes))
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null
     // An id of somebody else's upload means nothing here.
-    return { name: cleanName((raw as { name?: unknown }).name, 'Shared style'), look: withoutOwn(readLook(code[1] === '1' ? { ...FIRST, ...raw } : raw)) }
+    return { name: cleanName((raw as { name?: unknown }).name, 'Shared style'), look: withoutOwn(readLook({ ...before(Number(code[1])), ...raw })) }
   } catch {
     return null
   }
@@ -57,7 +60,7 @@ export function fromCode(text: string): Shared | null {
 export function toFile(look: Look, name: string, setNames: Record<string, string>): string {
   const images: Record<string, string> = {}
   for (const id of ownParts(look).flatMap(imageIds)) images[id] = getImage(id)!
-  return JSON.stringify({ enpissant: 'style', v: 2, ...plain(look, name), images, setNames })
+  return JSON.stringify({ enpissant: 'style', v: 3, ...plain(look, name), images, setNames })
 }
 
 export interface FromFile extends Shared {
@@ -74,7 +77,7 @@ export function fromFile(text: string): FromFile | null {
     return null
   }
   if (raw?.enpissant !== 'style') return null
-  const look = readLook(raw.v === 2 ? raw : { ...FIRST, ...raw })
+  const look = readLook({ ...before(raw.v === 3 ? 3 : raw.v === 2 ? 2 : 1), ...raw })
   const name = cleanName(raw.name, 'Shared style')
   const all = Object.entries(raw.images && typeof raw.images === 'object' ? raw.images : {}).filter(([, v]) => isPicture(v))
   const fresh = new Map<string, string>()

@@ -16,6 +16,7 @@ import { useBoardLook, usePieces } from '../look/paint'
 import { startPosition } from '../pages/startPosition'
 import { EngineLines } from '../review/EngineLines'
 import { EvalBar } from '../review/EvalBar'
+import { Tablebase } from '../review/Tablebase'
 import { useLiveEngine } from '../review/live'
 import { nameOpenings } from '../review/openingNames'
 import { finished } from '../review/review'
@@ -137,6 +138,7 @@ export function AnalysisPage() {
             {over ? (over.score ? 'Checkmate.' : 'This is a draw.') : opening || 'Move either side.'}
           </p>
           <MoveNav sans={track.map((m) => m.san)} at={here} onGo={setAt} />
+          <Tablebase fen={fen} onPlay={over ? undefined : (uci) => play([uci])} />
           {live.broken ? (
             <Button look="gold" onClick={live.retry}>
               The engine stopped. Start it again

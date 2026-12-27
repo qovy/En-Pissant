@@ -31,6 +31,7 @@ import { EvalGraph } from './EvalGraph'
 import { GRADE_INFO } from './grade'
 import { useLiveEngine } from './live'
 import { RetryMistakes } from './RetryMistakes'
+import { Tablebase } from './Tablebase'
 import { finished, Review, settle } from './review'
 import { Sign, Summary } from './Summary'
 
@@ -311,6 +312,9 @@ function Screen({ game, pgn, you }: { game: ImportedGame; pgn: string; you: Colo
           {tab === 'moves' ? (
             <>
               <MoveList startFen={moves[0].before} sans={sans} at={at} onGo={goTo} grades={grades} />
+              <div className="shrink-0">
+                <Tablebase fen={fen} onPlay={over ? undefined : (uci) => setAside([...aside, uci])} />
+              </div>
               {over ? null : (
                 <div className="shrink-0">
                   <EngineLines

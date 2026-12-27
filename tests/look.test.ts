@@ -58,7 +58,8 @@ describe('themes', () => {
       expect(contrast(t.gold, on), `${name}: accent`).toBeGreaterThan(4.5)
       expect(contrast(t.danger, on), `${name}: warnings`).toBeGreaterThan(4.5)
     }
-    expect(contrast(t.ground, t['gold-lit']), `${name}: buttons`).toBeGreaterThan(4.5)
+    // White on green is allowed a little less, because the words on that button are always large and bold.
+    expect(contrast(t['on-main'], t.main), `${name}: buttons`).toBeGreaterThan(name === 'Chess club' ? 3.3 : 4.5)
     expect(contrast(t.ground, t.danger), `${name}: red buttons`).toBeGreaterThan(4.5)
   }
   it('can all be read', () => THEMES.forEach((t) => easyToRead(t.tokens, t.name)))
@@ -71,7 +72,7 @@ describe('themes', () => {
   })
   it('is the same in the stylesheet as in the list, so nothing changes colour while the app starts', () => {
     const css = readFileSync('src/index.css', 'utf8')
-    for (const [k, v] of Object.entries(findTheme('gold')!.tokens)) expect(css).toContain(`--color-${k}: ${v};`)
+    for (const [k, v] of Object.entries(findTheme('chess-club')!.tokens)) expect(css).toContain(`--color-${k}: ${v};`)
   })
   it('make any colour readable', () => expect(contrast(readable('#777777', ['#808080']), '#808080')).toBeGreaterThan(4.5))
 })
@@ -103,8 +104,15 @@ describe('sharing', () => {
     expect(fromFile(JSON.stringify({ enpissant: 'style', theme: 'rose' }))?.look).toMatchObject({ white: 'house', board: 'house' })
     expect(fromFile(toFile(DEFAULT, 'x', {}))?.look).toEqual(DEFAULT)
   })
+  it('of the gold days keep their colours', () => {
+    const old = fromCode(`EP2-${btoa(JSON.stringify({ name: 'Old', white: 'neon' }))}`)
+    expect(old?.look).toMatchObject({ white: 'neon', black: 'signature', board: 'signature', theme: 'gold', corners: 100 })
+    const file = fromFile(JSON.stringify({ enpissant: 'style', v: 2, name: 'Old' }))
+    expect(file?.look).toMatchObject({ board: 'signature', theme: 'gold' })
+    expect(fromCode(toCode({ ...DEFAULT, font: 'book' }, 'x'))?.look.font).toBe('book')
+  })
   it('refuse nonsense', () => {
-    for (const bad of ['', 'hello', 'EP1-', 'EP2-', 'EP1-!!!!', 'EP1-AAAAAAAA', `EP1-${btoa('[1,2]')}`, `EP1-${btoa('"text"')}`]) expect(fromCode(bad), bad).toBeNull()
+    for (const bad of ['', 'hello', 'EP1-', 'EP2-', 'EP3-', 'EP1-!!!!', 'EP1-AAAAAAAA', `EP1-${btoa('[1,2]')}`, `EP1-${btoa('"text"')}`]) expect(fromCode(bad), bad).toBeNull()
     for (const bad of ['', '{}', '[]', 'null', '{"enpissant":"game"}']) expect(fromFile(bad), bad).toBeNull()
   })
   it('never let anything but plain values through', () => {

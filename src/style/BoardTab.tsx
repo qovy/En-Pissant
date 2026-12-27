@@ -160,7 +160,7 @@ function Editor({ onClose }: { onClose: () => void }) {
               accept={IMAGES}
               label={`Picture for: ${label}`}
               onFiles={(f) => void upload(part, shape)(f)}
-              className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl p-1 text-center font-medium has-focus-visible:outline-3 has-focus-visible:outline-gold-lit ${b[part] ? 'bg-gold text-ground' : 'bg-raised hover:bg-line'}`}
+              className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl p-1 text-center font-medium has-focus-visible:outline-3 has-focus-visible:outline-gold-lit ${b[part] ? 'bg-main text-on-main' : 'bg-raised hover:bg-line'}`}
             >
               <ImagePlus size={20} />
               {label}

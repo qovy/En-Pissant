@@ -282,7 +282,7 @@ function Race({ kind, bot, onAgain }: { kind: Kind; bot?: Bot; onAgain: () => vo
               </Button>
             </>
           ) : allOver ? (
-            <div data-testid="race-result" className="rounded-2xl bg-gold p-4 text-ground">
+            <div data-testid="race-result" className="rounded-2xl bg-main p-4 text-on-main">
               <p className="font-display text-3xl leading-tight font-semibold">
                 {foe ? `${me!.score} : ${foe.score}` : `${me!.score} solved`}
               </p>

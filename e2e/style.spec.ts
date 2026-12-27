@@ -203,7 +203,7 @@ test('damaged or hostile storage does not break the app', async ({ page }) => {
     await page.evaluate((v) => localStorage.setItem('enpissant:style', v), bad)
     await page.goto('/#/style')
     await page.reload()
-    await expect(page.getByRole('button', { name: 'Signature', exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Classic green', exact: true })).toBeVisible()
     expect(await src(page, 'e1')).toMatch(/^data:image/)
   }
 })
@@ -218,5 +218,17 @@ test('inside claude.ai files are saved through the viewer', async ({ page }) => 
   await expect(page.getByText('No file was saved')).toBeVisible()
   await page.evaluate(() => void ((window as unknown as { ok: boolean }).ok = true))
   await pick(page, 'Save as file')
-  await expect.poll(() => page.evaluate(() => (window as unknown as { got?: { filename: string } }).got?.filename)).toBe('Signature.enpissant.json')
+  await expect.poll(() => page.evaluate(() => (window as unknown as { got?: { filename: string } }).got?.filename)).toBe('Classic green.enpissant.json')
+})
+
+test('a font is used everywhere and kept', async ({ page }) => {
+  const heading = () => page.locator('h1').first().evaluate((h) => getComputedStyle(h).fontFamily)
+  await page.goto('/#/style/layout')
+  await page.getByRole('group', { name: 'Font' }).getByRole('button', { name: /^Storybook/ }).click()
+  await expect.poll(heading).toContain('Fraunces')
+  await page.goto('/#/puzzles')
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Puzzles', exact: true })).toBeVisible()
+  expect(await heading()).toContain('Fraunces')
+  expect(await page.evaluate(() => document.fonts.load("700 20px 'Fraunces Variable'").then((f) => f.length))).toBeGreaterThan(0)
 })

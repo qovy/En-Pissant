@@ -14,7 +14,7 @@ export function Say({ tone = 'plain', side, title, children }: { tone?: 'plain' 
     >
       {tone === 'plain' ? (
         side && (
-          <span className={`grid size-11 shrink-0 place-items-center rounded-xl ${side === 'w' ? 'bg-[#a8764c]' : 'bg-[#ecdfc6]'}`}>
+          <span className={`grid size-11 shrink-0 place-items-center rounded-xl ${side === 'w' ? 'bg-[#739552]' : 'bg-[#ebecd0]'}`}>
             <img src={piece(side, 'k')} alt="" className="size-10" />
           </span>
         )

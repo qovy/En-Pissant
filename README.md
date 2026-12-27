@@ -6,9 +6,10 @@ This is the whole app as planned, without the online part: a full game of chess 
 rating slider from 200 to 3200, a bot creator, four coaches that teach while you play,
 free and unlimited game reviews, 60,000 puzzles with ratings, themes, rushes, survival and battles against bots, your own rating, stars for every bot, daily goals and medals, a report on
 your own play with training made from your own mistakes, an analysis board, import of your whole history from other sites, and a
-learning path of 85 interactive lessons with trainers for openings, endgames and coordinates. Everything about its looks can
-be changed for free: 43 piece sets, 50 boards, 18 colour themes, effects, sounds and layout, plus boards, colours and
-pieces of your own. Playing other people over the internet, accounts and variants are not included.
+learning path of 85 interactive lessons with trainers for openings, endgames and coordinates. Endgames of seven pieces or
+fewer show their exact result from the Lichess tablebase, in the analysis board and in every review. Everything about
+its looks can be changed for free: 51 piece sets, 62 boards, 19 colour themes, 9 fonts, effects, sounds and layout, plus boards,
+colours and pieces of your own. Playing other people over the internet, accounts and variants are not included.
 
 ## Run it on your computer
 
@@ -32,6 +33,9 @@ npm run dev
 | `npm run build:single` | Makes one file, `dist-single/index.html`, that opens with a double-click |
 | `npm run test:e2e` | Tests the built app in a real browser. Run both builds first, and `npx playwright install chromium` once |
 
+The first visit downloads the app itself. Every other page (puzzles, review, learn, analysis, style, you and the rest)
+is sent for only when it is opened, with a small spinner in its place, so the first screen comes up sooner.
+
 `dist/` is plain files. Any static web host can serve it, with no server setup. Installing and offline play need HTTPS.
 
 ## Where things are
@@ -42,10 +46,10 @@ npm run dev
 | `src/engine` | Stockfish in a background worker, and the computer player |
 | `src/bots` | The bots: how they choose moves, styles, openings, timing, chat, portraits and the bot creator |
 | `src/coach` | The coach: what it notices, how it judges moves, warnings, hints and the four personalities |
-| `src/review` | Game reviews: labels, accuracy, comments, opening names, the graph and "Retry your mistakes" |
-| `src/career` | Your rating, stars, daily goals, medals and your profile |
+| `src/review` | Game reviews: labels, accuracy, comments, opening names, the graph, "Retry your mistakes" and the tablebase panel |
+| `src/career` | Your rating, stars, daily goals, the week at a glance, medals and your profile |
 | `src/report` | Your report, spaced practice of your own mistakes, and bringing in a whole file of games |
-| `src/analysis` | The analysis board and setting up positions |
+| `src/analysis` | The analysis board, setting up positions and asking the tablebase |
 | `src/puzzles` | Puzzles: choosing, solving, ratings, second chances, rushes, survival and battles |
 | `src/learn` | The lessons, the opening trainer and explorer, endgame practice and the coordinate trainer |
 | `src/board` | The board, pieces, arrows and promotion picker |
@@ -106,6 +110,30 @@ that is not extremely slow. `src/review/review.ts`
 
 `tests/strength/review.test.ts` reviews real bot games and checks the labels against a much deeper search.
 
+## How the tablebase works
+
+When a position has seven pieces or fewer, the analysis board and the review ask the free Lichess tablebase
+(`https://tablebase.lichess.ovh`) for its exact result. The answer is shown in a panel under the moves: who wins or that
+it is a draw, how many moves a mate is away when that is known, and the best few moves. Pressing one of those moves plays
+it on the board. `src/analysis/tablebase.ts` does the asking and the reading; `src/review/Tablebase.tsx` shows it.
+
+- Answers are kept in the browser's storage (the last 250 positions), so the same position is not asked about twice.
+- With no connection, or when the service is busy, the panel says that the exact result is not available and the rest of
+  the app carries on.
+- The Lichess service describes the position from the side to move. The panel turns that round, so a win for Black reads
+  "Black wins". A win that only works by ignoring the fifty-move rule is said to be so.
+- Positions with more pieces than that, and positions the tablebase does not accept, show no tablebase panel at all.
+
+## Keys
+
+- **Play a move without a mouse or touch:** Tab to the board. The arrow keys choose a square, Enter or Space picks a piece
+  up and puts it down, and Escape puts it back. A screen reader hears the piece on each square and where it can go.
+- **Walk through a game:** the left and right arrow keys step back and forward through the moves; up and down jump to the
+  start and to the latest move. This works in games, reviews and on the analysis board.
+- **In a game:** `F` turns the board round. `U` takes back your last move against a bot, the same as the Undo button.
+- **Draw arrows and marks:** with a mouse, drag with the right button to draw an arrow, and click a square with the right
+  button to mark it. Shift and Alt give other colours.
+
 ## How puzzles work
 
 - **Where they live.** `scripts/puzzles.mjs` picks well-tested puzzles from the open Lichess database and writes them to
@@ -136,6 +164,9 @@ To choose puzzles again, download `lichess_db_puzzle.csv.zst` from https://datab
 ## Licences
 
 Puzzles and explorer games come from the public domain (CC0) database at https://database.lichess.org.
+
+Exact endgame results come from the free Lichess tablebase at https://tablebase.lichess.ovh, which runs on the Syzygy
+tablebases of Ronald de Man, with the seven-piece tables made by Bojun Guo and Ronald de Man.
 
 Opening names come from the public domain (CC0) collection at https://github.com/lichess-org/chess-openings.
 

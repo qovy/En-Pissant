@@ -3,7 +3,7 @@ import { ROSTER } from '../src/bots/roster'
 import { Game } from '../src/core/game'
 import { DEFAULT_POSITION } from '../src/core/rules'
 import type { Color, MoveInput } from '../src/core/types'
-import { activeStreak, beaten, bookGame, chooseLevel, did, EMPTY, fromGames, goalsMet, goalsOf, nextBot, readCareer, settled, starsOf, week, type Career } from '../src/career/career'
+import { activeStreak, beaten, bookGame, chooseLevel, did, EMPTY, fromGames, goalsMet, goalsOf, nextBot, readCareer, settled, starsOf, week, weekSummary, type Career } from '../src/career/career'
 import { earnedNow, LESSON_COUNT, MEDALS } from '../src/career/medals'
 import { LESSONS } from '../src/learn/lessons'
 import { EMPTY as NO_LESSONS } from '../src/learn/progress'
@@ -134,6 +134,33 @@ describe('daily goals', () => {
     expect(activeStreak(c, inDays(NOW, 1) + 1000)).toBe(0)
     expect(week(c, NOW).map((d) => d.met)).toEqual([0, 0, 0, 1, 1, 1, 0])
     expect(goalsMet(c, dayKey(NOW))).toBe(0)
+  })
+})
+
+describe('the week at a glance', () => {
+  it('adds up the last seven days only, and counts the days something was done', () => {
+    let c: Career = EMPTY
+    // Two games and a lesson today, three puzzles two days ago, and plenty before the week began.
+    c = did(did(c, 'games', NOW), 'wins', NOW)
+    c = did(did(did(c, 'puzzles', inDays(NOW, -2)), 'puzzles', inDays(NOW, -2)), 'puzzles', inDays(NOW, -2))
+    c = did(c, 'learn', inDays(NOW, -6) + 1000)
+    c = did(did(c, 'games', inDays(NOW, -30)), 'puzzles', inDays(NOW, 1))
+    c = did(did(did(c, 'puzzles', inDays(NOW, -4)), 'puzzles', inDays(NOW, -4)), 'learn', inDays(NOW, -4))
+    const s = weekSummary(c, NOW)
+    expect(s.days).toHaveLength(7)
+    expect(s.days.map((d) => d.key)).toEqual(week(c, NOW).map((d) => d.key))
+    expect([s.games, s.wins, s.puzzles, s.learn]).toEqual([1, 1, 5, 2])
+    // Today, two days ago, four days ago and six days ago.
+    expect(s.activeDays).toBe(4)
+    expect(s.days.at(-1)).toMatchObject({ games: 1, wins: 1, puzzles: 0, learn: 0 })
+    expect(s.days[0]).toMatchObject({ learn: 1 })
+    expect(s.days[2]).toMatchObject({ puzzles: 2, learn: 1 })
+    expect(s.days[4]).toMatchObject({ puzzles: 3 })
+  })
+  it('is empty before anything has been done', () => {
+    const s = weekSummary(EMPTY, NOW)
+    expect([s.games, s.wins, s.puzzles, s.learn, s.activeDays]).toEqual([0, 0, 0, 0, 0])
+    expect(s.days.every((d) => !d.met && d.games + d.puzzles + d.learn === 0)).toBe(true)
   })
 })
 

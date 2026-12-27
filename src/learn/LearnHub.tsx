@@ -49,7 +49,7 @@ export function LearnHub() {
         return (
           <details key={s.id} open={s.id === here || undefined} className="group mt-3 rounded-2xl bg-panel" data-testid={`section-${s.id}`}>
             <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 rounded-2xl p-3 hover:bg-raised [&::-webkit-details-marker]:hidden">
-              <span className={`grid size-10 shrink-0 place-items-center rounded-full font-display text-lg font-semibold ${did === s.lessons.length ? 'bg-gold text-ground' : 'bg-raised group-open:bg-line'}`}>
+              <span className={`grid size-10 shrink-0 place-items-center rounded-full font-display text-lg font-semibold ${did === s.lessons.length ? 'bg-main text-on-main' : 'bg-raised group-open:bg-line'}`}>
                 {did === s.lessons.length ? <Check size={22} aria-label="Done" /> : n + 1}
               </span>
               <span className="min-w-0 flex-1">

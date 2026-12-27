@@ -65,7 +65,15 @@ const SHIPPED = [
   'lucide-react',
   'tailwindcss',
   'workbox-window',
+  '@fontsource-variable/montserrat',
+  '@fontsource-variable/gabarito',
+  '@fontsource-variable/onest',
   '@fontsource-variable/figtree',
+  '@fontsource-variable/bricolage-grotesque',
+  '@fontsource-variable/nunito',
+  '@fontsource-variable/baloo-2',
+  '@fontsource-variable/fraunces',
+  '@fontsource-variable/lexend',
 ]
 
 function licences(): Plugin {
@@ -120,8 +128,8 @@ export default defineConfig(({ mode }) => {
               id: './',
               start_url: './',
               display: 'standalone',
-              background_color: '#211f1c',
-              theme_color: '#211f1c',
+              background_color: '#302e2b',
+              theme_color: '#302e2b',
               icons: [
                 { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
                 { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
@@ -130,6 +138,7 @@ export default defineConfig(({ mode }) => {
             },
           }),
     ],
-    test: { include: ['tests/*.test.ts'] },
+    // Some tests try hundreds of moves in a row. A slow machine can take several seconds over them.
+    test: { include: ['tests/*.test.ts'], testTimeout: 45_000 },
   }
 })

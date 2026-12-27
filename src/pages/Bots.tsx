@@ -119,7 +119,7 @@ export function Bots() {
             <div className="flex gap-4">
               <Avatar spec={open.avatar} className="w-28 shrink-0 self-start" />
               <div className="min-w-0">
-                <p className="text-3xl leading-none font-extrabold text-gold tabular-nums">{open.elo}</p>
+                <p className="font-display text-3xl leading-none text-gold tabular-nums">{open.elo}</p>
                 <p className="mt-2 font-semibold">{STYLE_INFO[open.style].name}</p>
                 <p className="text-sm text-muted">{STYLE_INFO[open.style].about}</p>
               </div>

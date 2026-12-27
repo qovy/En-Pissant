@@ -22,7 +22,7 @@ const NOTE: Record<LevelId, string> = {
   club: 'Opponents who punish mistakes',
   strong: 'Straight to the hard ones',
 }
-const LOOKS = ['signature', 'club', 'paper', 'neon', 'marble', 'throne'].map((id) => READY.find((r) => r.id === id)!)
+const LOOKS = ['classic', 'signature', 'paper', 'neon', 'marble', 'throne'].map((id) => READY.find((r) => r.id === id)!)
 const SCENE = 'r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2P2N2/PP1P1PPP/RNBQK2R w KQkq - 0 5'
 
 /** The first visit: how well you play, then how it should look. */

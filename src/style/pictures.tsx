@@ -35,7 +35,7 @@ export function LookPicture({ look }: { look: Look }) {
         <span className="h-3 rounded-full" style={{ background: tokens.ink }} />
         <span className="h-3 w-2/3 rounded-full" style={{ background: tokens.muted }} />
         <span className="flex-1 rounded-md" style={{ background: tokens.raised }} />
-        <span className="h-5 rounded-md" style={{ background: tokens.gold }} />
+        <span className="h-5 rounded-md" style={{ background: tokens.main }} />
       </span>
     </span>
   )

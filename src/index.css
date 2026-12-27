@@ -9,16 +9,20 @@
 @custom-variant short (@media ((min-width: 560px) and (max-height: 520px) and (orientation: landscape)));
 
 @theme {
-  --font-sans: 'Figtree Variable', system-ui, sans-serif;
-  --font-display: 'Figtree Variable', system-ui, sans-serif;
-  --color-ground: #211f1c;
-  --color-panel: #2d2a26;
-  --color-raised: #3a3631;
-  --color-line: #4d4841;
-  --color-ink: #fbf8f2;
-  --color-muted: #c2baac;
-  --color-gold: #f5bf42;
-  --color-gold-lit: #ffd672;
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-display: 'Montserrat Variable', system-ui, sans-serif;
+  --color-ground: #302e2b;
+  --color-panel: #262522;
+  --color-raised: #403e3a;
+  --color-line: #55524d;
+  --color-ink: #f5f5f2;
+  --color-muted: #c4c2bd;
+  --color-gold: #a3cf70;
+  --color-gold-lit: #bce28f;
+  /* The main button: its fill, the fill under a mouse, and what is written on it. */
+  --color-main: #5f9a3c;
+  --color-main-lit: #6cab46;
+  --color-on-main: #ffffff;
   --color-danger: #ff8a77;
   --color-good: #8ccf52;
 }
@@ -67,8 +71,8 @@
 
 /* Outside every layer, so these win over the utilities on the same element. */
 .font-display {
-  font-weight: 750;
-  letter-spacing: -0.022em;
+  font-weight: var(--display-weight, 800);
+  letter-spacing: var(--display-tight, -0.02em);
 }
 /* A panel catches a little light along its top edge and stands off the page. */
 .bg-panel:is(.rounded-2xl, .rounded-xl),
@@ -93,19 +97,23 @@
 }
 /* Things to press stand on a thick edge, and sink into it under a finger. */
 .ep-key,
-.bg-gold:is(button, a),
+.bg-main:is(button, a),
 .bg-raised:is(button, a):not(.bg-transparent, .rounded-full) {
   --edge: color-mix(in srgb, var(--color-raised) 62%, #000);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.07),
     inset 0 -3px 0 var(--edge);
 }
-.bg-gold:is(button, a) {
-  --edge: color-mix(in srgb, var(--color-gold) 68%, #5a2c00);
+.bg-main:is(button, a) {
+  --edge: color-mix(in srgb, var(--color-main) 72%, #000);
   background-image: none;
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.4),
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
     inset 0 -4px 0 var(--edge);
+}
+.bg-main:is(button, a) {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight, 800);
 }
 .bg-danger:is(button) {
   box-shadow: inset 0 -4px 0 color-mix(in srgb, var(--color-danger) 65%, #400);
@@ -113,11 +121,11 @@
 [data-theme='light'] .bg-raised:is(button, a):not(.bg-transparent, .rounded-full) {
   --edge: color-mix(in srgb, var(--color-raised) 84%, #000);
 }
-:is(.ep-key, .bg-gold, .bg-raised, .bg-danger):is(button, a):not(:disabled, .bg-transparent, .rounded-full):active {
+:is(.ep-key, .bg-main, .bg-raised, .bg-danger):is(button, a):not(:disabled, .bg-transparent, .rounded-full):active {
   translate: 0 2px;
   box-shadow: inset 0 -1px 0 var(--edge, rgb(0 0 0 / 0.3));
 }
-button:not(:disabled, .ep-key, .bg-gold, .bg-raised, .bg-danger):active {
+button:not(:disabled, .ep-key, .bg-main, .bg-raised, .bg-danger):active {
   opacity: 0.75;
 }
 /* What is chosen wears a gold ring. Solid gold is kept for the one thing to press next. */
@@ -219,6 +227,11 @@ dialog::backdrop {
     border-radius: 0 !important;
   }
 }
+@media (prefers-reduced-motion: no-preference) {
+  .ep-late {
+    animation: ep-fade 0.2s 0.25s backwards;
+  }
+}
 /* Every screen arrives with a small lift instead of just being there. */
 @media (prefers-reduced-motion: no-preference) {
   .ep-screen {
@@ -303,6 +316,34 @@ dialog::backdrop {
 @keyframes ep-cheer {
   from {
     scale: 0.94;
+  }
+}
+/* Paper bits fall over the winning card once. Nothing moves when motion is turned down. */
+@media (prefers-reduced-motion: no-preference) {
+  .ep-confetti-bit {
+    position: absolute;
+    top: -14px;
+    border-radius: 2px;
+    opacity: 0;
+    animation: ep-confetti var(--t, 1.4s) var(--d, 0s) cubic-bezier(0.25, 0.6, 0.5, 1) forwards;
+  }
+  .ep-confetti-bit:nth-child(3n) {
+    border-radius: 50%;
+  }
+}
+@keyframes ep-confetti {
+  0% {
+    opacity: 1;
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: var(--x, 0px) var(--y, 110px);
+    rotate: var(--r, 360deg);
   }
 }
 @keyframes ep-shake {
@@ -644,4 +685,26 @@ dialog::backdrop {
   aspect-ratio: 1;
   rotate: 45deg;
   box-shadow: inset -4px -4px 0 rgb(214 143 0 / 0.55);
+}
+
+
+/* Interaction polish: preserve themes, board geometry and touch controls. */
+@media (hover: hover) and (pointer: fine) {
+  :is(button, a).bg-raised:not(:disabled, [aria-disabled='true'], .bg-transparent):hover {
+    background-color: color-mix(in srgb, var(--color-raised) 88%, var(--color-ink));
+  }
+  :is(button, a).bg-main:not(:disabled, [aria-disabled='true']):hover {
+    background-color: var(--color-main-lit);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(button, a):is(.bg-raised, .bg-main, .ep-key) {
+    transition: background-color 140ms ease, box-shadow 140ms ease, translate 90ms ease;
+  }
+  .ep-board:not([data-move='spring']) .ep-piece {
+    transition-timing-function: cubic-bezier(0.2, 0.75, 0.25, 1);
+  }
+}
+.ep-picked {
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--picked) 70%, var(--on-light));
 }

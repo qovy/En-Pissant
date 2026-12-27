@@ -1,6 +1,6 @@
-import { ArrowRight, Check, Palette, Play, Settings2, type LucideIcon } from 'lucide-react'
+import { ArrowRight, Palette, Settings2, type LucideIcon } from 'lucide-react'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { Board } from '../board/Board'
+import { MiniBoard } from '../board/MiniBoard'
 import { Avatar } from '../bots/Avatar'
 import { findBot } from '../bots/custom'
 import { ROSTER } from '../bots/roster'
@@ -10,6 +10,7 @@ import { MEDALS } from '../career/medals'
 import { useMet, Welcome } from '../career/Welcome'
 import { STYLE_INFO } from '../bots/types'
 import { importPgn } from '../core/pgn'
+import { DEFAULT_POSITION } from 'chess.js'
 import { colorName } from '../core/types'
 import { useLeaveGame } from '../game/LeaveGame'
 import { session, useSession } from '../game/session'
@@ -28,6 +29,7 @@ import { Button } from '../ui/ui'
 import { readPrefs, writePrefs } from './newGamePrefs'
 import { openReplay } from './replayState'
 
+const EMPTY = '8/8/8/8/8/8/8/8 w - - 0 1'
 const greeting = (h: number) => (h >= 5 && h < 12 ? 'Good morning' : h >= 12 && h < 18 ? 'Good afternoon' : 'Good evening')
 const card = 'rounded-2xl bg-panel'
 const RESULT = { won: 'Won', drawn: 'Draw', lost: 'Lost' }
@@ -88,146 +90,129 @@ export function Home() {
   // Asked once, on the very first visit. It must not vanish halfway, when the first answer is saved.
   const [first] = useState(() => !c.level && !c.name && !mine && !live)
   if (first && !met) return <Welcome />
+  const title = c.name || greeting(new Date(now).getHours())
   return (
-    <main className="mx-auto w-full max-w-6xl p-4 pb-10 wide:p-6 xl:p-8">
-      <header className="mb-5 flex items-center gap-3">
-        <button type="button" onClick={() => go('you')} aria-label="Your profile" className="shrink-0 rounded-[18%] wide:hidden">
+    <main className="mx-auto w-full max-w-6xl p-3 pb-0 wide:p-6 xl:p-8">
+      <header className="mb-3 flex items-center gap-3 wide:mb-5">
+        <button type="button" onClick={() => go('you')} aria-label="Your profile" className="shrink-0 rounded-lg">
           {c.face ? (
-            <Avatar spec={c.face} close className="w-13" />
+            <Avatar spec={c.face} close className="w-11 wide:w-14" />
           ) : (
-            <span className="grid size-13 place-items-center rounded-[18%] bg-raised">
-              <Art name="you" className="size-9" />
+            <span className="grid size-11 place-items-center rounded-lg bg-raised wide:size-14">
+              <Art name="you" className="size-8 wide:size-10" />
             </span>
           )}
         </button>
-        <div className="min-w-0 flex-1">
-          <h1 className="truncate font-display text-[1.7rem] leading-tight max-[359px]:text-[1.3rem] wide:text-4xl">
-            {c.name && <span className="block text-base leading-tight font-medium tracking-normal text-muted wide:text-lg">{greeting(new Date(now).getHours())}</span>}
-            {c.name || greeting(new Date(now).getHours())}
-          </h1>
-        </div>
-        <span className="flex gap-2 wide:hidden">
+        <h1 className="min-w-0 flex-1 truncate font-display text-[1.3rem] leading-tight wide:text-3xl">{title}</h1>
+        <span className="flex gap-1 wide:hidden">
           <Round label="Style" Icon={Palette} onClick={() => go('style')} />
           <Round label="Settings" Icon={Settings2} onClick={() => go('settings')} />
         </span>
       </header>
 
-      <div className="grid gap-4 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-        <section aria-label="Today's puzzle" className={`${card} overflow-hidden p-3 sm:p-4 max-md:order-2`} data-testid="home-daily">
-          <button type="button" onClick={() => go('puzzles', 'daily')} className="group flex h-full w-full flex-col text-left" aria-label="Today's puzzle. Open it">
-            <span className="board-box pointer-events-none block w-full" style={{ '--board-max': '100%' } as React.CSSProperties} aria-hidden="true">
-              {daily ? <Board fen={daily.fen} orientation={sideOf(daily.puzzle)} lastMove={daily.lastMove} hideCoords /> : <span className="block aspect-square rounded-lg bg-raised" />}
-            </span>
-            <span className="mt-3.5 flex w-full flex-1 items-center justify-between gap-3">
-              <span className="min-w-0">
-                <span className="block font-display text-xl leading-tight">Today's puzzle</span>
-                <span className="block text-muted">
-                  {today === 'solved' ? (days > 1 ? `Solved, ${days} days in a row` : 'Solved. A new one comes tomorrow.') : daily ? `${colorName(sideOf(daily.puzzle))} to move. Can you find it?` : 'One moment…'}
-                </span>
-              </span>
-              <span className="grid size-12 shrink-0 place-items-center rounded-full bg-raised text-gold transition-colors group-hover:bg-gold group-hover:text-ground">
-                {today === 'solved' ? <Check size={24} /> : <ArrowRight size={24} />}
-              </span>
-            </span>
-          </button>
-        </section>
-
-        <div className="flex min-w-0 flex-col gap-4 max-md:contents">
-          <section aria-label="Play" className={`${card} p-4 sm:p-5 max-md:order-1`} data-testid="home-play">
-            {live ? (
-              <>
-                <div className="mb-4 flex items-center gap-4">
-                  {rival ? <Avatar spec={rival.avatar} className="w-20 shrink-0 sm:w-24" /> : <Art name="play" className="size-16" />}
-                  <div className="min-w-0">
-                    <h2 className="font-display text-2xl leading-tight">Your game is waiting</h2>
-                    <p className="mt-1 text-muted">
-                      {rival ? `Against ${rival.name}` : `${live.state.config.players.w.name} against ${live.state.config.players.b.name}`}, move {Math.ceil(live.state.plies.length / 2)}
-                    </p>
-                  </div>
-                </div>
-                <Button look="gold" className="min-h-14 w-full text-lg" onClick={() => go('play')}>
-                  <Play size={20} fill="currentColor" /> Continue
-                </Button>
-              </>
-            ) : (
-              <>
-                <div className="mb-4 flex items-center gap-4">
-                  <Avatar spec={bot.avatar} className="w-20 shrink-0 sm:w-24" />
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium text-muted">Next opponent</p>
-                    <h2 className="truncate font-display text-2xl leading-tight sm:text-3xl">{bot.name}</h2>
-                    <p>
-                      <b className="text-gold tabular-nums">{bot.elo}</b> <span className="text-muted">{STYLE_INFO[bot.style].name}</span>
-                    </p>
-                  </div>
-                </div>
-                <div className="grid grid-cols-3 gap-2">
-                  {[
-                    ['180+2', '3 + 2', 'Blitz'],
-                    ['600+0', '10 min', 'Rapid'],
-                    ['900+10', '15 + 10', 'Rapid'],
-                  ].map(([time, label, speed], i) => (
-                    <button
-                      key={time}
-                      type="button"
-                      onClick={() => quick(time)}
-                      aria-label={`Play ${bot.name}, ${label}`}
-                      className={`flex min-h-16 flex-col items-center justify-center rounded-xl font-display text-xl leading-tight ${i === 1 ? 'bg-gold text-ground hover:bg-gold-lit' : 'bg-raised hover:bg-line'}`}
-                    >
-                      {label}
-                      <span className={`text-xs font-semibold tracking-normal ${i === 1 ? '' : 'text-muted'}`}>{speed}</span>
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
-            <div className="mt-2 grid grid-cols-2 gap-2">
-              <Button className="bg-transparent text-muted hover:text-ink" onClick={() => go('bots')}>
-                All {ROSTER.length} bots
-              </Button>
-              <Button className="bg-transparent text-muted hover:text-ink" onClick={() => leave(() => go('play'))}>
-                More options
-              </Button>
-            </div>
-          </section>
-
-          <Goals now={now} className="flex-1 max-md:order-1" />
-        </div>
+      <div className="mb-4 grid grid-cols-4 gap-3 max-wide:hidden">
+        <Button look="gold" className="min-h-18 text-xl" onClick={() => (live ? go('play') : leave(() => go('play')))}>
+          <Art name="play" className="size-9" /> {live ? 'Continue' : 'Play'}
+        </Button>
+        {(
+          [
+            ['bots', 'Play bots', () => go('bots')],
+            ['battle', 'Play a friend', () => leave(() => (writePrefs({ ...readPrefs(), opponent: 'local' }), go('play')))],
+            ['analysis', 'Analysis', () => go('analysis')],
+          ] as const
+        ).map(([art, label, to]) => (
+          <Button key={label} className="min-h-18 font-display text-lg max-xl:text-base" onClick={to}>
+            <Art name={art} className="size-9" /> {label}
+          </Button>
+        ))}
       </div>
 
-      {(mine || c.level) && (
-        <section aria-label="Your progress" className="mt-4 grid grid-cols-4 gap-2 sm:gap-3" data-testid="home-stats">
-          <Stat label="Rating" value={showRating(c.rating)} onClick={() => go('you')} />
-          <Stat label="Puzzles" value={String(Math.round(p.rating.rating))} onClick={() => go('puzzles')} />
-          <Stat label="Accuracy" value={accuracy === null ? '–' : accuracy.toFixed(0)} onClick={() => go('report')} />
-          <Stat label="Bots beaten" value={String(beaten(c))} onClick={() => go('bots')} />
-        </section>
-      )}
+      <div className="grid gap-3 wide:gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="min-w-0">
+          <div className="grid gap-2.5 md:grid-cols-3 md:gap-3">
+            {live ? (
+              <Feature
+                testid="home-play"
+                label="Continue"
+                title="Your game is waiting"
+                text={`${rival ? `Against ${rival.name}` : `${live.state.config.players.w.name} against ${live.state.config.players.b.name}`}, move ${Math.ceil(live.state.plies.length / 2)}`}
+                action="Continue"
+                onClick={() => go('play')}
+              >
+                <MiniBoard fen={live.fen} className="w-full" />
+              </Feature>
+            ) : (
+              <Feature
+                testid="home-play"
+                label={`Play ${bot.name}, 10 min`}
+                title={bot.name}
+                text={
+                  <>
+                    <b className="text-ink tabular-nums">{bot.elo}</b> {STYLE_INFO[bot.style].name}
+                  </>
+                }
+                action="Play 10 min"
+                onClick={() => quick('600+0')}
+              >
+                <Avatar spec={bot.avatar} className="w-full" />
+              </Feature>
+            )}
+            <Feature
+              testid="home-daily"
+              label="Today's puzzle. Open it"
+              title="Today's puzzle"
+              text={today === 'solved' ? (days > 1 ? `Solved, ${days} days in a row` : 'Solved. A new one comes tomorrow.') : daily ? `${colorName(sideOf(daily.puzzle))} to move` : 'One moment…'}
+              action={today === 'solved' ? 'Look again' : 'Solve it'}
+              onClick={() => go('puzzles', 'daily')}
+            >
+              <MiniBoard fen={daily?.fen ?? EMPTY} side={daily ? sideOf(daily.puzzle) : 'w'} className="w-full" />
+            </Feature>
+            <Feature
+              label={lesson ? `Next lesson: ${lesson.title}` : 'Lessons'}
+              title={lesson ? lesson.title : lessons.length ? 'Every lesson done' : 'Lessons'}
+              text={finished ? `Next lesson, ${finished} of ${lessons.length} done` : 'Your first lesson'}
+              action={finished ? 'Go on' : 'Start'}
+              onClick={() => go('learn', lesson?.id)}
+            >
+              <MiniBoard fen={lesson ? busiest(lesson) : DEFAULT_POSITION} className="w-full" />
+            </Feature>
+          </div>
 
-      <section aria-label="Get better" className={`${card} mt-4 grid divide-line/60 overflow-hidden max-md:divide-y md:grid-cols-3 md:divide-x`}>
-        <Row art="mistakes" title={slips ? `${slips} of your own mistakes to put right` : 'Learn from your own mistakes'} onClick={() => go('mistakes')}>
-          {slips ? 'Positions from your games, ready now' : 'Your games become your training'}
-        </Row>
-        <Row art="learn" title={lesson ? lesson.title : lessons.length ? 'Every lesson done' : 'Lessons'} onClick={() => go('learn', lesson?.id)}>
-          {finished ? `Next lesson, ${finished} of ${lessons.length} done` : 'Your first lesson'}
-        </Row>
-        <Row art="puzzle" title="Rated puzzles" onClick={() => go('puzzles', 'rated')}>
-          Always matched to your level
-        </Row>
-      </section>
+          {(mine || c.level) && (
+            <section aria-label="Your progress" className={`${card} mt-3 grid grid-cols-4 divide-x divide-line/60 overflow-hidden`} data-testid="home-stats">
+              <Stat label="Rating" value={showRating(c.rating)} onClick={() => go('you')} />
+              <Stat label="Puzzles" value={String(Math.round(p.rating.rating))} onClick={() => go('puzzles')} />
+              <Stat label="Accuracy" value={accuracy === null ? '–' : accuracy.toFixed(0)} onClick={() => go('report')} />
+              <Stat label="Beaten" value={String(beaten(c))} onClick={() => go('bots')} />
+            </section>
+          )}
 
-      <div className="mt-4 grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4">
-        <Small art="medals" title="Medals" text={`${medals} of ${MEDALS.length} earned`} onClick={() => go('you')} />
-        <Small art="rush3" title="Puzzle rush" text={p.best['rush-3'] ? `Best ${p.best['rush-3']}` : 'Three minutes'} onClick={() => go('puzzles', 'rush-3')} />
-        <Small art="analysis" title="Analysis" text="Any position" onClick={() => go('analysis')} />
-        <Small art="style" title="Make it yours" text="43 piece sets, 50 boards" onClick={() => go('style')} />
+          <section aria-label="Get better" className={`${card} mt-3 grid divide-line/60 overflow-hidden max-md:divide-y md:grid-cols-2 md:divide-x`}>
+            <Row art="mistakes" title={slips ? `${slips} of your own mistakes to put right` : 'Learn from your own mistakes'} onClick={() => go('mistakes')}>
+              {slips ? 'Positions from your games, ready now' : 'Your games become your training'}
+            </Row>
+            <Row art="puzzle" title="Rated puzzles" onClick={() => go('puzzles', 'rated')}>
+              Always matched to your level
+            </Row>
+          </section>
+        </div>
+
+        <div className="flex min-w-0 flex-col gap-3">
+          <Goals now={now} />
+          <div className="grid grid-cols-2 gap-2.5">
+            <Small art="medals" title="Medals" text={`${medals} of ${MEDALS.length}`} onClick={() => go('you')} />
+            <Small art="rush3" title="Rush" text={p.best['rush-3'] ? `Best ${p.best['rush-3']}` : '3 minutes'} onClick={() => go('puzzles', 'rush-3')} />
+            <Small art="bots" title="Bots" text={`All ${ROSTER.length} of them`} onClick={() => go('bots')} className="wide:hidden" />
+            <Small art="style" title="Style" text="Pieces, boards, fonts" onClick={() => go('style')} className="wide:hidden" />
+          </div>
+        </div>
       </div>
 
       {!!games.length && (
         <section aria-label="Recent games" className="mt-6">
           <div className="mb-2 flex items-center justify-between">
             <h2 className="font-display text-xl">Recent games</h2>
-            <Button className="bg-transparent text-gold" onClick={() => go('import')}>
+            <Button className="bg-transparent text-gold!" onClick={() => go('import')}>
               All games
             </Button>
           </div>
@@ -261,19 +246,45 @@ export function Home() {
           </ul>
         </section>
       )}
+      <div className="h-4 wide:h-8" />
+      {/* Always under the thumb. */}
+      <div className="sticky bottom-0 -mx-3 bg-ground p-3 pt-2 wide:hidden">
+        <Button look="gold" className="min-h-14 w-full text-xl" onClick={() => (live ? go('play') : leave(() => go('play')))}>
+          {live ? 'Back to your game' : 'Play'}
+        </Button>
+      </div>
       {leaveDialog}
     </main>
   )
 }
 
 const Round = ({ label, Icon, onClick }: { label: string; Icon: LucideIcon; onClick: () => void }) => (
-  <button type="button" aria-label={label} onClick={onClick} className="grid size-11 place-items-center rounded-full bg-raised text-ink hover:bg-line">
+  <button type="button" aria-label={label} onClick={onClick} className="grid size-11 place-items-center rounded-xl text-ink hover:bg-raised">
     <Icon size={21} />
   </button>
 )
 
+/** The fullest position of a lesson makes the best picture of it. */
+const busiest = (l: Lesson) => l.steps.reduce((best, s) => ('fen' in s && s.fen.replace(/[^a-z]/gi, '').length > best.replace(/[^a-z]/gi, '').length ? s.fen : best), EMPTY)
+
+/** A picture with something to do. In a row on phones, standing side by side where there is room. */
+const Feature = (props: { label: string; title: string; text: ReactNode; action: string; onClick: () => void; testid?: string; children: ReactNode }) => (
+  <section aria-label={props.title} data-testid={props.testid} className={`${card} ep-key overflow-hidden`}>
+    <button type="button" aria-label={props.label} onClick={props.onClick} className="group flex h-full w-full items-center gap-3.5 p-2.5 text-left hover:bg-raised md:flex-col md:items-stretch md:gap-0 md:p-3">
+      <span className="block w-28 shrink-0 overflow-hidden max-[359px]:w-24 md:w-full">{props.children}</span>
+      <span className="min-w-0 flex-1 md:mt-3 md:flex md:flex-col">
+        <span className="line-clamp-2 font-display text-lg leading-tight md:text-xl">{props.title}</span>
+        <span className="mt-0.5 block text-[15px] leading-snug text-muted">{props.text}</span>
+        <span className="mt-1.5 inline-flex items-center gap-1 text-[15px] font-bold text-gold md:mt-auto md:pt-3">
+          {props.action} <ArrowRight size={16} strokeWidth={2.75} />
+        </span>
+      </span>
+    </button>
+  </section>
+)
+
 const Stat = ({ label, value, onClick }: { label: string; value: string; onClick: () => void }) => (
-  <button type="button" onClick={onClick} className={`${card} ep-key flex flex-col-reverse justify-end px-1.5 pt-3 pb-3.5 text-center hover:bg-raised`}>
+  <button type="button" onClick={onClick} className="flex flex-col-reverse justify-end px-1 py-2.5 text-center hover:bg-raised">
     <span className="text-[13px] leading-tight text-muted">{label}</span>
     <span className="font-display text-2xl leading-tight tabular-nums">{value}</span>
   </button>
@@ -290,9 +301,9 @@ const Row = ({ art, title, children, onClick }: { art: ArtName; title: string; c
   </button>
 )
 
-const Small = ({ art, title, text, onClick }: { art: ArtName; title: string; text: string; onClick: () => void }) => (
-  <button type="button" onClick={onClick} className={`${card} ep-key flex flex-col gap-2.5 p-3.5 pb-4 text-left hover:bg-raised`}>
-    <Art name={art} className="size-11" />
+const Small = ({ art, title, text, onClick, className = '' }: { art: ArtName; title: string; text: string; onClick: () => void; className?: string }) => (
+  <button type="button" onClick={onClick} className={`${card} ep-key flex items-center gap-2.5 p-3 pb-3.5 text-left hover:bg-raised ${className}`}>
+    <Art name={art} className="size-9 shrink-0" />
     <span>
       <span className="block leading-tight font-semibold">{title}</span>
       <span className="block text-sm text-muted">{text}</span>

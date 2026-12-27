@@ -16,6 +16,10 @@ export interface Tokens {
   muted: Hex
   gold: Hex
   'gold-lit': Hex
+  /** The main button: its fill, the fill under a mouse, and what is written on it. */
+  main: Hex
+  'main-lit': Hex
+  'on-main': Hex
   danger: Hex
 }
 
@@ -27,14 +31,14 @@ export function tokensOf({ dark, base, accent }: ThemeSeed): Tokens {
     const raised = darker(ground, 0.075)
     const line = darker(ground, 0.19)
     const on = [ground, panel, raised]
-    return {
+    return filled({
       ground, panel, raised, line,
       ink: readable(mix(base, '#1a1409', 0.88), [...on, line], 9),
       muted: readable(mix(base, '#1a1409', 0.55), on, 5),
       gold: readable(accent, on, 4.6),
       'gold-lit': readable(accent, on, 6),
       danger: readable('#c22a18', on, 4.6),
-    }
+    })
   }
   const ground = readable(darker(base, 0.1), ['#e8e0d0'], 11.5)
   const panel = lighter(mix(ground, accent, 0.03), 0.045)
@@ -42,15 +46,18 @@ export function tokensOf({ dark, base, accent }: ThemeSeed): Tokens {
   const line = lighter(mix(ground, accent, 0.09), 0.19)
   const on = [ground, panel, raised]
   const gold = readable(accent, on, 4.6)
-  return {
+  return filled({
     ground, panel, raised, line,
     ink: lighter(mix(ground, '#ffffff', 0.9), 0.35),
     muted: readable(mix(ground, '#ffffff', 0.62), on, 5),
     gold,
     'gold-lit': lighter(gold, 0.28),
     danger: readable('#ff8a77', on, 4.6),
-  }
+  })
 }
+
+/** In most themes the main button wears the accent, with the page's own colour as its text. */
+const filled = (x: Omit<Tokens, 'main' | 'main-lit' | 'on-main'>): Tokens => ({ ...x, main: x.gold, 'main-lit': x['gold-lit'], 'on-main': x.ground })
 
 export interface Theme extends ThemeSeed {
   id: string
@@ -62,7 +69,8 @@ const t = (id: string, name: string, dark: boolean, base: Hex, accent: Hex, own?
 }
 
 export const THEMES: Theme[] = [
-  t('gold', 'Gold', true, '#211f1c', '#f5bf42', { ground: '#211f1c', panel: '#2d2a26', raised: '#3a3631', line: '#4d4841', ink: '#fbf8f2', muted: '#c2baac', gold: '#f5bf42', 'gold-lit': '#ffd672', danger: '#ff8a77' }),
+  t('chess-club', 'Chess club', true, '#302e2b', '#a3cf70', { ground: '#302e2b', panel: '#262522', raised: '#403e3a', line: '#55524d', ink: '#f5f5f2', muted: '#c4c2bd', gold: '#a3cf70', 'gold-lit': '#bce28f', danger: '#ff8a77', main: '#5f9a3c', 'main-lit': '#6cab46', 'on-main': '#ffffff' }),
+  t('gold', 'Gold', true, '#211f1c', '#f5bf42', { ground: '#211f1c', panel: '#2d2a26', raised: '#3a3631', line: '#4d4841', ink: '#fbf8f2', muted: '#c2baac', gold: '#f5bf42', 'gold-lit': '#ffd672', danger: '#ff8a77', main: '#f5bf42', 'main-lit': '#ffd672', 'on-main': '#211f1c' }),
   t('midnight', 'Midnight', true, '#0e1426', '#6db3ff'),
   t('forest', 'Forest', true, '#0f1a12', '#8fd45a'),
   t('plum', 'Plum', true, '#1b1022', '#e08cff'),

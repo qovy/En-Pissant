@@ -77,6 +77,14 @@ export const SETS: PieceSet[] = [
   set('Liquid gold', 'throne', 'Throne room', ink(throne, 6, 2.6, 3), p('#fffbe9', '#ffe27a', '#4a3305', '#e39b00'), p('#5b4524', '#3b2b12', '#140d02', '#ffc61a')),
   set('Liquid gold', 'gilded', 'Gilded court', metal(court), p('#ffd44a', '#c98a06', '#4a2d00', '#4a2d00'), p('#5c3b1c', '#33200e', '#120900', '#ffd44a')),
   set('Liquid gold', 'fizz', 'Fizz', glass(throne), p('#fff2a0', '#ffc61a', '#6a4700', '#6a4700'), p('#94610a', '#4a2c00', '#1a0e00', '#ffe89a')),
+  set('Collector', 'porcelain', 'Porcelain', soft(court, 0.8), p('#fffdf5', '#c7d6e8', '#263e63', '#315c92'), p('#294d83', '#152747', '#0b162a', '#e8f1ff')),
+  set('Collector', 'obsidian', 'Obsidian and pearl', sculpt(club), p('#fff9ec', '#bfc7d0', '#39404b', '#39404b'), p('#444954', '#171a20', '#08090b', '#e4e9f2')),
+  set('Collector', 'copperwork', 'Copperwork', metal(throne), p('#f7d6aa', '#c98c54', '#54301c', '#54301c'), p('#507b78', '#294a48', '#102a28', '#e0f5e9')),
+  set('Collector', 'aurora', 'Aurora crystal', glass(solids), p('#dcfff2', '#6bcab7', '#174f52', '#174f52'), p('#6452a2', '#322657', '#180f32', '#eee5ff')),
+  set('Collector', 'blueprint', 'Blueprint', outline(robot, 5), p('#e9f7ff', '#a6d8f0', '#163c65', '#163c65'), p('#234a77', '#142a49', '#e0f2ff', '#e0f2ff')),
+  set('Collector', 'royal', 'Royal enamel', sculpt(throne), p('#fff4d4', '#d4ad58', '#49320e', '#49320e'), p('#67418a', '#35204e', '#1b102b', '#ffe4a0')),
+  set('Collector', 'sakura', 'Sakura paper', folded(), p('#fff2ed', '#e7a9b7', '#703b50', '#703b50'), p('#76516d', '#412d40', '#231622', '#ffe8ee')),
+  set('Collector', 'carbon', 'Carbon and chrome', metal(block), p('#e6edf4', '#9aa7b6', '#26323e', '#26323e'), p('#414953', '#20262e', '#0b1016', '#e0e8ef')),
 ]
 
 export const SET_GROUPS = [...new Set(SETS.map((s) => s.group))]

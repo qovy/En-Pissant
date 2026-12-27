@@ -65,8 +65,8 @@ export function Hub() {
       <section aria-label="Your progress" className="mb-3 rounded-2xl bg-panel p-4">
         <div className="flex items-end justify-between gap-4">
           <div>
-            <p className="text-sm text-muted">Your puzzle rating</p>
-            <p className="text-4xl leading-none font-extrabold text-gold tabular-nums" data-testid="hub-rating">
+            <p className="text-sm text-muted">Puzzle rating</p>
+            <p className="font-display text-4xl leading-none text-gold tabular-nums" data-testid="hub-rating">
               {Math.round(p.rating.rating)}
               {/* Still a guess after only a few puzzles. */}
               {p.rating.rd > 110 && <span aria-label="not settled yet">?</span>}
@@ -84,8 +84,8 @@ export function Hub() {
               <dd className="font-semibold tabular-nums">{p.solved.toLocaleString('en')}</dd>
             </div>
             <div className="max-[359px]:hidden">
-              <dt className="text-muted">Best run</dt>
-              <dd className="font-semibold tabular-nums">{p.bestStreak} in a row</dd>
+              <dt className="text-muted">Best streak</dt>
+              <dd className="font-semibold tabular-nums">{p.bestStreak}</dd>
             </div>
           </dl>
         </div>

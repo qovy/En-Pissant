@@ -1,3 +1,4 @@
+import { FONTS } from './fonts'
 import type { Color } from '../core/types'
 import { makeStore } from '../storage/store'
 import { BOARDS, findBoard, type BoardStyle } from './boards'
@@ -43,6 +44,7 @@ export interface Look {
   /** Corners of buttons and panels, in percent of the usual rounding. */
   corners: number
   text: number
+  font: keyof typeof FONTS
   /** Taken pieces beside the names. */
   taken: boolean
 }
@@ -50,9 +52,12 @@ export interface Look {
 /** How the app looked at first. Codes made then only say what differs from this. */
 export const FIRST: Partial<Look> = { white: 'house', black: 'house', board: 'house' }
 
+/** And the gold look that came after it. */
+export const GOLD: Partial<Look> = { board: 'signature', theme: 'gold', corners: 100, font: 'clean' }
+
 export const DEFAULT: Look = {
-  white: 'signature', black: 'signature', mix: {}, tintWhite: '', tintBlack: '', size: 100, board: 'signature', coords: 'corner', theme: 'gold', back: 'none', dim: 75,
-  move: 'slide', speed: 170, capture: 'splash', mate: 'flood', sounds: 'drip', panel: 'right', boardSize: 100, corners: 100, text: 100, taken: true,
+  white: 'signature', black: 'signature', mix: {}, tintWhite: '', tintBlack: '', size: 100, board: 'club', coords: 'corner', theme: 'chess-club', back: 'none', dim: 75,
+  move: 'slide', speed: 170, capture: 'splash', mate: 'flood', sounds: 'drip', panel: 'right', boardSize: 100, corners: 60, text: 100, font: 'classic', taken: true,
 }
 
 /* Whatever comes in, from storage, a code or a file, goes through these. Values end up in styles and pictures. */
@@ -104,7 +109,7 @@ export function readLook(x: unknown): Look {
     back: typeof r.back === 'string' && (Object.hasOwn(BACKGROUNDS, r.back) || isOwnId(r.back)) ? r.back : d.back,
     dim: num(r.dim, 0, 95, d.dim),
     move: key(r.move, MOVES, d.move), speed: num(r.speed, 60, 600, d.speed), capture: key(r.capture, CAPTURES, d.capture), mate: key(r.mate, MATES, d.mate), sounds: key(r.sounds, SOUNDS, d.sounds),
-    panel: r.panel === 'left' ? 'left' : 'right', boardSize: num(r.boardSize, 60, 100, d.boardSize), corners: num(r.corners, 0, 160, d.corners), text: num(r.text, 90, 125, d.text), taken: r.taken !== false,
+    panel: r.panel === 'left' ? 'left' : 'right', boardSize: num(r.boardSize, 60, 100, d.boardSize), corners: num(r.corners, 0, 160, d.corners), text: num(r.text, 90, 125, d.text), font: key(r.font, FONTS, d.font), taken: r.taken !== false,
   }
 }
 

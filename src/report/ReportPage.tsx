@@ -52,7 +52,7 @@ export function ReportPage() {
             <div className="mb-3 flex items-end justify-between gap-4">
               <div>
                 <p className="text-sm text-muted">Average accuracy</p>
-                <p className="text-4xl leading-none font-extrabold text-gold tabular-nums" data-testid="report-accuracy">
+                <p className="font-display text-4xl leading-none text-gold tabular-nums" data-testid="report-accuracy">
                   {r.accuracy === null ? '–' : r.accuracy.toFixed(1)}
                 </p>
               </div>

@@ -1,4 +1,4 @@
-import '@fontsource-variable/figtree'
+import './fonts.css'
 import { StrictMode, useLayoutEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './App'

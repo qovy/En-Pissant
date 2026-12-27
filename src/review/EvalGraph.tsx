@@ -46,7 +46,7 @@ export function EvalGraph({ scores, grades, labels, at, onGo }: Props) {
         data-testid="graph"
         role="img"
         aria-label="Graph of White's winning chances over the game. Every value is also in the move list."
-        className="relative h-20 cursor-crosshair touch-pan-y rounded-lg bg-[#3a3225] short:h-14"
+        className="relative h-20 cursor-crosshair touch-pan-y rounded-lg bg-[#403d39] short:h-14"
         onPointerDown={(e) => {
           e.currentTarget.setPointerCapture(e.pointerId)
           setHover(pointAt(e))
@@ -63,11 +63,11 @@ export function EvalGraph({ scores, grades, labels, at, onGo }: Props) {
         <svg viewBox={`0 0 ${n} 100`} preserveAspectRatio="none" className="absolute inset-0 size-full rounded-lg" aria-hidden="true">
           {runs.map((r, i) => (
             <g key={i}>
-              <path d={`M${r[0][0]} 100 L${line(r)} L${r.at(-1)![0]} 100 Z`} fill="#e9dcbc" />
-              <path d={`M${line(r)}`} fill="none" stroke="#fff6e0" strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+              <path d={`M${r[0][0]} 100 L${line(r)} L${r.at(-1)![0]} 100 Z`} fill="#f1f0ee" />
+              <path d={`M${line(r)}`} fill="none" stroke="#ffffff" strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
             </g>
           ))}
-          <line x1="0" x2={n} y1="50" y2="50" stroke="#8d7c58" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+          <line x1="0" x2={n} y1="50" y2="50" stroke="#8b8782" strokeWidth="1" vectorEffect="non-scaling-stroke" />
         </svg>
         <div className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-gold ring-1 ring-ground/60" style={{ left: `${(at / n) * 100}%` }} />
         {hover !== null && hover !== at && (

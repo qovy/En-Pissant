@@ -66,7 +66,7 @@ const b = (group: string, id: string, ...rest: Parameters<typeof boardStyle>): B
 export const BOARDS: Board[] = [
   b('Classic', 'signature', 'Signature', '#f0e1c6', '#b27c52', 'none', 0, { last: '#ffd21f', picked: '#f0a800', pre: '#3b7dc4', hint: '#1f1206', arrow: '#0b7d72', check: '#dd2a1b', onLight: '#855a37', onDark: '#fff4dd', round: 8 }),
   b('Classic', 'house', 'House gold', '#f3dfa4', '#b98b2f', 'none', 0, { last: '#769e24', picked: '#568014', pre: '#2e74be', hint: '#261b04', arrow: '#007a6e', check: '#e02414', onLight: '#7a5710', onDark: '#ffffff' }),
-  b('Classic', 'club', 'Club green', '#ebecd3', '#6f8f57'),
+  b('Classic', 'club', 'Club green', '#ebecd0', '#739552', 'none', 0, { last: '#fff33a', picked: '#f2dc1c', pre: '#d6443a', hint: '#000000', arrow: '#f0930a', check: '#e02414', onLight: '#5f7d42', onDark: '#ffffff', round: 5 }),
   b('Classic', 'tournament', 'Tournament blue', '#e4ebf2', '#6d8db3'),
   b('Classic', 'cocoa', 'Cocoa', '#eed9bb', '#a5734d'),
   b('Classic', 'slate', 'Slate', '#dcdfe4', '#7a828f'),
@@ -123,6 +123,18 @@ export const BOARDS: Board[] = [
   b('Piss yellow', 'snow', 'Yellow snow', '#fbfbf4', '#f2dc6a', 'paper', 0.4),
   b('Piss yellow', 'bathroom', 'Bathroom tiles', '#fffdf0', '#ffd54a', 'bevel', 0.3, { frame: '#d9d6c8', frameWidth: 2 }),
   b('Piss yellow', 'dehydrated', 'Dehydrated', '#f3c64a', '#a86a08', 'drips', 0.5),
+  b('Collector', 'aurora', 'Aurora', '#c7eee4', '#376c85', 'waves', 0.35),
+  b('Collector', 'obsidian', 'Obsidian', '#bfc3cc', '#353944', 'marble', 0.45, { frame: '#17191f', frameWidth: 2 }),
+  b('Collector', 'sakura', 'Sakura', '#fff0e8', '#b66e89', 'leaves', 0.3),
+  b('Collector', 'royal', 'Royal velvet', '#e7d8ef', '#694a85', 'weave', 0.35, { frame: '#b99a55', frameWidth: 2 }),
+  b('Collector', 'glacier', 'Glacier', '#e9f8ff', '#648da9', 'marble', 0.4),
+  b('Collector', 'terracotta', 'Terracotta', '#f4dfc6', '#ad6049', 'paper', 0.4),
+  b('Collector', 'espresso', 'Espresso', '#e5c9a5', '#65483b', 'wood', 0.45),
+  b('Collector', 'blueprint', 'Blueprint', '#b8d8ec', '#365d88', 'circuit', 0.3),
+  b('Collector', 'matcha', 'Matcha', '#e5edce', '#79976a', 'paper', 0.35),
+  b('Collector', 'porcelain', 'Porcelain', '#faf8f2', '#8d9bb8', 'bevel', 0.25),
+  b('Collector', 'carbon', 'Carbon fibre', '#a5adb8', '#444c57', 'weave', 0.5),
+  b('Collector', 'coral', 'Coral reef', '#f9e3d4', '#b66d72', 'waves', 0.3),
 ]
 export const BOARD_GROUPS = [...new Set(BOARDS.map((x) => x.group))]
 const byId = new Map(BOARDS.map((x) => [x.id, x]))

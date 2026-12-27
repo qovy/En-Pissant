@@ -45,7 +45,7 @@ export function MoveList({ startFen, sans, at, onGo, grades }: Props) {
     >
       {!sans.length && <li className="px-2 text-muted">Moves will appear here.</li>}
       {rows.map(({ n, cells }) => (
-        <li key={n} className="flex shrink-0 items-center gap-1 wide:grid wide:grid-cols-[2.75rem_1fr_1fr] wide:odd:bg-raised/40">
+        <li key={n} className="flex shrink-0 items-center gap-1 wide:grid wide:grid-cols-[2.75rem_1fr_1fr] wide:odd:bg-raised/50">
           <span className="pl-2 text-muted tabular-nums">{n}.</span>
           {cells.map((i, k) =>
             i === null ? (
@@ -59,7 +59,7 @@ export function MoveList({ startFen, sans, at, onGo, grades }: Props) {
                 onClick={() => onGo(i + 1)}
                 aria-current={at === i + 1 ? 'step' : undefined}
                 data-grade={grades?.[i] ?? undefined}
-                className="min-h-9 rounded-lg px-2 text-left font-medium hover:bg-raised aria-[current]:bg-gold aria-[current]:text-ground"
+                className="min-h-9 rounded-md px-2 text-left font-semibold hover:bg-raised aria-[current]:bg-line aria-[current]:text-ink aria-[current]:shadow-[inset_0_-2px_0_var(--color-muted)]"
               >
                 {sans[i]}
                 {grades?.[i] && !['good', 'book', 'forced'].includes(grades[i]) && (
